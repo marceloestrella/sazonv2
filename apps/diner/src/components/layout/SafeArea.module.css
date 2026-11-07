@@ -1,0 +1,9 @@
+.top {
+  height: var(--safe-top);
+  flex-shrink: 0;
+}
+
+.bottom {
+  height: var(--safe-bot);
+  flex-shrink: 0;
+}
