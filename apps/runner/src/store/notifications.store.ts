@@ -1,8 +1,8 @@
 import { create } from "zustand";
 
 export type PendingNotice = {
-  id: number;
-  itemId: number | null;
+  id: string;
+  itemId: string | null;
   title: string;
   detail: string;
   color: "table" | "kitchen" | "late";
@@ -11,10 +11,10 @@ export type PendingNotice = {
 
 type NotificationsState = {
   current: PendingNotice | null;
-  notifiedLate: number[];
+  notifiedLate: string[];
   show(notice: PendingNotice): void;
   dismiss(): void;
-  markLate(id: number): boolean;
+  markLate(id: string): boolean;
 };
 
 let hideTimer: ReturnType<typeof setTimeout> | undefined;

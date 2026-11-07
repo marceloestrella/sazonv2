@@ -51,7 +51,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       });
       await get().refreshMe();
     } catch {
-      set({ error: "Usuario o contrasena incorrectos", isLoading: false });
+      set({ error: "Correo o contraseña incorrectos", isLoading: false });
     }
   },
   async refreshMe() {

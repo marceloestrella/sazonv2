@@ -8,7 +8,7 @@ export function useLateWatcher() {
   useEffect(() => {
     // Only notify when a task crosses 5:00 while we watch; tasks that were
     // already late when they loaded stay red but don't fire a banner.
-    const seenOnTime = new Set<number>();
+    const seenOnTime = new Set<string>();
     const checkPendingItems = () => {
       const items = useQueueStore.getState().items;
       for (const item of items) {
@@ -20,7 +20,7 @@ export function useLateWatcher() {
         const notifications = useNotificationsStore.getState();
         if (!notifications.markLate(item.id)) continue;
         notifications.show({
-          id: Date.now(),
+          id: `late-${item.id}-${Date.now()}`,
           itemId: item.id,
           title: `Ya va tarde · Mesa ${item.tableNumber}`,
           detail: `${actionTitle(item)} · lleva 5:00 sin resolverse`,

@@ -15,8 +15,8 @@ import type { QueueItemDto } from "../types/api";
 export function PendingScreen({ navigation, route }: any) {
   const { token } = useAuthStore();
   const { items, filter, isLoading, hasLoaded, setFilter, fetchQueue } = useQueueStore();
-  const [busyItemId, setBusyItemId] = useState<number | null>(null);
-  const [highlightedItemId, setHighlightedItemId] = useState<number | null>(null);
+  const [busyItemId, setBusyItemId] = useState<string | null>(null);
+  const [highlightedItemId, setHighlightedItemId] = useState<string | null>(null);
   const highlightTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const canCollect = useAuthStore((state) => state.staff?.permissions.canTakePayments ?? false);
   useEffect(() => {
@@ -40,7 +40,7 @@ export function PendingScreen({ navigation, route }: any) {
       setHighlightedItemId(null);
       navigation.setParams({ highlightId: undefined, showAll: undefined });
     } else if (highlightId) {
-      const highlighted = items.find((item) => item.id === Number(highlightId));
+      const highlighted = items.find((item) => item.id === String(highlightId));
       if (highlighted) {
         setFilter(isTableSide(highlighted) ? "table" : "kitchen");
         setHighlightedItemId(highlighted.id);
@@ -99,7 +99,7 @@ export function PendingScreen({ navigation, route }: any) {
   );
 }
 
-async function runAction(item: QueueItemDto, setBusyItemId: (id: number | null) => void) {
+async function runAction(item: QueueItemDto, setBusyItemId: (id: string | null) => void) {
   const { token } = useAuthStore.getState();
   if (!token) return;
   setBusyItemId(item.id);

@@ -1,10 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { Vibration } from "react-native";
-import { HubConnectionState } from "@microsoft/signalr";
+import { ensureBranch } from "../lib/api";
+import { bindStaffSocket, createStaffSocket } from "../lib/hub";
 import { actionTitle, isTableSide } from "../lib/pending";
-import { bindStaffHub } from "../lib/hub";
-import { createStaffHubConnection } from "../lib/signalr";
-import { useAuthStore } from "../store/auth.store";
 import { useNotificationsStore } from "../store/notifications.store";
 import { useQueueStore } from "../store/queue.store";
 import { useRealtimeStore } from "../store/realtime.store";
@@ -12,7 +10,6 @@ import { useTablesStore } from "../store/tables.store";
 import type { QueueItemDto } from "../types/api";
 
 function queueNotice(item: QueueItemDto) {
-  // "Capturar en POS" (kitchen/open) is a table-side task, not a kitchen one.
   const kitchen = !isTableSide(item);
   return {
     id: item.id,
@@ -26,80 +23,65 @@ function queueNotice(item: QueueItemDto) {
   };
 }
 
-function isInStaffZone(item: QueueItemDto) {
-  const zoneId = useAuthStore.getState().staff?.zoneId;
-  return zoneId === null || zoneId === undefined || item.zoneId === zoneId;
-}
+// Several events usually arrive together (a ticket and its order): refresh once.
+const REFRESH_DEBOUNCE_MS = 300;
 
 export function useRunnerHub(token: string | null) {
-  const connectionRef = useRef<ReturnType<typeof createStaffHubConnection> | null>(null);
-
   useEffect(() => {
     if (!token) return;
-    const connection = createStaffHubConnection(token);
-    connectionRef.current = connection;
-    const refreshSelectedDetail = (tableId: number) => {
-      const tables = useTablesStore.getState();
-      if (tables.selectedDetail?.tableId === tableId) {
-        void tables.fetchDetail(token, tableId);
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let unbind: (() => void) | undefined;
+    let socket: ReturnType<typeof createStaffSocket> | undefined;
+
+    const refresh = async () => {
+      const before = new Set(useQueueStore.getState().items.map((item) => item.id));
+      const hadLoaded = useQueueStore.getState().hasLoaded;
+      await useQueueStore.getState().fetchQueue(token);
+      if (!alive) return;
+      // Tell the runner about work that just appeared (not the first load).
+      if (hadLoaded) {
+        const fresh = useQueueStore.getState().items.filter((item) => !before.has(item.id));
+        for (const item of fresh) useNotificationsStore.getState().show(queueNotice(item));
+        if (fresh.length > 0) Vibration.vibrate(120);
       }
+      const tables = useTablesStore.getState();
+      void tables.fetchTables(token);
+      if (tables.selectedDetail) void tables.fetchDetail(token, tables.selectedDetail.tableId);
     };
-    const refreshDetailForQueueItem = (item: QueueItemDto) => {
-      const knownItem = useQueueStore.getState().items.find((current) => current.id === item.id);
-      const tableId = item.tableId ?? knownItem?.tableId;
-      if (tableId !== undefined) refreshSelectedDetail(tableId);
+    const scheduleRefresh = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => void refresh(), REFRESH_DEBOUNCE_MS);
     };
 
-    const unbind = bindStaffHub(connection, {
-      onQueueItemAdded(item) {
-        if (!isInStaffZone(item)) return;
-        useQueueStore.getState().upsertItem(item);
-        useNotificationsStore.getState().show(queueNotice(item));
-        Vibration.vibrate(120);
-        const tables = useTablesStore.getState();
-        void tables.fetchTables(token);
-        refreshSelectedDetail(item.tableId);
-      },
-      onQueueItemUpdated(item) {
-        if (isInStaffZone(item)) useQueueStore.getState().upsertItem(item);
-        else useQueueStore.getState().removeItem(item.id);
-        refreshDetailForQueueItem(item);
-      },
-      onQueueItemAcknowledged(item) {
-        if (isInStaffZone(item)) useQueueStore.getState().upsertItem(item);
-        else useQueueStore.getState().removeItem(item.id);
-        refreshDetailForQueueItem(item);
-      },
-      onQueueItemResolved(item) {
-        refreshDetailForQueueItem(item);
-        useQueueStore.getState().removeItem(item.id);
-      },
-      onPaymentRegistered(payment) {
-        refreshSelectedDetail(payment.tableId);
-      },
-      onTableStatusChanged(event) {
-        useTablesStore.getState().applyStatusChange(event);
-        void useTablesStore.getState().fetchTables(token);
-      },
-      onAlert(alert) {
-        if (alert.type !== "pending_cash") useRealtimeStore.getState().showAlert(alert);
-      },
-      onReconnect() {
-        useRealtimeStore.getState().setConnected(true);
-        void useQueueStore.getState().fetchQueue(token);
-      },
-      onClose() {
-        useRealtimeStore.getState().setConnected(false);
-      }
-    });
-    connection.start()
-      .then(() => useRealtimeStore.getState().setConnected(true))
+    void ensureBranch(token)
+      .then((branchId) => {
+        if (!alive) return;
+        socket = createStaffSocket(token, branchId);
+        unbind = bindStaffSocket(socket, {
+          onChange: scheduleRefresh,
+          onNotification() {
+            scheduleRefresh();
+          },
+          onConnect() {
+            useRealtimeStore.getState().setConnected(true);
+            // Anything missed while disconnected.
+            scheduleRefresh();
+          },
+          onDisconnect() {
+            useRealtimeStore.getState().setConnected(false);
+          }
+        });
+        socket.connect();
+      })
       .catch(() => useRealtimeStore.getState().setConnected(false));
+
     return () => {
-      unbind();
-      if (connection.state !== HubConnectionState.Disconnected) void connection.stop();
+      alive = false;
+      clearTimeout(timer);
+      unbind?.();
+      socket?.disconnect();
       useRealtimeStore.getState().setConnected(false);
-      connectionRef.current = null;
     };
   }, [token]);
 }

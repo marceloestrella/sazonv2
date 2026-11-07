@@ -14,10 +14,10 @@ type QueueState = {
   setFilter(filter: QueueFilter): void;
   fetchQueue(token: string): Promise<void>;
   upsertItem(item: QueueItemDto): void;
-  removeItem(id: number): void;
-  advance(token: string, id: number, expectedStatus: string): Promise<void>;
-  resolve(token: string, id: number): Promise<void>;
-  collect(token: string, id: number, detailsVersion: string): Promise<void>;
+  removeItem(id: string): void;
+  advance(token: string, id: string, expectedStatus: string): Promise<void>;
+  resolve(token: string, id: string): Promise<void>;
+  collect(token: string, id: string, detailsVersion: string): Promise<void>;
 };
 
 export const useQueueStore = create<QueueState>((set, get) => ({

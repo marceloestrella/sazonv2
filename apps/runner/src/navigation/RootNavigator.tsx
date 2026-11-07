@@ -78,7 +78,7 @@ function AppTabs() {
   );
 }
 
-function openPending(navigation: any, notification: { itemId: number | null; grouped: boolean }) {
+function openPending(navigation: any, notification: { itemId: string | null; grouped: boolean }) {
   navigation.navigate("AppTabs", {
     screen: "PendingTab",
     params: {

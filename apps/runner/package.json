@@ -29,8 +29,7 @@
     "react-native-screens": "~4.26.0",
     "zustand": "^5.0.8",
     "@nodedr-restaurant/types": "workspace:*",
-    "socket.io-client": "^4.8.1",
-    "@microsoft/signalr": "^10.0.0"
+    "socket.io-client": "^4.8.3"
   },
   "devDependencies": {
     "@types/react": "~19.2.4",

@@ -6,17 +6,17 @@ export type StaffPermissionsDto = {
 };
 
 export type StaffDto = {
-  id: number;
+  id: string;
   username: string;
   displayName: string;
   role: string;
-  zoneId: number | null;
+  zoneId: string | null;
   permissions: StaffPermissionsDto;
   status: string;
 };
 
 export type ShiftDto = {
-  id: number;
+  id: string;
   name: string;
   status: string;
   openedAt: string;
@@ -67,12 +67,13 @@ export type CartItemDto = {
 };
 
 export type QueueItemDto = {
-  id: number;
-  tableSessionId: number | null;
+  // kot id (food ready to take over) or table request id (call / bill)
+  id: string;
+  tableSessionId: string | null;
   roundId: number | null;
-  tableId: number;
-  tableNumber: number;
-  zoneId: number | null;
+  tableId: string;
+  tableNumber: string;
+  zoneId: string | null;
   kind: string;
   status: string;
   reason: string;
@@ -95,7 +96,7 @@ export type QueueItemDto = {
 };
 
 export type TableRequestDto = {
-  id: number;
+  id: string;
   kind: string;
   reason: string;
   guestName: string;
@@ -109,10 +110,10 @@ export type QueueActionResponse = {
 };
 
 export type RunnerTableDto = {
-  tableId: number;
-  tableNumber: number;
-  zoneId: number | null;
-  tableSessionId: number | null;
+  tableId: string;
+  tableNumber: string;
+  zoneId: string | null;
+  tableSessionId: string | null;
   status: string;
   outstandingCents: number;
   guestCount: number;
@@ -132,10 +133,10 @@ export type RoundDto = {
 };
 
 export type PaymentDto = {
-  id: number;
-  tableSessionId: number;
-  shiftId: number;
-  staffId: number;
+  id: string;
+  tableSessionId: string | null;
+  shiftId: string | null;
+  staffId: string | null;
   method: string;
   subtotalCents: number;
   tipPercent: number;
@@ -148,9 +149,9 @@ export type PaymentDto = {
 };
 
 export type TableSessionDetailDto = {
-  tableSessionId: number;
-  tableId: number;
-  tableNumber: number;
+  tableSessionId: string | null;
+  tableId: string;
+  tableNumber: string;
   status: string;
   outstandingCents: number;
   guests: GuestDto[];
@@ -164,12 +165,12 @@ export type CollectResponse = {
 };
 
 export type CollectQueueItemRequest = {
-  detailsVersion: string;
+  version: string;
 };
 
 export type RegisterPaymentResponse = {
   payment: PaymentDto;
-  tableId: number;
+  tableId: string;
   outstandingCents: number;
   tableSessionStatus: string;
 };
@@ -182,8 +183,8 @@ export type StaffAlert = {
 };
 
 export type TableStatusChangedEvent = {
-  tableId?: number;
-  tableSessionId: number | null;
+  tableId?: string;
+  tableSessionId: string | null;
   outstandingCents: number;
   status: string;
 };

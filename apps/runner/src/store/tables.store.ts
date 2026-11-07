@@ -8,7 +8,7 @@ type TablesState = {
   isLoading: boolean;
   detailLoading: boolean;
   fetchTables(token: string): Promise<void>;
-  fetchDetail(token: string, tableId: number): Promise<TableSessionDetailDto | null>;
+  fetchDetail(token: string, tableId: string): Promise<TableSessionDetailDto | null>;
   applyStatusChange(event: TableStatusChangedEvent): void;
 };
 
@@ -39,7 +39,7 @@ export const useTablesStore = create<TablesState>((set, get) => ({
   },
   applyStatusChange(event) {
     const currentDetail = get().selectedDetail;
-    const matches = (table: { tableId: number; tableSessionId: number | null }) =>
+    const matches = (table: { tableId: string; tableSessionId: string | null }) =>
       event.tableId !== undefined
         ? table.tableId === event.tableId
         : event.tableSessionId !== null && table.tableSessionId === event.tableSessionId;

@@ -10,11 +10,11 @@ export type RunnerTabsParamList = {
 };
 
 export type QueueStackParamList = {
-  Pending: { highlightId?: number; showAll?: boolean } | undefined;
-  Collect: { itemId: number };
+  Pending: { highlightId?: string; showAll?: boolean } | undefined;
+  Collect: { itemId: string };
 };
 
 export type TablesStackParamList = {
   Tables: undefined;
-  TableDetail: { tableId: number };
+  TableDetail: { tableId: string };
 };

@@ -21,6 +21,7 @@ RUN apk add --no-cache openssl python3 make g++ linux-headers eudev-dev libusb-d
 COPY pnpm-workspace.yaml package.json pnpm-lock.yaml ./
 COPY apps/backend/package.json apps/backend/package.json
 COPY apps/web/package.json apps/web/package.json
+COPY apps/diner/package.json apps/diner/package.json
 COPY packages/types/package.json packages/types/package.json
 RUN pnpm install --frozen-lockfile
 

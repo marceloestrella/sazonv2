@@ -20,15 +20,17 @@ export function LoginScreen() {
         <View style={styles.form}>
           <TextInput
             autoCapitalize="none"
+            autoComplete="email"
+            keyboardType="email-address"
             onChangeText={setUsername}
-            placeholder="Usuario"
+            placeholder="Correo o teléfono"
             placeholderTextColor={colors.muted}
             style={styles.input}
             value={username}
           />
           <TextInput
             onChangeText={setPassword}
-            placeholder="Contrasena"
+            placeholder="Contraseña"
             placeholderTextColor={colors.muted}
             secureTextEntry
             style={styles.input}
