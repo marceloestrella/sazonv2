@@ -1,0 +1,4096 @@
+{
+    "dishes": [
+        {
+            "id": "coctel_de_frutas",
+            "mods": [
+            ],
+            "name": "Coctel de frutas",
+            "tags": [
+                "8 a 13 h"
+            ],
+            "tone": "dorado",
+            "image": "/menu/coctel_de_frutas.jpg",
+            "price": 145.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 1,
+            "adultsOnly": false,
+            "categoryId": "desayuno",
+            "availableTo": "13:00",
+            "description": "Ensalada de frutas de temporada con miel, granola y yogurt.",
+            "subcategory": "comida",
+            "availableFrom": "08:00"
+        },
+        {
+            "id": "machacado_con_huevo",
+            "mods": [
+                {
+                    "id": "estilo",
+                    "type": "radio",
+                    "label": "Estilo",
+                    "options": [
+                        {
+                            "label": "Natural",
+                            "price": 0
+                        },
+                        {
+                            "label": "A la mexicana",
+                            "price": 0
+                        },
+                        {
+                            "label": "Ranchero",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Machacado con huevo",
+            "tags": [
+                "8 a 13 h"
+            ],
+            "tone": "dorado",
+            "image": "/menu/machacado_con_huevo.jpg",
+            "price": 205.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 2,
+            "adultsOnly": false,
+            "categoryId": "desayuno",
+            "availableTo": "13:00",
+            "description": "Platillo tradicional del norte. Carne seca deshebrada revuelta con huevos, acompañado de frijoles refritos negros y aguacate.",
+            "subcategory": "comida",
+            "availableFrom": "08:00"
+        },
+        {
+            "id": "migas_atomicas",
+            "mods": [
+            ],
+            "name": "Migas atómicas",
+            "tags": [
+                "8 a 13 h"
+            ],
+            "tone": "dorado",
+            "image": "/menu/migas_atomicas.jpg",
+            "price": 150.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 3,
+            "adultsOnly": false,
+            "categoryId": "desayuno",
+            "availableTo": "13:00",
+            "description": "Tortilla frita mezclada con huevo y chorizo con chile de monte de la región, acompañado de frijoles negros de la casa y aguacate.",
+            "subcategory": "comida",
+            "availableFrom": "08:00"
+        },
+        {
+            "id": "torta_de_chilaquiles",
+            "mods": [
+                {
+                    "id": "salsa",
+                    "type": "radio",
+                    "label": "Salsa",
+                    "options": [
+                        {
+                            "label": "Roja",
+                            "price": 0
+                        },
+                        {
+                            "label": "Verde",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                },
+                {
+                    "id": "proteina",
+                    "type": "radio",
+                    "label": "Proteína",
+                    "options": [
+                        {
+                            "label": "Huevo",
+                            "price": 0
+                        },
+                        {
+                            "label": "Pollo",
+                            "price": 0
+                        },
+                        {
+                            "label": "Carne asada",
+                            "price": 0
+                        },
+                        {
+                            "label": "Barbacoa",
+                            "price": 0
+                        },
+                        {
+                            "label": "Chicharrón verde",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Torta de chilaquiles",
+            "tags": [
+                "8 a 13 h"
+            ],
+            "tone": "dorado",
+            "image": "/menu/torta_de_chilaquiles.jpg",
+            "price": 265.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 4,
+            "adultsOnly": false,
+            "categoryId": "desayuno",
+            "availableTo": "13:00",
+            "description": "Pan para torta relleno de chilaquiles rojos o verdes, frijoles, aguacate, queso manchego, crema y la proteína de tu elección.",
+            "subcategory": "comida",
+            "availableFrom": "08:00"
+        },
+        {
+            "id": "empalmes_del_chef",
+            "mods": [
+            ],
+            "name": "Empalmes del chef",
+            "tags": [
+                "8 a 13 h"
+            ],
+            "tone": "dorado",
+            "image": "/menu/empalmes_del_chef.jpg",
+            "price": 230.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 5,
+            "adultsOnly": false,
+            "categoryId": "desayuno",
+            "availableTo": "13:00",
+            "description": "Dos huevos estrellados montados sobre empalmes de chicharrón bañados en salsa roja con pico de gallo. Acompañados de frijoles negros de la casa y aguacate.",
+            "subcategory": "comida",
+            "availableFrom": "08:00"
+        },
+        {
+            "id": "hot_cakes",
+            "mods": [
+            ],
+            "name": "Hot cakes",
+            "tags": [
+                "8 a 13 h"
+            ],
+            "tone": "dorado",
+            "image": "/menu/hot_cakes.jpg",
+            "price": 155.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 6,
+            "adultsOnly": false,
+            "categoryId": "desayuno",
+            "availableTo": "13:00",
+            "description": "Una orden de 3 piezas de hot cakes, montados con fresa y plátano. Acompañados con mantequilla, mermelada de fresa y miel.",
+            "subcategory": "comida",
+            "availableFrom": "08:00"
+        },
+        {
+            "id": "waffles",
+            "mods": [
+                {
+                    "id": "topping",
+                    "type": "radio",
+                    "label": "Acompañamiento",
+                    "options": [
+                        {
+                            "label": "Chocolate líquido",
+                            "price": 0
+                        },
+                        {
+                            "label": "Miel",
+                            "price": 0
+                        },
+                        {
+                            "label": "Crema de avellanas",
+                            "price": 0
+                        },
+                        {
+                            "label": "Cajeta",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Waffles",
+            "tags": [
+                "8 a 13 h"
+            ],
+            "tone": "dorado",
+            "image": "/menu/waffles.jpg",
+            "price": 155.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 7,
+            "adultsOnly": false,
+            "categoryId": "desayuno",
+            "availableTo": "13:00",
+            "description": "Se sirven con mix de frutos rojos y chocolate líquido, miel, crema de avellanas o cajeta.",
+            "subcategory": "comida",
+            "availableFrom": "08:00"
+        },
+        {
+            "id": "atropellado_norteno",
+            "mods": [
+            ],
+            "name": "Atropellado norteño",
+            "tags": [
+                "8 a 13 h"
+            ],
+            "tone": "dorado",
+            "image": "/menu/atropellado_norteno.jpg",
+            "price": 275.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 8,
+            "adultsOnly": false,
+            "categoryId": "desayuno",
+            "availableTo": "13:00",
+            "description": "Platillo típico de la región: carne seca preparada en una salsa a la mexicana, acompañada de tortillas de harina y maíz.",
+            "subcategory": "comida",
+            "availableFrom": "08:00"
+        },
+        {
+            "id": "puntas_al_albanil",
+            "mods": [
+            ],
+            "name": "Puntas al albañil",
+            "tags": [
+                "8 a 13 h",
+                "Recomendado"
+            ],
+            "tone": "dorado",
+            "image": "/menu/puntas_al_albanil.jpg",
+            "price": 250.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 9,
+            "adultsOnly": false,
+            "categoryId": "desayuno",
+            "availableTo": "13:00",
+            "description": "Platillo recomendado por el Chef. Cortadillo de res a la mexicana con frijoles en bola y aguacate.",
+            "subcategory": "comida",
+            "availableFrom": "08:00"
+        },
+        {
+            "id": "chilaquiles",
+            "mods": [
+                {
+                    "id": "salsa",
+                    "type": "radio",
+                    "label": "Salsa",
+                    "options": [
+                        {
+                            "label": "Roja",
+                            "price": 0
+                        },
+                        {
+                            "label": "Verde",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                },
+                {
+                    "id": "proteina",
+                    "type": "radio",
+                    "label": "Proteína",
+                    "options": [
+                        {
+                            "label": "Huevo",
+                            "price": 0
+                        },
+                        {
+                            "label": "Pollo",
+                            "price": 0
+                        },
+                        {
+                            "label": "Carne asada",
+                            "price": 0
+                        },
+                        {
+                            "label": "Barbacoa",
+                            "price": 0
+                        },
+                        {
+                            "label": "Chicharrón verde",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Chilaquiles",
+            "tags": [
+                "8 a 13 h",
+                "Popular"
+            ],
+            "tone": "dorado",
+            "image": "/menu/chilaquiles.jpg",
+            "price": 215.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 10,
+            "adultsOnly": false,
+            "categoryId": "desayuno",
+            "availableTo": "13:00",
+            "description": "Rojos o verdes acompañados de frijoles refritos negros, queso manchego, crema, aguacate y cebolla curtida.",
+            "subcategory": "comida",
+            "availableFrom": "08:00"
+        },
+        {
+            "id": "huevos_al_gusto",
+            "mods": [
+                {
+                    "id": "preparacion",
+                    "type": "radio",
+                    "label": "Preparación",
+                    "options": [
+                        {
+                            "label": "Con jamón",
+                            "price": 0
+                        },
+                        {
+                            "label": "Con chorizo",
+                            "price": 0
+                        },
+                        {
+                            "label": "Con tocino",
+                            "price": 0
+                        },
+                        {
+                            "label": "A la mexicana",
+                            "price": 0
+                        },
+                        {
+                            "label": "Omelette",
+                            "price": 0
+                        },
+                        {
+                            "label": "Divorciados",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                },
+                {
+                    "id": "tortilla",
+                    "type": "radio",
+                    "label": "Tortilla",
+                    "options": [
+                        {
+                            "label": "Maíz",
+                            "price": 0
+                        },
+                        {
+                            "label": "Harina",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Huevos al gusto",
+            "tags": [
+                "8 a 13 h"
+            ],
+            "tone": "dorado",
+            "image": "/menu/huevos_al_gusto.jpg",
+            "price": 195.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 11,
+            "adultsOnly": false,
+            "categoryId": "desayuno",
+            "availableTo": "13:00",
+            "description": "Una orden de huevos preparados al gusto, acompañados de frijoles negros de la casa, aguacate y tortillas de harina o maíz.",
+            "subcategory": "comida",
+            "availableFrom": "08:00"
+        },
+        {
+            "id": "tacos_de_guisos",
+            "mods": [
+                {
+                    "id": "guiso",
+                    "type": "radio",
+                    "label": "Guiso",
+                    "options": [
+                        {
+                            "label": "Chicharrón verde",
+                            "price": 0
+                        },
+                        {
+                            "label": "Machacado",
+                            "price": 0
+                        },
+                        {
+                            "label": "Barbacoa",
+                            "price": 22
+                        }
+                    ],
+                    "required": true
+                },
+                {
+                    "id": "tortilla",
+                    "type": "radio",
+                    "label": "Tortilla",
+                    "options": [
+                        {
+                            "label": "Maíz",
+                            "price": 0
+                        },
+                        {
+                            "label": "Harina",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Tacos de guisos",
+            "tags": [
+                "8 a 13 h"
+            ],
+            "tone": "dorado",
+            "image": "/menu/tacos_de_guisos.jpg",
+            "price": 33.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 12,
+            "adultsOnly": false,
+            "categoryId": "desayuno",
+            "availableTo": "13:00",
+            "description": "Precio por taco. En harina o maíz. Chicharrón verde o machacado $33, barbacoa $55.",
+            "subcategory": "comida",
+            "availableFrom": "08:00"
+        },
+        {
+            "id": "guacamole_norteno",
+            "mods": [
+            ],
+            "name": "Guacamole norteño",
+            "tags": [
+            ],
+            "tone": "verde",
+            "image": "/menu/guacamole_norteno.jpg",
+            "price": 280.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 13,
+            "adultsOnly": false,
+            "categoryId": "entradas",
+            "availableTo": null,
+            "description": "Guacamole servido en un molcajete coronado de chicharrón de la Ramos y queso panela. Acompañado de pico de gallo y totopos.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "frijoles_con_veneno",
+            "mods": [
+            ],
+            "name": "Frijoles con veneno",
+            "tags": [
+            ],
+            "tone": "verde",
+            "image": "/menu/frijoles_con_veneno.jpg",
+            "price": 130.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 14,
+            "adultsOnly": false,
+            "categoryId": "entradas",
+            "availableTo": null,
+            "description": "Platillo tradicional del norte. Frijoles bayos refritos con manteca de puerco, chorizo y chile colorado, acompañados de totopos.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "nachos_especiales",
+            "mods": [
+            ],
+            "name": "Nachos especiales",
+            "tags": [
+            ],
+            "tone": "verde",
+            "image": "/menu/nachos_especiales.jpg",
+            "price": 280.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 15,
+            "adultsOnly": false,
+            "categoryId": "entradas",
+            "availableTo": null,
+            "description": "Nachos de maíz bañados con queso cheddar, frijoles, ranch y carne asada, acompañados de guacamole y pico de gallo.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "papas_patrias",
+            "mods": [
+            ],
+            "name": "Papas patrias",
+            "tags": [
+            ],
+            "tone": "verde",
+            "image": "/menu/papas_patrias.jpg",
+            "price": 240.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 16,
+            "adultsOnly": false,
+            "categoryId": "entradas",
+            "availableTo": null,
+            "description": "Papas a la francesa bañadas con queso manchego, queso cheddar, carne asada y tocino.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "sampler_tee_zone",
+            "mods": [
+                {
+                    "id": "salsas",
+                    "type": "check",
+                    "label": "Elige dos salsas",
+                    "options": [
+                        {
+                            "label": "Hot",
+                            "price": 0
+                        },
+                        {
+                            "label": "BBQ",
+                            "price": 0
+                        },
+                        {
+                            "label": "Mango habanero",
+                            "price": 0
+                        },
+                        {
+                            "label": "Lemon pepper",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Sampler Tee Zone",
+            "tags": [
+                "Para compartir"
+            ],
+            "tone": "verde",
+            "image": "/menu/sampler_tee_zone.jpg",
+            "price": 385.00,
+            "remove": [
+            ],
+            "featured": true,
+            "sortOrder": 17,
+            "adultsOnly": false,
+            "categoryId": "entradas",
+            "availableTo": null,
+            "description": "Ideal para compartir: boneless, chicken tenders, alitas de pollo, dedos de queso, aros de cebolla, papas a la francesa y bastones de apio y zanahoria. Elige dos salsas.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "tostada_de_atun",
+            "mods": [
+            ],
+            "name": "Tostada de atún",
+            "tags": [
+            ],
+            "tone": "verde",
+            "image": "/menu/tostada_de_atun.jpg",
+            "price": 135.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 18,
+            "adultsOnly": false,
+            "categoryId": "entradas",
+            "availableTo": null,
+            "description": "Tostada de maíz en una cama de guacamole con una mezcla de atún en cubos, cebolla morada y pepino, cubierta con chipotle y ajonjolí mixto, coronada con cebolla frita.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "tostada_de_camaron",
+            "mods": [
+            ],
+            "name": "Tostada de camarón",
+            "tags": [
+            ],
+            "tone": "verde",
+            "image": "/menu/tostada_de_camaron.jpg",
+            "price": 160.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 19,
+            "adultsOnly": false,
+            "categoryId": "entradas",
+            "availableTo": null,
+            "description": "Tostada de maíz con una cama de guacamole y una mezcla de camarón cocido, tomate, cebolla morada y cilantro, cubierta con chipotle y ajonjolí mixto, coronada con cebolla frita.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "mac_and_cheese",
+            "mods": [
+                {
+                    "id": "salsa",
+                    "type": "radio",
+                    "label": "Salsa",
+                    "options": [
+                        {
+                            "label": "Hot",
+                            "price": 0
+                        },
+                        {
+                            "label": "BBQ",
+                            "price": 0
+                        },
+                        {
+                            "label": "Mango habanero",
+                            "price": 0
+                        },
+                        {
+                            "label": "Lemon pepper",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Mac and cheese",
+            "tags": [
+            ],
+            "tone": "verde",
+            "image": "/menu/mac_and_cheese.jpg",
+            "price": 180.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 20,
+            "adultsOnly": false,
+            "categoryId": "entradas",
+            "availableTo": null,
+            "description": "Cremosa pasta con queso y boneless crujientes bañados en la salsa de tu elección.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "tacos_gobernador",
+            "mods": [
+            ],
+            "name": "Tacos gobernador",
+            "tags": [
+            ],
+            "tone": "rojo",
+            "image": "/menu/tacos_gobernador.jpg",
+            "price": 255.00,
+            "remove": [
+            ],
+            "featured": true,
+            "sortOrder": 21,
+            "adultsOnly": false,
+            "categoryId": "parrilla",
+            "availableTo": null,
+            "description": "Mezcla de camarón con cebolla morada, pimientos, queso manchego, tocino, tomate y el sazón norteño. Se acompañan de ensalada, aguacate y cebolla morada curtida, coronados con chipotle y ajonjolí mixto.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "tacos_caddie",
+            "mods": [
+            ],
+            "name": "Tacos caddie",
+            "tags": [
+            ],
+            "tone": "rojo",
+            "image": "/menu/tacos_caddie.jpg",
+            "price": 240.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 22,
+            "adultsOnly": false,
+            "categoryId": "parrilla",
+            "availableTo": null,
+            "description": "Tacos de carne asada gratinados con queso manchego. Acompañados de cebolla y chile toreado, pico de gallo y guacamole.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "torta_cubana",
+            "mods": [
+            ],
+            "name": "Torta cubana",
+            "tags": [
+            ],
+            "tone": "rojo",
+            "image": "/menu/torta_cubana.jpg",
+            "price": 255.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 23,
+            "adultsOnly": false,
+            "categoryId": "parrilla",
+            "availableTo": null,
+            "description": "Pan para torta relleno de milanesa de res empanizada, pierna de puerco deshebrada, salchicha, jamón, queso americano y manchego, con una cama de frijoles, guacamole y aderezo de chipotle. Acompañada de papas fritas.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "torta_de_carne_asada",
+            "mods": [
+            ],
+            "name": "Torta de carne asada",
+            "tags": [
+            ],
+            "tone": "rojo",
+            "image": "/menu/torta_de_carne_asada.jpg",
+            "price": 255.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 24,
+            "adultsOnly": false,
+            "categoryId": "parrilla",
+            "availableTo": null,
+            "description": "Pan de torta, carne asada gratinada con queso manchego, cebolla guisada y guacamole. Se acompaña con papas a la francesa.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "big_mike",
+            "mods": [
+                {
+                    "id": "proteina",
+                    "type": "radio",
+                    "label": "Proteína",
+                    "options": [
+                        {
+                            "label": "Carne de res",
+                            "price": 0
+                        },
+                        {
+                            "label": "Pechuga de pollo asada",
+                            "price": 0
+                        },
+                        {
+                            "label": "Chicken tenders",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Big Mike",
+            "tags": [
+                "Popular"
+            ],
+            "tone": "rojo",
+            "image": "/menu/big_mike.jpg",
+            "price": 245.00,
+            "remove": [
+            ],
+            "featured": true,
+            "sortOrder": 25,
+            "adultsOnly": false,
+            "categoryId": "parrilla",
+            "availableTo": null,
+            "description": "Hamburguesa con pan brioche y la proteína de tu elección. Complementos: queso americano, queso manchego, tocino, aros de cebolla, aguacate, lechuga, jitomate, cebolla y aderezo de chipotle. Con papas a la francesa.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "torta_de_trompo",
+            "mods": [
+            ],
+            "name": "Torta de trompo",
+            "tags": [
+            ],
+            "tone": "rojo",
+            "image": "/menu/torta_de_trompo.jpg",
+            "price": 240.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 26,
+            "adultsOnly": false,
+            "categoryId": "parrilla",
+            "availableTo": null,
+            "description": "Pan de torta, carne de puerco marinada y gratinada con queso manchego, cebolla guisada y guacamole. Se acompaña de papas a la francesa.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "dogo_pizza",
+            "mods": [
+            ],
+            "name": "Dogo pizza",
+            "tags": [
+            ],
+            "tone": "rojo",
+            "image": "/menu/dogo_pizza.jpg",
+            "price": 190.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 27,
+            "adultsOnly": false,
+            "categoryId": "parrilla",
+            "availableTo": null,
+            "description": "Hot dog gigante de salchicha de res, bañado con salsa de tomate, queso mozzarella, pepperoni, tocino y ruffles, acompañado de papas a la francesa.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "boneless",
+            "mods": [
+                {
+                    "id": "salsa",
+                    "type": "radio",
+                    "label": "Salsa",
+                    "options": [
+                        {
+                            "label": "Hot",
+                            "price": 0
+                        },
+                        {
+                            "label": "BBQ",
+                            "price": 0
+                        },
+                        {
+                            "label": "Mango habanero",
+                            "price": 0
+                        },
+                        {
+                            "label": "Lemon pepper",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Boneless",
+            "tags": [
+            ],
+            "tone": "ambar",
+            "image": "/menu/boneless.jpg",
+            "price": 250.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 28,
+            "adultsOnly": false,
+            "categoryId": "frito",
+            "availableTo": null,
+            "description": "300 g de boneless con bastones de zanahoria y apio, en la salsa de tu elección. Incluye papas a la francesa.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "tenders",
+            "mods": [
+                {
+                    "id": "salsa",
+                    "type": "radio",
+                    "label": "Salsa",
+                    "options": [
+                        {
+                            "label": "Hot",
+                            "price": 0
+                        },
+                        {
+                            "label": "BBQ",
+                            "price": 0
+                        },
+                        {
+                            "label": "Mango habanero",
+                            "price": 0
+                        },
+                        {
+                            "label": "Lemon pepper",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Tenders",
+            "tags": [
+            ],
+            "tone": "ambar",
+            "image": "/menu/tenders.jpg",
+            "price": 250.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 29,
+            "adultsOnly": false,
+            "categoryId": "frito",
+            "availableTo": null,
+            "description": "300 g de pechuga de pollo empanizada. Acompañado de bastones de apio y zanahoria, en la salsa de tu elección. Incluye papas a la francesa.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "alitas",
+            "mods": [
+                {
+                    "id": "salsa",
+                    "type": "radio",
+                    "label": "Salsa",
+                    "options": [
+                        {
+                            "label": "Hot",
+                            "price": 0
+                        },
+                        {
+                            "label": "BBQ",
+                            "price": 0
+                        },
+                        {
+                            "label": "Mango habanero",
+                            "price": 0
+                        },
+                        {
+                            "label": "Lemon pepper",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Alitas",
+            "tags": [
+            ],
+            "tone": "ambar",
+            "image": "/menu/alitas.jpg",
+            "price": 265.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 30,
+            "adultsOnly": false,
+            "categoryId": "frito",
+            "availableTo": null,
+            "description": "600 g de alitas de pollo empanizadas. Acompañadas de bastones de apio y zanahoria, en la salsa de tu elección. Incluye papas a la francesa.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "pollo_parrilla",
+            "mods": [
+                {
+                    "id": "tortilla",
+                    "type": "radio",
+                    "label": "Tortilla",
+                    "options": [
+                        {
+                            "label": "Maíz",
+                            "price": 0
+                        },
+                        {
+                            "label": "Harina",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Pollo a la parrilla (350 g)",
+            "tags": [
+            ],
+            "tone": "cacao",
+            "image": "/menu/pollo_parrilla.jpg",
+            "price": 250.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 31,
+            "adultsOnly": false,
+            "categoryId": "asador",
+            "availableTo": null,
+            "description": "Acompañado de papas gajo, frijoles con veneno, cebolla asada y tortillas de maíz o harina.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "rib_eye",
+            "mods": [
+                {
+                    "id": "tortilla",
+                    "type": "radio",
+                    "label": "Tortilla",
+                    "options": [
+                        {
+                            "label": "Maíz",
+                            "price": 0
+                        },
+                        {
+                            "label": "Harina",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Rib eye (350 g)",
+            "tags": [
+            ],
+            "tone": "cacao",
+            "image": "/menu/rib_eye.jpg",
+            "price": 430.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 32,
+            "adultsOnly": false,
+            "categoryId": "asador",
+            "availableTo": null,
+            "description": "Acompañado de papas gajo, frijoles con veneno, cebolla asada y tortillas de maíz o harina.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "arrachera",
+            "mods": [
+                {
+                    "id": "tortilla",
+                    "type": "radio",
+                    "label": "Tortilla",
+                    "options": [
+                        {
+                            "label": "Maíz",
+                            "price": 0
+                        },
+                        {
+                            "label": "Harina",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Arrachera (350 g)",
+            "tags": [
+            ],
+            "tone": "cacao",
+            "image": "/menu/arrachera.jpg",
+            "price": 380.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 33,
+            "adultsOnly": false,
+            "categoryId": "asador",
+            "availableTo": null,
+            "description": "Acompañado de papas gajo, frijoles con veneno, cebolla asada y tortillas de maíz o harina.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "parrillada_familiar_mixta",
+            "mods": [
+            ],
+            "name": "Parrillada familiar mixta",
+            "tags": [
+                "Para compartir"
+            ],
+            "tone": "cacao",
+            "image": "/menu/parrillada_familiar_mixta.jpg",
+            "price": 1500.00,
+            "remove": [
+            ],
+            "featured": true,
+            "sortOrder": 34,
+            "adultsOnly": false,
+            "categoryId": "asador",
+            "availableTo": null,
+            "description": "1 kg de parrillada con pollo, rib eye y arrachera. Acompañada de cebolla, chiles toreados, frijoles refritos, guacamole, elotes fritos, salchicha polaca y quesadillas. Incluye tortillas de harina y maíz.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "ensalada_cesar",
+            "mods": [
+            ],
+            "name": "Ensalada César",
+            "tags": [
+            ],
+            "tone": "verde",
+            "image": "/menu/ensalada_cesar.jpg",
+            "price": 245.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 35,
+            "adultsOnly": false,
+            "categoryId": "ensaladas",
+            "availableTo": null,
+            "description": "Ensalada César original con corazones de lechuga romana, pollo a la plancha, queso parmesano fresco y crutones.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "ensalada_tee_zone",
+            "mods": [
+                {
+                    "id": "proteina",
+                    "type": "radio",
+                    "label": "Proteína",
+                    "options": [
+                        {
+                            "label": "Boneless bañados",
+                            "price": 0
+                        },
+                        {
+                            "label": "Arrachera",
+                            "price": 0
+                        },
+                        {
+                            "label": "Pechuga de pollo asada",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                },
+                {
+                    "id": "aderezo",
+                    "type": "radio",
+                    "label": "Aderezo",
+                    "options": [
+                        {
+                            "label": "César",
+                            "price": 0
+                        },
+                        {
+                            "label": "Ranch",
+                            "price": 0
+                        },
+                        {
+                            "label": "Cilantro",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Ensalada Tee Zone",
+            "tags": [
+            ],
+            "tone": "verde",
+            "image": "/menu/ensalada_tee_zone.jpg",
+            "price": 285.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 36,
+            "adultsOnly": false,
+            "categoryId": "ensaladas",
+            "availableTo": null,
+            "description": "Mix de lechugas, aguacate, tomate cherry, zanahoria rallada y la proteína de tu elección.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "pizza_individual",
+            "mods": [
+                {
+                    "id": "sabor",
+                    "type": "radio",
+                    "label": "Sabor",
+                    "options": [
+                        {
+                            "label": "Pepperoni",
+                            "price": 0
+                        },
+                        {
+                            "label": "Jamón",
+                            "price": 0
+                        },
+                        {
+                            "label": "Puro queso",
+                            "price": 0
+                        },
+                        {
+                            "label": "Hawaiana",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Pizza individual",
+            "tags": [
+            ],
+            "tone": "chile",
+            "image": "/menu/pizza_individual.jpg",
+            "price": 130.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 37,
+            "adultsOnly": false,
+            "categoryId": "pizza_pasta",
+            "availableTo": null,
+            "description": "Salsa de la casa, queso mozzarella y tu sabor a elegir. Incluye papas a la francesa.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "pizza_familiar",
+            "mods": [
+                {
+                    "id": "ingredientes",
+                    "type": "check",
+                    "label": "Elige 4 ingredientes",
+                    "options": [
+                        {
+                            "label": "Pepperoni",
+                            "price": 0
+                        },
+                        {
+                            "label": "Jamón",
+                            "price": 0
+                        },
+                        {
+                            "label": "Chorizo",
+                            "price": 0
+                        },
+                        {
+                            "label": "Trompo",
+                            "price": 0
+                        },
+                        {
+                            "label": "Carne asada",
+                            "price": 0
+                        },
+                        {
+                            "label": "Piña",
+                            "price": 0
+                        },
+                        {
+                            "label": "Champiñones",
+                            "price": 0
+                        },
+                        {
+                            "label": "Pimientos",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                },
+                {
+                    "id": "acompanamiento",
+                    "type": "radio",
+                    "label": "Acompañamiento",
+                    "options": [
+                        {
+                            "label": "Papas a la francesa",
+                            "price": 0
+                        },
+                        {
+                            "label": "Pasta Alfredo",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Pizza familiar",
+            "tags": [
+                "Para compartir"
+            ],
+            "tone": "chile",
+            "image": "/menu/pizza_familiar.jpg",
+            "price": 400.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 38,
+            "adultsOnly": false,
+            "categoryId": "pizza_pasta",
+            "availableTo": null,
+            "description": "Salsa de la casa, queso mozzarella y 4 ingredientes a elegir. Incluye papas a la francesa o pasta Alfredo.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "pasta_mamma_rosa",
+            "mods": [
+            ],
+            "name": "Pasta Mamma Rosa",
+            "tags": [
+            ],
+            "tone": "chile",
+            "image": "/menu/pasta_mamma_rosa.jpg",
+            "price": 265.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 39,
+            "adultsOnly": false,
+            "categoryId": "pizza_pasta",
+            "availableTo": null,
+            "description": "Pasta al dente con camarones en una salsa cremosa de quesos y tomate, con un toque de chile quebrado.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "pasta_alfredo",
+            "mods": [
+            ],
+            "name": "Pasta Alfredo",
+            "tags": [
+            ],
+            "tone": "chile",
+            "image": "/menu/pasta_alfredo.jpg",
+            "price": 240.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 40,
+            "adultsOnly": false,
+            "categoryId": "pizza_pasta",
+            "availableTo": null,
+            "description": "Pasta al dente con pechuga de pollo en una crema de mezcla de quesos, con un toque de ajo y mantequilla.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "brownie_con_nieve",
+            "mods": [
+            ],
+            "name": "Brownie con nieve",
+            "tags": [
+            ],
+            "tone": "crema",
+            "image": "/menu/brownie_con_nieve.jpg",
+            "price": 170.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 41,
+            "adultsOnly": false,
+            "categoryId": "postres",
+            "availableTo": null,
+            "description": "Brownie de chocolate casero con nieve de vainilla, nuez y chocolate líquido.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "pastel_de_elote",
+            "mods": [
+            ],
+            "name": "Pastel de elote",
+            "tags": [
+            ],
+            "tone": "crema",
+            "image": "/menu/pastel_de_elote.jpg",
+            "price": 170.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 42,
+            "adultsOnly": false,
+            "categoryId": "postres",
+            "availableTo": null,
+            "description": "Esponjoso pastel de elote bañado con cajeta artesanal.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "quesadilla_de_gloria",
+            "mods": [
+            ],
+            "name": "Quesadilla de gloria",
+            "tags": [
+            ],
+            "tone": "crema",
+            "image": "/menu/quesadilla_de_gloria.jpg",
+            "price": 120.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 43,
+            "adultsOnly": false,
+            "categoryId": "postres",
+            "availableTo": null,
+            "description": "Postre regional del norte. Quesadillas de harina rellenas de queso manchego, queso crema y dulces de leche glorias, bañadas con cajeta y trozos de nuez.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "hamburguesa_infantil",
+            "mods": [
+            ],
+            "name": "Hamburguesa infantil",
+            "tags": [
+            ],
+            "tone": "ambar",
+            "image": "/menu/hamburguesa_infantil.jpg",
+            "price": 149.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 44,
+            "adultsOnly": false,
+            "categoryId": "kids",
+            "availableTo": null,
+            "description": "Carne 100% de sirloin acompañada de jamón y queso americano. Incluye papas a la francesa.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "hot_dog_infantil",
+            "mods": [
+            ],
+            "name": "Hot dog infantil",
+            "tags": [
+            ],
+            "tone": "ambar",
+            "image": "/menu/hot_dog_infantil.jpg",
+            "price": 140.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 45,
+            "adultsOnly": false,
+            "categoryId": "kids",
+            "availableTo": null,
+            "description": "Salchicha de pavo, queso cheddar, ruffles y tocino. Se acompaña de papas a la francesa.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "dedos_de_queso",
+            "mods": [
+            ],
+            "name": "Dedos de queso",
+            "tags": [
+            ],
+            "tone": "ambar",
+            "image": "/menu/dedos_de_queso.jpg",
+            "price": 135.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 46,
+            "adultsOnly": false,
+            "categoryId": "kids",
+            "availableTo": null,
+            "description": "Crujientes por fuera, derretidos por dentro. Acompañados de aderezo y bastones de apio y zanahoria.",
+            "subcategory": "comida",
+            "availableFrom": null
+        },
+        {
+            "id": "kids_baby_mango",
+            "mods": [
+            ],
+            "name": "Baby mango",
+            "tags": [
+            ],
+            "tone": "fresco",
+            "image": "/menu/kids_baby_mango.jpg",
+            "price": 150.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 47,
+            "adultsOnly": false,
+            "categoryId": "kids_drinks",
+            "availableTo": null,
+            "description": "Bebida sin alcohol.",
+            "subcategory": "sin_alcohol",
+            "availableFrom": null
+        },
+        {
+            "id": "kids_clamatito",
+            "mods": [
+            ],
+            "name": "Clamatito",
+            "tags": [
+            ],
+            "tone": "fresco",
+            "image": "/menu/kids_clamatito.jpg",
+            "price": 150.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 48,
+            "adultsOnly": false,
+            "categoryId": "kids_drinks",
+            "availableTo": null,
+            "description": "Bebida sin alcohol.",
+            "subcategory": "sin_alcohol",
+            "availableFrom": null
+        },
+        {
+            "id": "kids_coladito_de_pina",
+            "mods": [
+            ],
+            "name": "Coladito de piña",
+            "tags": [
+            ],
+            "tone": "fresco",
+            "image": "/menu/kids_coladito_de_pina.jpg",
+            "price": 150.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 49,
+            "adultsOnly": false,
+            "categoryId": "kids_drinks",
+            "availableTo": null,
+            "description": "Bebida sin alcohol.",
+            "subcategory": "sin_alcohol",
+            "availableFrom": null
+        },
+        {
+            "id": "kids_diablito_infantil",
+            "mods": [
+            ],
+            "name": "Diablito infantil",
+            "tags": [
+            ],
+            "tone": "fresco",
+            "image": "/menu/kids_diablito_infantil.jpg",
+            "price": 150.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 50,
+            "adultsOnly": false,
+            "categoryId": "kids_drinks",
+            "availableTo": null,
+            "description": "Bebida sin alcohol.",
+            "subcategory": "sin_alcohol",
+            "availableFrom": null
+        },
+        {
+            "id": "kids_fresita_colada",
+            "mods": [
+            ],
+            "name": "Fresita colada",
+            "tags": [
+            ],
+            "tone": "fresco",
+            "image": "/menu/kids_fresita_colada.jpg",
+            "price": 150.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 51,
+            "adultsOnly": false,
+            "categoryId": "kids_drinks",
+            "availableTo": null,
+            "description": "Bebida sin alcohol.",
+            "subcategory": "sin_alcohol",
+            "availableFrom": null
+        },
+        {
+            "id": "kids_panterita",
+            "mods": [
+            ],
+            "name": "Panterita",
+            "tags": [
+            ],
+            "tone": "fresco",
+            "image": "/menu/kids_panterita.jpg",
+            "price": 150.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 52,
+            "adultsOnly": false,
+            "categoryId": "kids_drinks",
+            "availableTo": null,
+            "description": "Bebida sin alcohol.",
+            "subcategory": "sin_alcohol",
+            "availableFrom": null
+        },
+        {
+            "id": "espresso",
+            "mods": [
+            ],
+            "name": "Espresso",
+            "tags": [
+            ],
+            "tone": "cacao",
+            "image": "/menu/espresso.jpg",
+            "price": 40.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 53,
+            "adultsOnly": false,
+            "categoryId": "cafe",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "cafe",
+            "availableFrom": null
+        },
+        {
+            "id": "cafe_americano",
+            "mods": [
+            ],
+            "name": "Café americano",
+            "tags": [
+            ],
+            "tone": "cacao",
+            "image": "/menu/cafe_americano.jpg",
+            "price": 50.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 54,
+            "adultsOnly": false,
+            "categoryId": "cafe",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "cafe",
+            "availableFrom": null
+        },
+        {
+            "id": "capuccino",
+            "mods": [
+            ],
+            "name": "Capuccino",
+            "tags": [
+            ],
+            "tone": "cacao",
+            "image": "/menu/capuccino.jpg",
+            "price": 60.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 55,
+            "adultsOnly": false,
+            "categoryId": "cafe",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "cafe",
+            "availableFrom": null
+        },
+        {
+            "id": "mocaccino",
+            "mods": [
+            ],
+            "name": "Mocaccino",
+            "tags": [
+            ],
+            "tone": "cacao",
+            "image": "/menu/mocaccino.jpg",
+            "price": 65.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 56,
+            "adultsOnly": false,
+            "categoryId": "cafe",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "cafe",
+            "availableFrom": null
+        },
+        {
+            "id": "matcha_coco",
+            "mods": [
+            ],
+            "name": "Matcha coco",
+            "tags": [
+            ],
+            "tone": "cacao",
+            "image": "/menu/matcha_coco.jpg",
+            "price": 60.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 57,
+            "adultsOnly": false,
+            "categoryId": "cafe",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "cafe",
+            "availableFrom": null
+        },
+        {
+            "id": "matcha_coco_latte",
+            "mods": [
+            ],
+            "name": "Matcha coco latte",
+            "tags": [
+            ],
+            "tone": "cacao",
+            "image": "/menu/matcha_coco_latte.jpg",
+            "price": 89.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 58,
+            "adultsOnly": false,
+            "categoryId": "cafe",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "cafe",
+            "availableFrom": null
+        },
+        {
+            "id": "chai_latte",
+            "mods": [
+            ],
+            "name": "Chai latte",
+            "tags": [
+            ],
+            "tone": "cacao",
+            "image": "/menu/chai_latte.jpg",
+            "price": 89.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 59,
+            "adultsOnly": false,
+            "categoryId": "cafe",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "cafe",
+            "availableFrom": null
+        },
+        {
+            "id": "chocolate_artesanal",
+            "mods": [
+            ],
+            "name": "Chocolate artesanal",
+            "tags": [
+            ],
+            "tone": "cacao",
+            "image": "/menu/chocolate_artesanal.jpg",
+            "price": 89.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 60,
+            "adultsOnly": false,
+            "categoryId": "cafe",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "cafe",
+            "availableFrom": null
+        },
+        {
+            "id": "frapeado",
+            "mods": [
+                {
+                    "id": "sabor",
+                    "type": "radio",
+                    "label": "Sabor",
+                    "options": [
+                        {
+                            "label": "Frapuchino",
+                            "price": 0
+                        },
+                        {
+                            "label": "Chai latte",
+                            "price": 0
+                        },
+                        {
+                            "label": "Matcha",
+                            "price": 0
+                        },
+                        {
+                            "label": "Chocolate",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Frapeado",
+            "tags": [
+            ],
+            "tone": "cacao",
+            "image": "/menu/frapeado.jpg",
+            "price": 150.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 61,
+            "adultsOnly": false,
+            "categoryId": "cafe",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "cafe",
+            "availableFrom": null
+        },
+        {
+            "id": "refresco",
+            "mods": [
+            ],
+            "name": "Refresco",
+            "tags": [
+                {
+                    "id": "sabor",
+                    "type": "radio",
+                    "label": "Sabor",
+                    "options": [
+                        {
+                            "label": "Coca-Cola",
+                            "price": 0
+                        },
+                        {
+                            "label": "Coca-Cola Zero",
+                            "price": 0
+                        },
+                        {
+                            "label": "Sprite",
+                            "price": 0
+                        },
+                        {
+                            "label": "Fanta",
+                            "price": 0
+                        },
+                        {
+                            "label": "Manzanita",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "tone": "fresco",
+            "image": "/menu/refresco.jpg",
+            "price": 49.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 62,
+            "adultsOnly": false,
+            "categoryId": "bebidas",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "sin_alcohol",
+            "availableFrom": null
+        },
+        {
+            "id": "powerade",
+            "mods": [
+            ],
+            "name": "Powerade",
+            "tags": [
+            ],
+            "tone": "fresco",
+            "image": "/menu/powerade.jpg",
+            "price": 59.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 63,
+            "adultsOnly": false,
+            "categoryId": "bebidas",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "sin_alcohol",
+            "availableFrom": null
+        },
+        {
+            "id": "fuze_tea",
+            "mods": [
+            ],
+            "name": "Fuze tea",
+            "tags": [
+            ],
+            "tone": "fresco",
+            "image": "/menu/fuze_tea.jpg",
+            "price": 59.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 64,
+            "adultsOnly": false,
+            "categoryId": "bebidas",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "sin_alcohol",
+            "availableFrom": null
+        },
+        {
+            "id": "agua_natural",
+            "mods": [
+            ],
+            "name": "Agua natural",
+            "tags": [
+            ],
+            "tone": "fresco",
+            "image": "/menu/agua_natural.jpg",
+            "price": 39.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 65,
+            "adultsOnly": false,
+            "categoryId": "bebidas",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "sin_alcohol",
+            "availableFrom": null
+        },
+        {
+            "id": "electrolitos",
+            "mods": [
+            ],
+            "name": "Electrolitos",
+            "tags": [
+            ],
+            "tone": "fresco",
+            "image": "/menu/electrolitos.jpg",
+            "price": 59.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 66,
+            "adultsOnly": false,
+            "categoryId": "bebidas",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "sin_alcohol",
+            "availableFrom": null
+        },
+        {
+            "id": "agua_mineral",
+            "mods": [
+            ],
+            "name": "Agua mineral",
+            "tags": [
+            ],
+            "tone": "fresco",
+            "image": "/menu/agua_mineral.jpg",
+            "price": 59.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 67,
+            "adultsOnly": false,
+            "categoryId": "bebidas",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "sin_alcohol",
+            "availableFrom": null
+        },
+        {
+            "id": "limonada_mineral",
+            "mods": [
+                {
+                    "id": "tamano",
+                    "type": "radio",
+                    "label": "Tamaño",
+                    "options": [
+                        {
+                            "label": "Medio",
+                            "price": 0
+                        },
+                        {
+                            "label": "Litro",
+                            "price": 44
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Limonada mineral",
+            "tags": [
+            ],
+            "tone": "fresco",
+            "image": "/menu/limonada_mineral.jpg",
+            "price": 55.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 68,
+            "adultsOnly": false,
+            "categoryId": "bebidas",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "sin_alcohol",
+            "availableFrom": null
+        },
+        {
+            "id": "agua_sabor",
+            "mods": [
+                {
+                    "id": "sabor",
+                    "type": "radio",
+                    "label": "Sabor",
+                    "options": [
+                        {
+                            "label": "Jamaica",
+                            "price": 0
+                        },
+                        {
+                            "label": "Horchata",
+                            "price": 0
+                        },
+                        {
+                            "label": "Limón",
+                            "price": 0
+                        },
+                        {
+                            "label": "Limón con fresa",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Agua de sabor (1 L)",
+            "tags": [
+            ],
+            "tone": "fresco",
+            "image": "/menu/agua_sabor.jpg",
+            "price": 88.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 69,
+            "adultsOnly": false,
+            "categoryId": "bebidas",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "sin_alcohol",
+            "availableFrom": null
+        },
+        {
+            "id": "malteada",
+            "mods": [
+                {
+                    "id": "sabor",
+                    "type": "radio",
+                    "label": "Sabor",
+                    "options": [
+                        {
+                            "label": "Vainilla",
+                            "price": 0
+                        },
+                        {
+                            "label": "Chocolate",
+                            "price": 0
+                        },
+                        {
+                            "label": "Fresa",
+                            "price": 0
+                        },
+                        {
+                            "label": "Cookies 'n' cream",
+                            "price": 0
+                        },
+                        {
+                            "label": "Nutella",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Malteada",
+            "tags": [
+            ],
+            "tone": "fresco",
+            "image": "/menu/malteada.jpg",
+            "price": 149.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 70,
+            "adultsOnly": false,
+            "categoryId": "bebidas",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "sin_alcohol",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_diablito",
+            "mods": [
+            ],
+            "name": "Diablito",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 219.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 71,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_paloma",
+            "mods": [
+            ],
+            "name": "Paloma",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 219.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 72,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_vampiro",
+            "mods": [
+            ],
+            "name": "Vampiro",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 219.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 73,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_sunrise",
+            "mods": [
+            ],
+            "name": "Sunrise",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 219.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 74,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_bloody_mary",
+            "mods": [
+            ],
+            "name": "Bloody Mary",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 75,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_cosmopolitan",
+            "mods": [
+            ],
+            "name": "Cosmopolitan",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 76,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_pitcher",
+            "mods": [
+            ],
+            "name": "Pitcher",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 77,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_home_run",
+            "mods": [
+            ],
+            "name": "Home run",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 78,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_sex_on_the_beach",
+            "mods": [
+            ],
+            "name": "Sex on the beach",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 79,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_cascada_azul",
+            "mods": [
+            ],
+            "name": "Cascada azul",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 80,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_limonada_hawai",
+            "mods": [
+            ],
+            "name": "Limonada Hawái",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 81,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_mojito_tradicional",
+            "mods": [
+            ],
+            "name": "Mojito tradicional",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 82,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_mojito_de_fresa",
+            "mods": [
+            ],
+            "name": "Mojito de fresa",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 83,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_azulito",
+            "mods": [
+            ],
+            "name": "Azulito",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/litro_azulito.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 84,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_par_5",
+            "mods": [
+            ],
+            "name": "Par 5",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 85,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_putt",
+            "mods": [
+            ],
+            "name": "Putt",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 86,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_sangre_de_cristo",
+            "mods": [
+            ],
+            "name": "Sangre de Cristo",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 87,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_mezcalita_de_jamaica",
+            "mods": [
+            ],
+            "name": "Mezcalita de jamaica",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 88,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_rusa",
+            "mods": [
+            ],
+            "name": "Rusa",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 89,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_baby_mango",
+            "mods": [
+            ],
+            "name": "Baby mango",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 90,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_baby_strawberry",
+            "mods": [
+            ],
+            "name": "Baby strawberry",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 91,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_blue_lake",
+            "mods": [
+            ],
+            "name": "Blue lake",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 92,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_baby_lemon",
+            "mods": [
+            ],
+            "name": "Baby lemon",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 93,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_pink_panther",
+            "mods": [
+            ],
+            "name": "Pink panther",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 94,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_red_mango",
+            "mods": [
+            ],
+            "name": "Red mango",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 95,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_pina_colada",
+            "mods": [
+            ],
+            "name": "Piña colada",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 96,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "litro_fresa_colada",
+            "mods": [
+            ],
+            "name": "Fresa colada",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_litros.jpg",
+            "price": 249.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 97,
+            "adultsOnly": true,
+            "categoryId": "litros",
+            "availableTo": null,
+            "description": "Preparado de 1 litro.",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "cerveza_nacional",
+            "mods": [
+                {
+                    "id": "marca",
+                    "type": "radio",
+                    "label": "Marca",
+                    "options": [
+                        {
+                            "label": "Indio",
+                            "price": 0
+                        },
+                        {
+                            "label": "Tecate",
+                            "price": 0
+                        },
+                        {
+                            "label": "Corona",
+                            "price": 0
+                        },
+                        {
+                            "label": "Bohemia clara",
+                            "price": 0
+                        },
+                        {
+                            "label": "Bohemia obscura",
+                            "price": 0
+                        },
+                        {
+                            "label": "XX Ámbar",
+                            "price": 0
+                        },
+                        {
+                            "label": "XX Lager",
+                            "price": 0
+                        },
+                        {
+                            "label": "Carta Blanca",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Cerveza nacional",
+            "tags": [
+                "18+"
+            ],
+            "tone": "dorado",
+            "image": "/menu/cat_cerveza.jpg",
+            "price": 60.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 98,
+            "adultsOnly": true,
+            "categoryId": "cerveza",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "cerveza",
+            "availableFrom": null
+        },
+        {
+            "id": "cerveza_internacional",
+            "mods": [
+                {
+                    "id": "marca",
+                    "type": "radio",
+                    "label": "Marca",
+                    "options": [
+                        {
+                            "label": "Amstel",
+                            "price": 0
+                        },
+                        {
+                            "label": "Heineken",
+                            "price": 0
+                        },
+                        {
+                            "label": "Heineken sin alcohol",
+                            "price": 0
+                        },
+                        {
+                            "label": "Miller",
+                            "price": 0
+                        },
+                        {
+                            "label": "Michelob",
+                            "price": 0
+                        },
+                        {
+                            "label": "XX Ultra",
+                            "price": 0
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Cerveza internacional",
+            "tags": [
+                "18+"
+            ],
+            "tone": "dorado",
+            "image": "/menu/cat_cerveza.jpg",
+            "price": 65.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 99,
+            "adultsOnly": true,
+            "categoryId": "cerveza",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "cerveza",
+            "availableFrom": null
+        },
+        {
+            "id": "cubeta",
+            "mods": [
+                {
+                    "id": "tipo",
+                    "type": "radio",
+                    "label": "Cervezas",
+                    "options": [
+                        {
+                            "label": "Nacionales",
+                            "price": 0
+                        },
+                        {
+                            "label": "Internacionales",
+                            "price": 40
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Cubeta de cervezas (6)",
+            "tags": [
+                "Para compartir",
+                "18+"
+            ],
+            "tone": "dorado",
+            "image": "/menu/cat_cerveza.jpg",
+            "price": 330.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 100,
+            "adultsOnly": true,
+            "categoryId": "cerveza",
+            "availableTo": null,
+            "description": "6 cervezas nacionales ($330) o internacionales ($370).",
+            "subcategory": "cerveza",
+            "availableFrom": null
+        },
+        {
+            "id": "gin_tonic_frutos_rojos",
+            "mods": [
+            ],
+            "name": "Gin tonic frutos rojos",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_coctel.jpg",
+            "price": 180.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 101,
+            "adultsOnly": true,
+            "categoryId": "coctel",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "mezcalita_de_pina",
+            "mods": [
+            ],
+            "name": "Mezcalita de piña",
+            "tags": [
+                "18+"
+            ],
+            "tone": "morado",
+            "image": "/menu/cat_coctel.jpg",
+            "price": 120.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 102,
+            "adultsOnly": true,
+            "categoryId": "coctel",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "cocteles",
+            "availableFrom": null
+        },
+        {
+            "id": "alfonso_xii",
+            "mods": [
+            ],
+            "name": "Alfonso XII",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_digestivo.jpg",
+            "price": 100.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 103,
+            "adultsOnly": true,
+            "categoryId": "digestivo",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "digestivos",
+            "availableFrom": null
+        },
+        {
+            "id": "french_connection",
+            "mods": [
+            ],
+            "name": "French Connection",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_digestivo.jpg",
+            "price": 100.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 104,
+            "adultsOnly": true,
+            "categoryId": "digestivo",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "digestivos",
+            "availableFrom": null
+        },
+        {
+            "id": "carajillo",
+            "mods": [
+            ],
+            "name": "Carajillo",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_digestivo.jpg",
+            "price": 150.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 105,
+            "adultsOnly": true,
+            "categoryId": "digestivo",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "digestivos",
+            "availableFrom": null
+        },
+        {
+            "id": "seda",
+            "mods": [
+            ],
+            "name": "Seda",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_digestivo.jpg",
+            "price": 120.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 106,
+            "adultsOnly": true,
+            "categoryId": "digestivo",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "digestivos",
+            "availableFrom": null
+        },
+        {
+            "id": "licor_43",
+            "mods": [
+            ],
+            "name": "Licor 43",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_digestivo.jpg",
+            "price": 150.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 107,
+            "adultsOnly": true,
+            "categoryId": "digestivo",
+            "availableTo": null,
+            "description": "",
+            "subcategory": "digestivos",
+            "availableFrom": null
+        },
+        {
+            "id": "buchanans_12",
+            "mods": [
+                {
+                    "id": "presentacion",
+                    "type": "radio",
+                    "label": "Presentación",
+                    "options": [
+                        {
+                            "label": "Litro",
+                            "price": 0
+                        },
+                        {
+                            "label": "Botella",
+                            "price": 1901
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Buchanan's 12",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/buchanans_12.jpg",
+            "price": 299.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 108,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Litro $299 · Botella $2,200.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "buchanans_18",
+            "mods": [
+                {
+                    "id": "presentacion",
+                    "type": "radio",
+                    "label": "Presentación",
+                    "options": [
+                        {
+                            "label": "Litro",
+                            "price": 0
+                        },
+                        {
+                            "label": "Botella",
+                            "price": 3120
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Buchanan's 18",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_destilados.jpg",
+            "price": 380.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 109,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Litro $380 · Botella $3,500.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "chivas_12",
+            "mods": [
+                {
+                    "id": "presentacion",
+                    "type": "radio",
+                    "label": "Presentación",
+                    "options": [
+                        {
+                            "label": "Litro",
+                            "price": 0
+                        },
+                        {
+                            "label": "Botella",
+                            "price": 1901
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Chivas 12",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_destilados.jpg",
+            "price": 299.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 110,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Litro $299 · Botella $2,200.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "etiqueta_negra",
+            "mods": [
+                {
+                    "id": "presentacion",
+                    "type": "radio",
+                    "label": "Presentación",
+                    "options": [
+                        {
+                            "label": "Litro",
+                            "price": 0
+                        },
+                        {
+                            "label": "Botella",
+                            "price": 1901
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Etiqueta Negra",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_destilados.jpg",
+            "price": 299.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 111,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Litro $299 · Botella $2,200.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "etiqueta_azul",
+            "mods": [
+            ],
+            "name": "Etiqueta Azul",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_destilados.jpg",
+            "price": 12065.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 112,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Botella.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "macallan_12",
+            "mods": [
+                {
+                    "id": "presentacion",
+                    "type": "radio",
+                    "label": "Presentación",
+                    "options": [
+                        {
+                            "label": "Litro",
+                            "price": 0
+                        },
+                        {
+                            "label": "Botella",
+                            "price": 4120
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Macallan 12",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_destilados.jpg",
+            "price": 380.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 113,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Litro $380 · Botella $4,500.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "jack_daniels",
+            "mods": [
+                {
+                    "id": "presentacion",
+                    "type": "radio",
+                    "label": "Presentación",
+                    "options": [
+                        {
+                            "label": "Litro",
+                            "price": 0
+                        },
+                        {
+                            "label": "Botella",
+                            "price": 1320
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Jack Daniel's",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_destilados.jpg",
+            "price": 180.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 114,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Litro $180 · Botella $1,500.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "400_conejos",
+            "mods": [
+                {
+                    "id": "presentacion",
+                    "type": "radio",
+                    "label": "Presentación",
+                    "options": [
+                        {
+                            "label": "Litro",
+                            "price": 0
+                        },
+                        {
+                            "label": "Botella",
+                            "price": 1350
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "400 Conejos",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_destilados.jpg",
+            "price": 150.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 115,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Litro $150 · Botella $1,500.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "montelobos",
+            "mods": [
+                {
+                    "id": "presentacion",
+                    "type": "radio",
+                    "label": "Presentación",
+                    "options": [
+                        {
+                            "label": "Litro",
+                            "price": 0
+                        },
+                        {
+                            "label": "Botella",
+                            "price": 2000
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Montelobos",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_destilados.jpg",
+            "price": 200.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 116,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Litro $200 · Botella $2,200.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "mil_amores",
+            "mods": [
+                {
+                    "id": "presentacion",
+                    "type": "radio",
+                    "label": "Presentación",
+                    "options": [
+                        {
+                            "label": "Litro",
+                            "price": 0
+                        },
+                        {
+                            "label": "Botella",
+                            "price": 2000
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Mil Amores",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_destilados.jpg",
+            "price": 200.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 117,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Litro $200 · Botella $2,200.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "bacardi_blanco",
+            "mods": [
+                {
+                    "id": "presentacion",
+                    "type": "radio",
+                    "label": "Presentación",
+                    "options": [
+                        {
+                            "label": "Litro",
+                            "price": 0
+                        },
+                        {
+                            "label": "Botella",
+                            "price": 901
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Bacardi Blanco",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_destilados.jpg",
+            "price": 199.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 118,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Litro $199 · Botella $1,100.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "bacardi_anejo",
+            "mods": [
+                {
+                    "id": "presentacion",
+                    "type": "radio",
+                    "label": "Presentación",
+                    "options": [
+                        {
+                            "label": "Litro",
+                            "price": 0
+                        },
+                        {
+                            "label": "Botella",
+                            "price": 901
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Bacardi Añejo",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_destilados.jpg",
+            "price": 199.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 119,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Litro $199 · Botella $1,100.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "capitan_morgan",
+            "mods": [
+                {
+                    "id": "presentacion",
+                    "type": "radio",
+                    "label": "Presentación",
+                    "options": [
+                        {
+                            "label": "Litro",
+                            "price": 0
+                        },
+                        {
+                            "label": "Botella",
+                            "price": 901
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Capitán Morgan",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_destilados.jpg",
+            "price": 199.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 120,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Litro $199 · Botella $1,100.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "matusalem_15_g_r",
+            "mods": [
+                {
+                    "id": "presentacion",
+                    "type": "radio",
+                    "label": "Presentación",
+                    "options": [
+                        {
+                            "label": "Litro",
+                            "price": 0
+                        },
+                        {
+                            "label": "Botella",
+                            "price": 1201
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Matusalem 15 G.R.",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_destilados.jpg",
+            "price": 199.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 121,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Litro $199 · Botella $1,400.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "zacapa_23",
+            "mods": [
+                {
+                    "id": "presentacion",
+                    "type": "radio",
+                    "label": "Presentación",
+                    "options": [
+                        {
+                            "label": "Litro",
+                            "price": 0
+                        },
+                        {
+                            "label": "Botella",
+                            "price": 2380
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Zacapa 23",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_destilados.jpg",
+            "price": 320.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 122,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Litro $320 · Botella $2,700.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "1800_cristalino",
+            "mods": [
+                {
+                    "id": "presentacion",
+                    "type": "radio",
+                    "label": "Presentación",
+                    "options": [
+                        {
+                            "label": "Litro",
+                            "price": 0
+                        },
+                        {
+                            "label": "Botella",
+                            "price": 2150
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "1800 Cristalino",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_destilados.jpg",
+            "price": 250.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 123,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Litro $250 · Botella $2,400.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "don_julio_reposado",
+            "mods": [
+                {
+                    "id": "presentacion",
+                    "type": "radio",
+                    "label": "Presentación",
+                    "options": [
+                        {
+                            "label": "Litro",
+                            "price": 0
+                        },
+                        {
+                            "label": "Botella",
+                            "price": 1601
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Don Julio Reposado",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_destilados.jpg",
+            "price": 199.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 124,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Litro $199 · Botella $1,800.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "don_julio_70",
+            "mods": [
+                {
+                    "id": "presentacion",
+                    "type": "radio",
+                    "label": "Presentación",
+                    "options": [
+                        {
+                            "label": "Litro",
+                            "price": 0
+                        },
+                        {
+                            "label": "Botella",
+                            "price": 2101
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Don Julio 70",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_destilados.jpg",
+            "price": 299.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 125,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Litro $299 · Botella $2,400.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "don_julio_1942",
+            "mods": [
+            ],
+            "name": "Don Julio 1942",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_destilados.jpg",
+            "price": 7200.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 126,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Botella.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "herradura_reposado",
+            "mods": [
+                {
+                    "id": "presentacion",
+                    "type": "radio",
+                    "label": "Presentación",
+                    "options": [
+                        {
+                            "label": "Litro",
+                            "price": 0
+                        },
+                        {
+                            "label": "Botella",
+                            "price": 1801
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Herradura Reposado",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_destilados.jpg",
+            "price": 199.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 127,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Litro $199 · Botella $2,000.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "jose_cuervo_tradicional",
+            "mods": [
+            ],
+            "name": "José Cuervo Tradicional",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_destilados.jpg",
+            "price": 1000.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 128,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Botella.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "jose_cuervo_plata",
+            "mods": [
+            ],
+            "name": "José Cuervo Plata",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_destilados.jpg",
+            "price": 1100.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 129,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Botella.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "maestro_dobel",
+            "mods": [
+                {
+                    "id": "presentacion",
+                    "type": "radio",
+                    "label": "Presentación",
+                    "options": [
+                        {
+                            "label": "Litro",
+                            "price": 0
+                        },
+                        {
+                            "label": "Botella",
+                            "price": 2121
+                        }
+                    ],
+                    "required": true
+                }
+            ],
+            "name": "Maestro Dobel",
+            "tags": [
+                "18+"
+            ],
+            "tone": "mole",
+            "image": "/menu/cat_destilados.jpg",
+            "price": 279.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 130,
+            "adultsOnly": true,
+            "categoryId": "destilados",
+            "availableTo": null,
+            "description": "Litro $279 · Botella $2,400.",
+            "subcategory": "destilados",
+            "availableFrom": null
+        },
+        {
+            "id": "vino_rosado",
+            "mods": [
+            ],
+            "name": "Vino rosado",
+            "tags": [
+                "18+"
+            ],
+            "tone": "rojo",
+            "image": "/menu/cat_vino.jpg",
+            "price": 696.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 131,
+            "adultsOnly": true,
+            "categoryId": "vino",
+            "availableTo": null,
+            "description": "Botella.",
+            "subcategory": "vino",
+            "availableFrom": null
+        },
+        {
+            "id": "vino_blanco",
+            "mods": [
+            ],
+            "name": "Vino blanco",
+            "tags": [
+                "18+"
+            ],
+            "tone": "rojo",
+            "image": "/menu/cat_vino.jpg",
+            "price": 640.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 132,
+            "adultsOnly": true,
+            "categoryId": "vino",
+            "availableTo": null,
+            "description": "Botella.",
+            "subcategory": "vino",
+            "availableFrom": null
+        },
+        {
+            "id": "vina_valera_crianza",
+            "mods": [
+            ],
+            "name": "Viña Valera Crianza",
+            "tags": [
+                "18+"
+            ],
+            "tone": "rojo",
+            "image": "/menu/cat_vino.jpg",
+            "price": 1500.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 133,
+            "adultsOnly": true,
+            "categoryId": "vino",
+            "availableTo": null,
+            "description": "Vino tinto. Botella.",
+            "subcategory": "vino",
+            "availableFrom": null
+        },
+        {
+            "id": "andeluna_raices_malbec",
+            "mods": [
+            ],
+            "name": "Andeluna Raíces Malbec",
+            "tags": [
+                "18+"
+            ],
+            "tone": "rojo",
+            "image": "/menu/cat_vino.jpg",
+            "price": 895.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 134,
+            "adultsOnly": true,
+            "categoryId": "vino",
+            "availableTo": null,
+            "description": "Vino tinto. Botella.",
+            "subcategory": "vino",
+            "availableFrom": null
+        },
+        {
+            "id": "andeluna_raices_cabernet_sauvignon",
+            "mods": [
+            ],
+            "name": "Andeluna Raíces Cabernet Sauvignon",
+            "tags": [
+                "18+"
+            ],
+            "tone": "rojo",
+            "image": "/menu/cat_vino.jpg",
+            "price": 920.00,
+            "remove": [
+            ],
+            "featured": false,
+            "sortOrder": 135,
+            "adultsOnly": true,
+            "categoryId": "vino",
+            "availableTo": null,
+            "description": "Vino tinto. Botella.",
+            "subcategory": "vino",
+            "availableFrom": null
+        }
+    ],
+    "source": "sazon@239f77f Sazon.Api/Data/Schema/seed.sql (menu-template.xlsx)",
+    "categories": [
+        {
+            "id": "desayuno",
+            "emoji": "🍳",
+            "label": "Desayuno",
+            "menuGroup": "comida",
+            "sortOrder": 1
+        },
+        {
+            "id": "entradas",
+            "emoji": "🥑",
+            "label": "Entradas",
+            "menuGroup": "comida",
+            "sortOrder": 2
+        },
+        {
+            "id": "parrilla",
+            "emoji": "🌮",
+            "label": "Parrilla y plancha",
+            "menuGroup": "comida",
+            "sortOrder": 3
+        },
+        {
+            "id": "frito",
+            "emoji": "🍗",
+            "label": "Frito",
+            "menuGroup": "comida",
+            "sortOrder": 4
+        },
+        {
+            "id": "asador",
+            "emoji": "🥩",
+            "label": "Al asador",
+            "menuGroup": "comida",
+            "sortOrder": 5
+        },
+        {
+            "id": "ensaladas",
+            "emoji": "🥗",
+            "label": "Ensaladas",
+            "menuGroup": "comida",
+            "sortOrder": 6
+        },
+        {
+            "id": "pizza_pasta",
+            "emoji": "🍕",
+            "label": "Pizza y pasta",
+            "menuGroup": "comida",
+            "sortOrder": 7
+        },
+        {
+            "id": "postres",
+            "emoji": "🍰",
+            "label": "Postres",
+            "menuGroup": "comida",
+            "sortOrder": 8
+        },
+        {
+            "id": "kids",
+            "emoji": "🧒",
+            "label": "Kid's menu",
+            "menuGroup": "comida",
+            "sortOrder": 9
+        },
+        {
+            "id": "kids_drinks",
+            "emoji": "🧃",
+            "label": "Kid's drinks",
+            "menuGroup": "comida",
+            "sortOrder": 10
+        },
+        {
+            "id": "cafe",
+            "emoji": "☕",
+            "label": "Café",
+            "menuGroup": "comida",
+            "sortOrder": 11
+        },
+        {
+            "id": "bebidas",
+            "emoji": "🥤",
+            "label": "Bebidas",
+            "menuGroup": "comida",
+            "sortOrder": 12
+        },
+        {
+            "id": "litros",
+            "emoji": "🍹",
+            "label": "Litros",
+            "menuGroup": "comida",
+            "sortOrder": 13
+        },
+        {
+            "id": "cerveza",
+            "emoji": "🍺",
+            "label": "Cerveza",
+            "menuGroup": "comida",
+            "sortOrder": 14
+        },
+        {
+            "id": "coctel",
+            "emoji": "🍸",
+            "label": "Coctel",
+            "menuGroup": "comida",
+            "sortOrder": 15
+        },
+        {
+            "id": "digestivo",
+            "emoji": "🥃",
+            "label": "Digestivo",
+            "menuGroup": "comida",
+            "sortOrder": 16
+        },
+        {
+            "id": "destilados",
+            "emoji": "🥃",
+            "label": "Destilados",
+            "menuGroup": "comida",
+            "sortOrder": 17
+        },
+        {
+            "id": "vino",
+            "emoji": "🍷",
+            "label": "Vino",
+            "menuGroup": "comida",
+            "sortOrder": 18
+        }
+    ],
+    "popularDrinks": [
+        "limonada_mineral",
+        "refresco",
+        "agua_natural",
+        "cerveza_nacional",
+        "cafe_americano",
+        "agua_sabor"
+    ]
+}

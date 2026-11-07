@@ -1,6 +1,10 @@
 import type { Dish, Guest } from '../types'
 import type { OrderTrackingEvent } from '../store/session.store'
 
+// REST side of the sazonv2 backend for one table. The table is always the QR
+// token from the URL (/t/:qrToken); the app stores it as `tableId`.
+const base = (qrToken: string) => `/api/v1/diner/${encodeURIComponent(qrToken)}`
+
 export interface Category {
   id: string
   label: string
@@ -22,21 +26,30 @@ export interface TableReference {
 
 export class TableSessionExpiredError extends Error {}
 
-export async function fetchMenu(): Promise<MenuData> {
-  const res = await fetch('/api/menu')
-  if (!res.ok) throw new Error(`/api/menu ${res.status}`)
-  const data = await res.json()
-  return {
-    categories: data.categories,
-    featured: data.featured,
-    popularDrinks: data.popularDrinks ?? [],
-    dishes: (data.dishes as {
+async function getJson<T>(url: string): Promise<T> {
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`${url} ${res.status}`)
+  return await res.json() as T
+}
+
+export async function fetchMenu(qrToken: string): Promise<MenuData> {
+  const data = await getJson<{
+    categories: { id: string; label: string; emoji: string | null; menuGroup: 'comida' | 'bebida' }[]
+    featured: string[]
+    popularDrinks: string[]
+    dishes: {
       id: string; name: string; description: string; price: number
       categoryId: string; tone: string; tags: string[]
-      mods: Dish['mods']; remove: string[]; image: string | null
-      menuGroup?: 'comida' | 'bebida'; subcategory?: string | null
-      availableFrom?: string | null; availableTo?: string | null; adultsOnly?: boolean
-    }[]).map((d) => ({
+      mods: NonNullable<Dish['mods']>; remove: string[]; image: string | null
+      menuGroup: 'comida' | 'bebida'; subcategory: string | null
+      availableFrom: string | null; availableTo: string | null; adultsOnly: boolean
+    }[]
+  }>(`${base(qrToken)}/menu`)
+  return {
+    categories: data.categories.map((c) => ({ ...c, emoji: c.emoji ?? undefined })),
+    featured: data.featured,
+    popularDrinks: data.popularDrinks,
+    dishes: data.dishes.map((d) => ({
       id: d.id,
       name: d.name,
       desc: d.description,
@@ -47,18 +60,19 @@ export async function fetchMenu(): Promise<MenuData> {
       mods: d.mods,
       remove: d.remove,
       image: d.image ?? undefined,
-      group: d.menuGroup ?? 'comida', subcat: d.subcategory ?? undefined,
-      schedule: d.availableFrom || d.availableTo ? { from: d.availableFrom ?? undefined, to: d.availableTo ?? undefined } : undefined,
-      adults: d.adultsOnly ?? false,
+      group: d.menuGroup,
+      subcat: d.subcategory ?? undefined,
+      schedule: d.availableFrom || d.availableTo
+        ? { from: d.availableFrom ?? undefined, to: d.availableTo ?? undefined }
+        : undefined,
+      adults: d.adultsOnly,
     })),
   }
 }
 
-export async function resolveTableNumber(number: string): Promise<TableReference> {
-  const res = await fetch(`/api/tables/by-number/${encodeURIComponent(number)}`)
-  if (!res.ok) throw new Error(`/api/tables/by-number/${number} ${res.status}`)
-  const table = await res.json() as { id: number; number: number }
-  return { id: String(table.id), number: String(table.number) }
+export async function resolveTable(qrToken: string): Promise<TableReference> {
+  const table = await getJson<{ tableId: string; number: string }>(base(qrToken))
+  return { id: table.tableId, number: table.number }
 }
 
 export async function joinTableRest(
@@ -67,14 +81,14 @@ export async function joinTableRest(
   color: string,
   guestId?: number | null,
 ): Promise<{ guestId: number; created: boolean }> {
-  const res = await fetch(`/api/tables/${tableId}/join`, {
+  const res = await fetch(`${base(tableId)}/join`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, color, guestId }),
+    body: JSON.stringify({ name, color, guestId: guestId ?? null }),
   })
   if (res.status === 410) throw new TableSessionExpiredError('La sesión de la mesa terminó')
-  if (!res.ok) throw new Error(`/api/tables/${tableId}/join ${res.status}`)
-  const data = await res.json()
+  if (!res.ok) throw new Error(`join ${res.status}`)
+  const data = await res.json() as { guestId: number; created: boolean }
   return { guestId: data.guestId, created: Boolean(data.created) }
 }
 
@@ -85,17 +99,14 @@ export interface TableSessionState {
 }
 
 export async function fetchTableSessionState(tableId: string): Promise<TableSessionState> {
-  const res = await fetch(`/api/tables/${tableId}/session`)
-  if (!res.ok) throw new Error(`/api/tables/${tableId}/session ${res.status}`)
-  const data = await res.json()
+  const data = await getJson<{
+    guests: { id: number; name: string; color: string }[]
+    paidGuestNames: string[]
+    wholeTablePaid: boolean
+  }>(`${base(tableId)}/session`)
   return {
-    guests: (data.guests as { id: number; name: string; color: string }[]).map((g) => ({
-      id: g.id,
-      name: g.name,
-      color: g.color,
-      isMe: false,
-    })),
-    paidGuestNames: (data.paidGuestNames as string[] | null) ?? [],
+    guests: data.guests.map((g) => ({ id: g.id, name: g.name, color: g.color, isMe: false })),
+    paidGuestNames: data.paidGuestNames ?? [],
     wholeTablePaid: Boolean(data.wholeTablePaid),
   }
 }
@@ -105,17 +116,15 @@ export async function fetchTableSession(tableId: string): Promise<Guest[]> {
 }
 
 export async function fetchTableOrders(tableId: string): Promise<unknown[]> {
-  const res = await fetch(`/api/tables/${tableId}/orders`)
-  if (!res.ok) throw new Error(`/api/tables/${tableId}/orders ${res.status}`)
-  return await res.json() as unknown[]
+  return await getJson<unknown[]>(`${base(tableId)}/orders`)
 }
 
 export interface ServiceRequest {
-  eventId: number
+  eventId: string
   kind: 'call' | 'bill'
   reason: string
   guestName: string
-  status: 'open' | 'acknowledged' | 'resolved' | 'captured' | 'in_kitchen' | 'cancelled'
+  status: 'open' | 'acknowledged' | 'resolved' | 'cancelled'
   createdAt: string
   guestNames?: string[] | null
   method?: 'cash' | 'card' | null
@@ -123,13 +132,9 @@ export interface ServiceRequest {
 }
 
 export async function fetchServiceRequests(tableId: string): Promise<ServiceRequest[]> {
-  const res = await fetch(`/api/tables/${tableId}/service-requests`)
-  if (!res.ok) throw new Error(`/api/tables/${tableId}/service-requests ${res.status}`)
-  return await res.json() as ServiceRequest[]
+  return await getJson<ServiceRequest[]>(`${base(tableId)}/service-requests`)
 }
 
 export async function fetchOrderTracking(tableId: string): Promise<OrderTrackingEvent[]> {
-  const res = await fetch(`/api/tables/${tableId}/order-tracking`)
-  if (!res.ok) throw new Error(`/api/tables/${tableId}/order-tracking ${res.status}`)
-  return await res.json() as OrderTrackingEvent[]
+  return await getJson<OrderTrackingEvent[]>(`${base(tableId)}/order-tracking`)
 }

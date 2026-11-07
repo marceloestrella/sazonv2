@@ -246,9 +246,6 @@ importers:
 
   apps/diner:
     dependencies:
-      '@microsoft/signalr':
-        specifier: ^10.0.0
-        version: 10.0.11
       '@nodedr-restaurant/types':
         specifier: workspace:*
         version: link:../../packages/types
@@ -264,6 +261,9 @@ importers:
       react-router-dom:
         specifier: ^7.18.0
         version: 7.18.5(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      socket.io-client:
+        specifier: ^4.8.3
+        version: 4.8.3
       zustand:
         specifier: ^5.0.14
         version: 5.1.0(@types/react@19.2.18)(react@19.2.8)(use-sync-external-store@1.6.0(react@19.2.8))
@@ -426,6 +426,9 @@ importers:
         specifier: ^4.6.6
         version: 4.6.7
     devDependencies:
+      '@nodedr-restaurant/diner':
+        specifier: workspace:*
+        version: link:../diner
       '@tailwindcss/postcss':
         specifier: ^4.3.3
         version: 4.3.3

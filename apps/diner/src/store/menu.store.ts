@@ -9,7 +9,8 @@ interface MenuState {
   popularDrinks: string[]
   status: 'idle' | 'loading' | 'error'
   error: string | null
-  fetch: () => Promise<void>
+  loadedFor: string | null
+  fetch: (qrToken: string) => Promise<void>
 }
 
 export const useMenuStore = create<MenuState>((set) => ({
@@ -19,9 +20,11 @@ export const useMenuStore = create<MenuState>((set) => ({
   popularDrinks: [],
   status: 'idle',
   error: null,
-  fetch: async () => {
+  loadedFor: null,
+  // The menu belongs to the table's branch, so it is loaded per QR token.
+  fetch: async (qrToken) => {
     set({ status: 'loading', error: null })
-    const data = await fetchMenu()
-    set({ dishes: data.dishes, categories: data.categories, featured: data.featured, popularDrinks: data.popularDrinks, status: 'idle' })
+    const data = await fetchMenu(qrToken)
+    set({ dishes: data.dishes, categories: data.categories, featured: data.featured, popularDrinks: data.popularDrinks, status: 'idle', loadedFor: qrToken })
   },
 }))

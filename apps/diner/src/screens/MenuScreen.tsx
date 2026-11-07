@@ -243,7 +243,7 @@ export default function MenuScreen() {
       dishId: dish.id, name: dish.name, tone: dish.tone,
       qty: quantity, unitPrice: dish.price, lineTotal: dish.price * quantity,
       options: [], removals: [], notes: '',
-      who: myName, whoColor: MY_COLOR, isMe: true,
+      who: myName, whoColor: MY_COLOR, isMe: true, modifierIds: [],
     }
     const key = sig(payload)
     try {

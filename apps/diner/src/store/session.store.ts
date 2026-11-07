@@ -8,15 +8,15 @@ export interface PaymentRegisteredEvent {
     guestNames: string[]
   }
   payerName?: string | null
-  tableId: number
-  outstandingCents: number
+  tableId: string
+  outstanding: number
   tableSessionStatus: string
 }
 
 export interface OrderTrackingEvent {
   eventId: number
   roundId: number | null
-  status: 'open' | 'acknowledged' | 'resolved'
+  status: 'open' | 'acknowledged' | 'on_the_way' | 'resolved'
   createdAt: string
   updatedAt: string | null
 }

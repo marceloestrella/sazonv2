@@ -3,7 +3,7 @@ import { createBrowserRouter, Navigate, Outlet, useLocation, useParams } from 'r
 import { useCartStore } from './store/cart.store'
 import { useRoundsStore } from './store/rounds.store'
 import { useSessionStore } from './store/session.store'
-import { resolveTableNumber } from './lib/api'
+import { resolveTable } from './lib/api'
 import { OrderSheet } from './sheets/OrderSheet'
 import { SendingBanner } from './components/ui/SendingBanner'
 import { STATUS_BANNER_HEIGHT, StatusBanner, useStatusBanner } from './components/ui/StatusBanner'
@@ -40,7 +40,8 @@ function RequireSession({ children }: { children: React.ReactNode }) {
 }
 
 function TableRedirect() {
-  const { tableId: tableNumber = '' } = useParams()
+  // The QR code points at /t/<qrToken>.
+  const { tableId: qrToken = '' } = useParams()
   const setTableId = useSessionStore((s) => s.setTableId)
   const resetSession = useSessionStore((s) => s.reset)
   const clearCart = useCartStore((s) => s.clearCart)
@@ -50,13 +51,13 @@ function TableRedirect() {
   const [target, setTarget] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!tableNumber) {
+    if (!qrToken) {
       setTarget('/scan')
       return
     }
 
     let active = true
-    resolveTableNumber(tableNumber)
+    resolveTable(qrToken)
       .then((table) => {
         if (!active) return
         const switchingTables = Boolean(currentTableId && currentTableId !== table.id)
@@ -75,7 +76,7 @@ function TableRedirect() {
       })
 
     return () => { active = false }
-  }, [clearCart, clearRounds, currentTableId, myName, resetSession, setTableId, tableNumber])
+  }, [clearCart, clearRounds, currentTableId, myName, resetSession, setTableId, qrToken])
 
   if (!target) return <div style={{ minHeight: '100dvh', background: 'var(--bg)' }} />
   return <Navigate to={target} replace />
@@ -119,4 +120,7 @@ export const router = createBrowserRouter([
       },
     ],
   },
-])
+], {
+  // Served under /mesa/ on the restaurant's web origin (see vite.config.ts).
+  basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/',
+})

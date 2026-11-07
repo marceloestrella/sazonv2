@@ -53,6 +53,21 @@ export function useDishForm(dish: Dish | undefined, onDone: () => void) {
     return parts
   }
 
+  const selectedModifierIds = () => {
+    const ids: string[] = []
+    ;mods.forEach((m: ModifierGroup) => {
+      if (m.type === 'radio' && radios[m.id] !== undefined) {
+        const id = m.options[radios[m.id]]?.id
+        if (id) ids.push(id)
+      }
+      if (m.type === 'check') (checks[m.id] ?? new Set()).forEach((i) => {
+        const id = m.options[i]?.id
+        if (id) ids.push(id)
+      })
+    })
+    return ids
+  }
+
   async function submit() {
     if (!dish) return
     const payload = {
@@ -62,6 +77,7 @@ export function useDishForm(dish: Dish | undefined, onDone: () => void) {
       removals: removed,
       notes: notes.trim(),
       who: myName, whoColor: MY_COLOR, isMe: true,
+      modifierIds: selectedModifierIds(),
     }
     const key = sig(payload)
     try {

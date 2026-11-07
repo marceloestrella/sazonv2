@@ -3,6 +3,7 @@ export type ToneKey =
   | 'mole' | 'fresco' | 'morado' | 'dorado' | 'cacao'
 
 export interface ModifierOption {
+  id?: string
   label: string
   price: number
 }
@@ -46,6 +47,8 @@ export interface CartItem {
   who: string
   whoColor: string
   isMe: boolean
+  // The menu modifiers behind `options`; the server prices from these.
+  modifierIds?: string[]
 }
 
 export interface Round {

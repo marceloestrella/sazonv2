@@ -55,6 +55,12 @@ const nextConfig: NextConfig = {
       // Literal first: an empty :path* would drop the trailing slash.
       { source: "/socket.io/", destination: `${BACKEND_URL}/socket.io/` },
       { source: "/socket.io/:path+", destination: `${BACKEND_URL}/socket.io/:path+` },
+      // Guest table app (apps/diner), a single-page app copied into
+      // public/mesa at build time. Its files are served as they are (public
+      // files are checked before these rewrites); any other /mesa/... path,
+      // e.g. a table QR's /mesa/t/<qrToken>, gets the app's index.html.
+      { source: "/mesa", destination: "/mesa/index.html" },
+      { source: "/mesa/:path*", destination: "/mesa/index.html" },
     ];
   },
 };

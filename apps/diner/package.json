@@ -12,13 +12,13 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@microsoft/signalr": "^10.0.0",
     "lucide-react": "^1.21.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-router-dom": "^7.18.0",
     "zustand": "^5.0.14",
-    "@nodedr-restaurant/types": "workspace:*"
+    "@nodedr-restaurant/types": "workspace:*",
+    "socket.io-client": "^4.8.3"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",

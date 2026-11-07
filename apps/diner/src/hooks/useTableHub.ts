@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { getConnection, setReconnectedHandler, startConnection } from '../lib/signalr'
+import { getConnection, setReconnectedHandler, startConnection, stopConnection } from '../lib/realtime'
 import { hubJoinTableGroup, serverRoundToLocal } from '../lib/hub'
 import type { ServerCartItemDto } from '../lib/hub'
 import {
@@ -85,7 +85,7 @@ export function useTableHub(enabled = true) {
     useUiStore.getState().setWaiterOpen(false)
     useUiStore.setState({ billRequested: false, serviceRequests: [] })
     useUiStore.getState().dismissArrival()
-    void getConnection().stop()
+    stopConnection()
     showToast('Cuenta liquidada · Gracias por tu visita')
   }, [clearCart, showToast])
 
@@ -147,7 +147,7 @@ export function useTableHub(enabled = true) {
 
     const onPaymentRegistered = (payment: PaymentRegisteredEvent) => {
       const { myName, tableId: currentTableId } = latestRef.current
-      if (payment.tableId !== Number(currentTableId)) return
+      if (payment.tableId !== currentTableId) return
       refreshServiceRequests()
       const paidMyBill = payment.payerName === myName || payment.payment.guestNames.includes(myName)
       if (paidMyBill) setBillRequestSelection(null)
@@ -174,8 +174,8 @@ export function useTableHub(enabled = true) {
       upsertOrderTracking(tracking)
     }
 
-    const onTableClosed = (closedTableId: number) => {
-      if (closedTableId === Number(latestRef.current.tableId)) endSession()
+    const onTableClosed = (closedTableId: string) => {
+      if (closedTableId === latestRef.current.tableId) endSession()
     }
 
     const dtoToCartItem = (dto: ServerCartItemDto) => ({
@@ -191,6 +191,7 @@ export function useTableHub(enabled = true) {
       who: dto.who,
       whoColor: dto.whoColor,
       isMe: dto.who === latestRef.current.myName,
+      modifierIds: dto.modifierIds ?? [],
     })
 
     const onCartItemAdded = (dto: ServerCartItemDto, _key: string) => {
@@ -315,7 +316,7 @@ export function useTableHub(enabled = true) {
         endSession()
         return
       }
-      console.warn('[SignalR] offline mode —', (err as Error).message)
+      console.warn('[Mesa] sin conexión en vivo —', (err as Error).message)
     })
 
     return () => {

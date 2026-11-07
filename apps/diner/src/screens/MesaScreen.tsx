@@ -10,7 +10,7 @@ import type { CartItem } from '../types'
 interface PersonLine {
   item: CartItem
   time: string
-  status: 'open' | 'acknowledged' | 'resolved' | undefined
+  status: 'open' | 'acknowledged' | 'on_the_way' | 'resolved' | undefined
 }
 
 export default function MesaScreen() {

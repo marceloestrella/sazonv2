@@ -22,6 +22,11 @@ test("tolerates the CR/LF and whitespace a keyboard-wedge scanner appends", () =
 
 test("recognises a table QR url", () => {
   const token = "a".repeat(32);
+  assert.deepEqual(normalizeScan(`https://example.com/mesa/t/${token}`), {
+    kind: "table",
+    qrToken: token,
+  });
+  // Codes printed before the guest app keep working.
   assert.deepEqual(normalizeScan(`https://example.com/order/${token}`), {
     kind: "table",
     qrToken: token,

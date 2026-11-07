@@ -19,3 +19,6 @@ docker-compose.override.yml
 # own ./out directory; these are only produced by a local `dotnet build`.
 windows/msix/Launcher/bin/
 windows/msix/Launcher/obj/
+
+# Guest table app build, copied in by apps/web/scripts/copy-diner.mjs
+apps/web/public/mesa/

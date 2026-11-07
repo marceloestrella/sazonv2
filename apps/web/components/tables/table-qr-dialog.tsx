@@ -22,7 +22,7 @@ export function TableQrDialog({
 
   const orderUrl =
     table.qrToken && typeof window !== "undefined"
-      ? `${window.location.origin}/order/${table.qrToken}`
+      ? `${window.location.origin}/mesa/t/${table.qrToken}`
       : null;
 
   return (

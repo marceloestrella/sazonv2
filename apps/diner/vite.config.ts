@@ -1,22 +1,16 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-const API = 'http://localhost:5245'
-const SIGNALR_UTILS = /@microsoft\/signalr\/dist\/esm\/Utils\.js$/
+// sazonv2 backend (apps/backend, PORT in its .env). The app talks to it on
+// the same origin: REST under /api and the live table under /socket.io.
+const API = process.env.VITE_API_TARGET ?? 'http://localhost:4001'
 
 export default defineConfig({
-  plugins: [
-    react(),
-    {
-      name: 'fix-signalr-pure-annotations',
-      enforce: 'pre',
-      transform(code, id) {
-        if (!SIGNALR_UTILS.test(id)) return null
-
-        return code.replaceAll('/*#__PURE__*/ function', '/* @__NO_SIDE_EFFECTS__ */ function')
-      },
-    },
-  ],
+  // The guest app lives under /mesa/ on the restaurant's web origin (the
+  // Next.js app serves it from apps/web/public/mesa), so table QR codes read
+  // https://<host>/mesa/t/<qrToken>.
+  base: '/mesa/',
+  plugins: [react()],
   build: {
     outDir: 'dist',
     emptyOutDir: true,
@@ -26,7 +20,7 @@ export default defineConfig({
     allowedHosts: true,
     proxy: {
       '/api': { target: API, changeOrigin: true },
-      '/hubs': { target: API, ws: true, changeOrigin: true },
+      '/socket.io': { target: API, ws: true, changeOrigin: true },
     },
   },
 })
