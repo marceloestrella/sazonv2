@@ -42,6 +42,18 @@ function isCookieSecure(): boolean {
   return process.env.COOKIE_SECURE === 'true';
 }
 
+// `exp` of a token we just signed, as an ISO date (null if it has none).
+function tokenExpiry(token: string): string | null {
+  try {
+    const payload = JSON.parse(
+      Buffer.from(token.split('.')[1], 'base64url').toString('utf8'),
+    ) as { exp?: number };
+    return payload.exp ? new Date(payload.exp * 1000).toISOString() : null;
+  } catch {
+    return null;
+  }
+}
+
 @ApiTags('auth')
 @Controller('v1/auth')
 export class AuthController {
@@ -76,6 +88,17 @@ export class AuthController {
     const { token, user } = await this.authService.login(body as never);
     this.setSessionCookie(res, token);
     return { user };
+  }
+
+  // Same credentials and limits as /login, but the session token comes back
+  // in the body instead of a cookie: for native apps (apps/runner) that send
+  // it as `Authorization: Bearer <token>` and as the socket `auth.token`.
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Post('token')
+  @UsePipes(new ZodValidationPipe(loginSchema))
+  async token(@Body() body: unknown) {
+    const { token, user } = await this.authService.login(body as never);
+    return { token, user, expiresAt: tokenExpiry(token) };
   }
 
   // Much tighter than login: a PIN is a short numeric secret (4-8 digits,

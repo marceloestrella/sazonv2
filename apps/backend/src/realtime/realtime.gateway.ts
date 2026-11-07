@@ -10,6 +10,12 @@ import type { Server, Socket } from 'socket.io';
 import { BranchAccessService } from '../common/services/branch-access.service';
 import { PrismaService } from '../prisma/prisma.service';
 
+export type BranchEventListener = (
+  branchId: string,
+  event: string,
+  payload: unknown,
+) => void;
+
 // One gateway, room-per-branch — KDS/table-status/order-tracking all join
 // the branch room they care about and get pushed events by name
 // ("kot.updated", "table.updated", "order.updated"). Kept as a single
@@ -55,8 +61,16 @@ export class RealtimeGateway
   // fails either check is disconnected before joining any room.
   async handleConnection(client: Socket) {
     try {
-      const token = this.extractSessionCookie(client);
-      if (!token) throw new Error('No session cookie');
+      // Browsers authenticate with the session cookie; native apps pass the
+      // token from POST /auth/token as `auth: { token }` in the handshake.
+      const handshakeToken = (client.handshake.auth as { token?: unknown })
+        ?.token;
+      const token =
+        this.extractSessionCookie(client) ??
+        (typeof handshakeToken === 'string' && handshakeToken
+          ? handshakeToken
+          : null);
+      if (!token) throw new Error('No session cookie or token');
 
       const payload = this.jwt.verify<{ sub: string }>(token);
       const user = await this.prisma.user.findUnique({
@@ -94,6 +108,24 @@ export class RealtimeGateway
 
   emitToBranch(branchId: string, event: string, payload: unknown) {
     this.server.to(this.branchRoom(branchId)).emit(event, payload);
+    for (const listener of this.branchListeners) {
+      try {
+        listener(branchId, event, payload);
+      } catch (err) {
+        this.logger.warn(
+          `Branch event listener failed on ${event}: ${err instanceof Error ? err.message : String(err)}`,
+        );
+      }
+    }
+  }
+
+  // Lets another module react to every branch event (KDS, POS, checkout,
+  // ...) without each of those call sites knowing about it. The guest table
+  // app uses this to keep each table's guests up to date. Listeners must not
+  // throw or block; do slow work asynchronously.
+  private readonly branchListeners: BranchEventListener[] = [];
+  onBranchEvent(listener: BranchEventListener) {
+    this.branchListeners.push(listener);
   }
 
   // Targets exactly the given users' sockets (wherever/whichever branch
