@@ -7,7 +7,7 @@ import { useTableHub } from './hooks/useTableHub'
 import { useMenuStore } from './store/menu.store'
 
 function HubMount() {
-  useTableHub(!window.location.pathname.startsWith('/admin'))
+  useTableHub(true)
   return null
 }
 
@@ -16,7 +16,6 @@ function AppInit() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (window.location.pathname.startsWith('/admin')) return
     fetchMenu().catch((err: unknown) => {
       setError(err instanceof Error ? err.message : 'Error al cargar el menú')
     })

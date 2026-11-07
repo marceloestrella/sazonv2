@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { createBrowserRouter, Navigate, Outlet, useLocation, useParams } from 'react-router-dom'
-import { adminRoutes } from './admin/router.admin'
 import { useCartStore } from './store/cart.store'
 import { useRoundsStore } from './store/rounds.store'
 import { useSessionStore } from './store/session.store'
@@ -100,7 +99,6 @@ export const router = createBrowserRouter([
     element: <RouteWrapper />,
     children: [
       { index: true, element: <RootRedirect /> },
-      adminRoutes,
       { path: 'scan', element: <ScanScreen /> },
       { path: 't/:tableId', element: <TableRedirect /> },
       { path: 'welcome', element: <WelcomeScreen /> },

@@ -1,5 +1,5 @@
 {
-  "name": "sazon-client",
+  "name": "@nodedr-restaurant/diner",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "typecheck": "tsc -b --pretty false",
     "preview": "vite preview",
     "test:e2e": "playwright test"
   },
@@ -16,7 +17,8 @@
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-router-dom": "^7.18.0",
-    "zustand": "^5.0.14"
+    "zustand": "^5.0.14",
+    "@nodedr-restaurant/types": "workspace:*"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",

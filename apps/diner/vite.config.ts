@@ -18,7 +18,7 @@ export default defineConfig({
     },
   ],
   build: {
-    outDir: '../Sazon.Api/wwwroot',
+    outDir: 'dist',
     emptyOutDir: true,
   },
   server: {
