@@ -129,6 +129,8 @@ model Branch {
   address   String?
   phone     String?
   gstNumber String?
+  wifiSsid     String?
+  wifiPassword String?
 
   // Multi-region tax config (2026-09-27). country is an ISO 3166-1 alpha-2
   // code driving default currency/locale suggestions in the UI; it does not

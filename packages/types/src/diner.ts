@@ -31,13 +31,18 @@ export const dinerCartItemSchema = z.object({
 });
 export type DinerCartItemDto = z.infer<typeof dinerCartItemSchema>;
 
-export const dinerSendOrderSchema = z.object({
-  items: z.array(dinerCartItemSchema).min(1).max(50),
-  who: z.string().trim().min(1).max(40),
-  // Same key for every retry of the same send, so a dropped connection never
-  // turns into a second round.
-  requestId: z.string().min(8).max(64).optional(),
-});
+export const dinerSendOrderSchema = z
+  .object({
+    items: z.array(dinerCartItemSchema).max(50),
+    who: z.string().trim().min(1).max(40),
+    // Same key for every retry of the same send, so a dropped connection never
+    // turns into a second round.
+    requestId: z.string().min(8).max(64).optional(),
+    keys: z.array(z.string().min(1).max(500)).max(50).optional(),
+  })
+  .refine((dto) => dto.keys !== undefined || dto.items.length > 0, {
+    message: "items must not be empty without keys",
+  });
 export type DinerSendOrderDto = z.infer<typeof dinerSendOrderSchema>;
 
 export const dinerPaymentMethodSchema = z.enum(["cash", "card"]);
@@ -100,6 +105,11 @@ export interface DinerMenu {
   popularDrinks: string[];
 }
 
+export interface DinerWifiDto {
+  ssid: string;
+  password: string;
+}
+
 export interface DinerTable {
   tableId: string; // the QR token
   number: string;
@@ -150,10 +160,7 @@ export interface DinerRound {
 // Per round: open = sent, acknowledged = the kitchen has it,
 // on_the_way = ready to be brought over, resolved = at the table.
 export type DinerTrackingStatus =
-  | "open"
-  | "acknowledged"
-  | "on_the_way"
-  | "resolved";
+  "open" | "acknowledged" | "on_the_way" | "resolved";
 
 export interface DinerOrderTracking {
   eventId: number;

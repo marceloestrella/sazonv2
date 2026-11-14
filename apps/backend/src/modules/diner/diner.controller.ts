@@ -19,6 +19,11 @@ export class DinerController {
     return this.diner.getTable(qrToken);
   }
 
+  @Get('wifi')
+  wifi(@Param('qrToken') qrToken: string) {
+    return this.diner.getWifi(qrToken);
+  }
+
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @Get('menu')
   menu(@Param('qrToken') qrToken: string) {

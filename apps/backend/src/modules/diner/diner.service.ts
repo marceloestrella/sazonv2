@@ -137,6 +137,14 @@ export class DinerService implements OnModuleInit {
     };
   }
 
+  async getWifi(qrToken: string) {
+    const table = await this.resolveTable(qrToken);
+    return {
+      ssid: table.floor.branch.wifiSsid ?? '',
+      password: table.floor.branch.wifiPassword ?? '',
+    };
+  }
+
   async getMenu(qrToken: string): Promise<DinerMenu> {
     const table = await this.resolveTable(qrToken);
     const branch = table.floor.branch;

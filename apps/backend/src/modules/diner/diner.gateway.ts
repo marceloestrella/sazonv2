@@ -138,10 +138,18 @@ export class DinerGateway implements OnGatewayInit, OnGatewayDisconnect {
       const ctx = await this.diner.contextFor(dto.qrToken, dto.guestId);
       if (state.ctx && state.ctx.sessionId !== ctx.sessionId) {
         await client.leave(DinerRealtime.room(state.ctx.sessionId));
+        await client.leave(
+          DinerRealtime.guestRoom(state.ctx.sessionId, state.ctx.guestId),
+        );
         this.dropPresence(client, state.ctx);
+      } else if (state.ctx && state.ctx.guestId !== ctx.guestId) {
+        await client.leave(
+          DinerRealtime.guestRoom(state.ctx.sessionId, state.ctx.guestId),
+        );
       }
       state.ctx = ctx;
       await client.join(DinerRealtime.room(ctx.sessionId));
+      await client.join(DinerRealtime.guestRoom(ctx.sessionId, ctx.guestId));
 
       const sockets = this.presence.get(ctx.guestId) ?? new Set<string>();
       sockets.add(client.id);
@@ -156,8 +164,7 @@ export class DinerGateway implements OnGatewayInit, OnGatewayDisconnect {
           color: ctx.color,
         });
       }
-      const cart = this.live.cart(ctx.sessionId);
-      if (cart.length > 0) client.emit('CartSnapshot', cart);
+      client.emit('CartSnapshot', this.live.cart(ctx.sessionId, ctx.guestId));
       return { guestId: ctx.guestId };
     });
   }
@@ -171,13 +178,54 @@ export class DinerGateway implements OnGatewayInit, OnGatewayDisconnect {
         : [body];
       const [rawItem, rawKey] = args;
       const item = dinerCartItemSchema.parse(rawItem);
+      if (item.who.trim() !== ctx.guestName)
+        throw new HttpException('Solo puedes modificar tus platillos', 403);
       const key = z.string().min(1).max(500).parse(rawKey);
-      this.live.putCartItem(ctx.sessionId, key, item);
-      this.live.emit(
+      this.live.putCartItem(ctx.sessionId, ctx.guestId, key, item);
+      this.live.emitGuest(
         ctx.sessionId,
+        ctx.guestId,
         'CartSnapshot',
-        this.live.cart(ctx.sessionId),
+        this.live.cart(ctx.sessionId, ctx.guestId),
       );
+    });
+  }
+
+  @SubscribeMessage('IncrementCartItem')
+  incrementCartItem(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() body: unknown,
+  ) {
+    return this.handle(client, (state) => {
+      const ctx = this.requireCtx(state);
+      const args: unknown[] = Array.isArray(body) ? body : [body];
+      const [rawItem, rawKey, rawDelta] = args;
+      const item = dinerCartItemSchema.parse(rawItem);
+      if (item.who.trim() !== ctx.guestName)
+        throw new HttpException('Solo puedes modificar tus platillos', 403);
+      const key = z.string().min(1).max(500).parse(rawKey);
+      const delta = z
+        .number()
+        .int()
+        .min(-50)
+        .max(50)
+        .refine((n) => n !== 0)
+        .parse(rawDelta);
+      this.live.incrementCartItem(ctx.sessionId, ctx.guestId, key, item, delta);
+      this.live.emitGuest(
+        ctx.sessionId,
+        ctx.guestId,
+        'CartSnapshot',
+        this.live.cart(ctx.sessionId, ctx.guestId),
+      );
+    });
+  }
+
+  @SubscribeMessage('GetCart')
+  getCart(@ConnectedSocket() client: Socket) {
+    return this.handle(client, (state) => {
+      const ctx = this.requireCtx(state);
+      return this.live.cart(ctx.sessionId, ctx.guestId);
     });
   }
 
@@ -193,11 +241,12 @@ export class DinerGateway implements OnGatewayInit, OnGatewayDisconnect {
         .min(1)
         .max(500)
         .parse(Array.isArray(body) ? body[0] : body);
-      this.live.removeCartItem(ctx.sessionId, key);
-      this.live.emit(
+      this.live.removeCartItem(ctx.sessionId, ctx.guestId, key);
+      this.live.emitGuest(
         ctx.sessionId,
+        ctx.guestId,
         'CartSnapshot',
-        this.live.cart(ctx.sessionId),
+        this.live.cart(ctx.sessionId, ctx.guestId),
       );
     });
   }
@@ -207,11 +256,50 @@ export class DinerGateway implements OnGatewayInit, OnGatewayDisconnect {
     return this.handle(client, async (state) => {
       const ctx = this.requireCtx(state);
       const dto = dinerSendOrderSchema.parse(body);
-      const { round, replay } = await this.diner.sendRound(ctx, dto);
+      const result = await this.live.serialize(
+        `cart-send:${ctx.tableId}:${ctx.guestId}`,
+        async () => {
+          const entries = this.live.cartEntries(ctx.sessionId, ctx.guestId);
+          const currentByKey = new Map(entries);
+          const selectedKeys = dto.keys
+            ? [...new Set(dto.keys)].filter((key) => currentByKey.has(key))
+            : [];
+          const items = dto.keys
+            ? selectedKeys.map((key) => currentByKey.get(key)!)
+            : dto.items;
+          if (dto.keys && items.length === 0) return null;
+          if (
+            !dto.keys &&
+            items.some((item) => item.who.trim() !== ctx.guestName)
+          )
+            throw new HttpException('Solo puedes modificar tus platillos', 403);
+          const forced = items.map((item) => ({ ...item, who: ctx.guestName }));
+          const sentKeys = dto.keys ? selectedKeys : [];
+          const sent = await this.diner.sendRound(ctx, {
+            ...dto,
+            items: forced,
+            who: ctx.guestName,
+          });
+          if (!sent.replay) {
+            this.live.removeKeys(ctx.sessionId, ctx.guestId, sentKeys);
+            const remaining = this.live.cart(ctx.sessionId, ctx.guestId);
+            this.live.emit(ctx.sessionId, 'NewRound', sent.round);
+            this.live.emitGuest(
+              ctx.sessionId,
+              ctx.guestId,
+              'CartSnapshot',
+              remaining,
+            );
+            if (remaining.length === 0)
+              this.live.emitGuest(ctx.sessionId, ctx.guestId, 'CartCleared');
+            return sent;
+          }
+          return sent;
+        },
+      );
+      if (!result) return null;
+      const { round, replay } = result;
       if (!replay) {
-        this.live.emit(ctx.sessionId, 'NewRound', round);
-        this.live.clearCart(ctx.sessionId);
-        this.live.emit(ctx.sessionId, 'CartCleared');
         const tracking = await this.diner.roundTracking(round.id);
         if (tracking)
           this.live.emit(ctx.sessionId, 'OrderStatusChanged', tracking);
