@@ -12,6 +12,9 @@
             "image": "/menu/coctel_de_frutas.jpg",
             "price": 145.00,
             "remove": [
+                "Miel",
+                "Granola",
+                "Yogurt"
             ],
             "featured": false,
             "sortOrder": 1,
@@ -54,6 +57,8 @@
             "image": "/menu/machacado_con_huevo.jpg",
             "price": 205.00,
             "remove": [
+                "Frijoles",
+                "Aguacate"
             ],
             "featured": false,
             "sortOrder": 2,
@@ -76,6 +81,10 @@
             "image": "/menu/migas_atomicas.jpg",
             "price": 150.00,
             "remove": [
+                "Chorizo",
+                "Chile",
+                "Frijoles",
+                "Aguacate"
             ],
             "featured": false,
             "sortOrder": 3,
@@ -142,6 +151,10 @@
             "image": "/menu/torta_de_chilaquiles.jpg",
             "price": 265.00,
             "remove": [
+                "Frijoles",
+                "Aguacate",
+                "Queso",
+                "Crema"
             ],
             "featured": false,
             "sortOrder": 4,
@@ -164,6 +177,10 @@
             "image": "/menu/empalmes_del_chef.jpg",
             "price": 230.00,
             "remove": [
+                "Chicharrón",
+                "Pico de gallo",
+                "Frijoles",
+                "Aguacate"
             ],
             "featured": false,
             "sortOrder": 5,
@@ -186,6 +203,10 @@
             "image": "/menu/hot_cakes.jpg",
             "price": 155.00,
             "remove": [
+                "Fresa",
+                "Plátano",
+                "Mantequilla",
+                "Miel"
             ],
             "featured": false,
             "sortOrder": 6,
@@ -232,6 +253,8 @@
             "image": "/menu/waffles.jpg",
             "price": 155.00,
             "remove": [
+                "Miel",
+                "Cajeta"
             ],
             "featured": false,
             "sortOrder": 7,
@@ -253,8 +276,7 @@
             "tone": "dorado",
             "image": "/menu/atropellado_norteno.jpg",
             "price": 275.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 8,
             "adultsOnly": false,
@@ -277,6 +299,8 @@
             "image": "/menu/puntas_al_albanil.jpg",
             "price": 250.00,
             "remove": [
+                "Frijoles",
+                "Aguacate"
             ],
             "featured": false,
             "sortOrder": 9,
@@ -344,6 +368,11 @@
             "image": "/menu/chilaquiles.jpg",
             "price": 215.00,
             "remove": [
+                "Frijoles",
+                "Queso",
+                "Crema",
+                "Aguacate",
+                "Cebolla"
             ],
             "featured": false,
             "sortOrder": 10,
@@ -414,6 +443,8 @@
             "image": "/menu/huevos_al_gusto.jpg",
             "price": 195.00,
             "remove": [
+                "Frijoles",
+                "Aguacate"
             ],
             "featured": false,
             "sortOrder": 11,
@@ -471,8 +502,7 @@
             "tone": "dorado",
             "image": "/menu/tacos_de_guisos.jpg",
             "price": 33.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 12,
             "adultsOnly": false,
@@ -493,6 +523,9 @@
             "image": "/menu/guacamole_norteno.jpg",
             "price": 280.00,
             "remove": [
+                "Chicharrón",
+                "Queso",
+                "Pico de gallo"
             ],
             "featured": false,
             "sortOrder": 13,
@@ -514,6 +547,8 @@
             "image": "/menu/frijoles_con_veneno.jpg",
             "price": 130.00,
             "remove": [
+                "Chorizo",
+                "Chile"
             ],
             "featured": false,
             "sortOrder": 14,
@@ -535,6 +570,11 @@
             "image": "/menu/nachos_especiales.jpg",
             "price": 280.00,
             "remove": [
+                "Queso",
+                "Frijoles",
+                "Ranch",
+                "Guacamole",
+                "Pico de gallo"
             ],
             "featured": false,
             "sortOrder": 15,
@@ -556,6 +596,8 @@
             "image": "/menu/papas_patrias.jpg",
             "price": 240.00,
             "remove": [
+                "Queso",
+                "Tocino"
             ],
             "featured": false,
             "sortOrder": 16,
@@ -602,6 +644,10 @@
             "image": "/menu/sampler_tee_zone.jpg",
             "price": 385.00,
             "remove": [
+                "Queso",
+                "Aros de cebolla",
+                "Apio",
+                "Zanahoria"
             ],
             "featured": true,
             "sortOrder": 17,
@@ -623,6 +669,11 @@
             "image": "/menu/tostada_de_atun.jpg",
             "price": 135.00,
             "remove": [
+                "Guacamole",
+                "Cebolla",
+                "Pepino",
+                "Chipotle",
+                "Ajonjolí"
             ],
             "featured": false,
             "sortOrder": 18,
@@ -644,6 +695,12 @@
             "image": "/menu/tostada_de_camaron.jpg",
             "price": 160.00,
             "remove": [
+                "Guacamole",
+                "Tomate",
+                "Cebolla",
+                "Cilantro",
+                "Chipotle",
+                "Ajonjolí"
             ],
             "featured": false,
             "sortOrder": 19,
@@ -688,8 +745,7 @@
             "tone": "verde",
             "image": "/menu/mac_and_cheese.jpg",
             "price": 180.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 20,
             "adultsOnly": false,
@@ -710,6 +766,12 @@
             "image": "/menu/tacos_gobernador.jpg",
             "price": 255.00,
             "remove": [
+                "Cebolla",
+                "Pimiento",
+                "Queso",
+                "Tocino",
+                "Tomate",
+                "Aguacate"
             ],
             "featured": true,
             "sortOrder": 21,
@@ -731,6 +793,11 @@
             "image": "/menu/tacos_caddie.jpg",
             "price": 240.00,
             "remove": [
+                "Queso",
+                "Cebolla",
+                "Chile toreado",
+                "Pico de gallo",
+                "Guacamole"
             ],
             "featured": false,
             "sortOrder": 22,
@@ -752,6 +819,12 @@
             "image": "/menu/torta_cubana.jpg",
             "price": 255.00,
             "remove": [
+                "Jamón",
+                "Queso",
+                "Frijoles",
+                "Guacamole",
+                "Aderezo",
+                "Chipotle"
             ],
             "featured": false,
             "sortOrder": 23,
@@ -773,6 +846,9 @@
             "image": "/menu/torta_de_carne_asada.jpg",
             "price": 255.00,
             "remove": [
+                "Queso",
+                "Cebolla",
+                "Guacamole"
             ],
             "featured": false,
             "sortOrder": 24,
@@ -815,6 +891,12 @@
             "image": "/menu/big_mike.jpg",
             "price": 245.00,
             "remove": [
+                "Queso",
+                "Tocino",
+                "Aros de cebolla",
+                "Aguacate",
+                "Lechuga",
+                "Tomate"
             ],
             "featured": true,
             "sortOrder": 25,
@@ -836,6 +918,9 @@
             "image": "/menu/torta_de_trompo.jpg",
             "price": 240.00,
             "remove": [
+                "Queso",
+                "Cebolla",
+                "Guacamole"
             ],
             "featured": false,
             "sortOrder": 26,
@@ -857,6 +942,10 @@
             "image": "/menu/dogo_pizza.jpg",
             "price": 190.00,
             "remove": [
+                "Queso",
+                "Pepperoni",
+                "Tocino",
+                "Ruffles"
             ],
             "featured": false,
             "sortOrder": 27,
@@ -902,6 +991,8 @@
             "image": "/menu/boneless.jpg",
             "price": 250.00,
             "remove": [
+                "Zanahoria",
+                "Apio"
             ],
             "featured": false,
             "sortOrder": 28,
@@ -947,6 +1038,8 @@
             "image": "/menu/tenders.jpg",
             "price": 250.00,
             "remove": [
+                "Apio",
+                "Zanahoria"
             ],
             "featured": false,
             "sortOrder": 29,
@@ -992,6 +1085,8 @@
             "image": "/menu/alitas.jpg",
             "price": 265.00,
             "remove": [
+                "Apio",
+                "Zanahoria"
             ],
             "featured": false,
             "sortOrder": 30,
@@ -1029,6 +1124,8 @@
             "image": "/menu/pollo_parrilla.jpg",
             "price": 250.00,
             "remove": [
+                "Frijoles",
+                "Cebolla"
             ],
             "featured": false,
             "sortOrder": 31,
@@ -1066,6 +1163,8 @@
             "image": "/menu/rib_eye.jpg",
             "price": 430.00,
             "remove": [
+                "Frijoles",
+                "Cebolla"
             ],
             "featured": false,
             "sortOrder": 32,
@@ -1103,6 +1202,8 @@
             "image": "/menu/arrachera.jpg",
             "price": 380.00,
             "remove": [
+                "Frijoles",
+                "Cebolla"
             ],
             "featured": false,
             "sortOrder": 33,
@@ -1125,6 +1226,10 @@
             "image": "/menu/parrillada_familiar_mixta.jpg",
             "price": 1500.00,
             "remove": [
+                "Cebolla",
+                "Chile toreado",
+                "Frijoles",
+                "Guacamole"
             ],
             "featured": true,
             "sortOrder": 34,
@@ -1146,6 +1251,9 @@
             "image": "/menu/ensalada_cesar.jpg",
             "price": 245.00,
             "remove": [
+                "Lechuga",
+                "Queso",
+                "Crutones"
             ],
             "featured": false,
             "sortOrder": 35,
@@ -1207,6 +1315,10 @@
             "image": "/menu/ensalada_tee_zone.jpg",
             "price": 285.00,
             "remove": [
+                "Lechuga",
+                "Aguacate",
+                "Tomate",
+                "Zanahoria"
             ],
             "featured": false,
             "sortOrder": 36,
@@ -1252,6 +1364,7 @@
             "image": "/menu/pizza_individual.jpg",
             "price": 130.00,
             "remove": [
+                "Queso"
             ],
             "featured": false,
             "sortOrder": 37,
@@ -1330,6 +1443,7 @@
             "image": "/menu/pizza_familiar.jpg",
             "price": 400.00,
             "remove": [
+                "Queso"
             ],
             "featured": false,
             "sortOrder": 38,
@@ -1351,6 +1465,9 @@
             "image": "/menu/pasta_mamma_rosa.jpg",
             "price": 265.00,
             "remove": [
+                "Queso",
+                "Tomate",
+                "Chile"
             ],
             "featured": false,
             "sortOrder": 39,
@@ -1372,6 +1489,9 @@
             "image": "/menu/pasta_alfredo.jpg",
             "price": 240.00,
             "remove": [
+                "Crema",
+                "Queso",
+                "Mantequilla"
             ],
             "featured": false,
             "sortOrder": 40,
@@ -1393,6 +1513,7 @@
             "image": "/menu/brownie_con_nieve.jpg",
             "price": 170.00,
             "remove": [
+                "Nuez"
             ],
             "featured": false,
             "sortOrder": 41,
@@ -1414,6 +1535,7 @@
             "image": "/menu/pastel_de_elote.jpg",
             "price": 170.00,
             "remove": [
+                "Cajeta"
             ],
             "featured": false,
             "sortOrder": 42,
@@ -1435,6 +1557,9 @@
             "image": "/menu/quesadilla_de_gloria.jpg",
             "price": 120.00,
             "remove": [
+                "Queso",
+                "Cajeta",
+                "Nuez"
             ],
             "featured": false,
             "sortOrder": 43,
@@ -1456,6 +1581,8 @@
             "image": "/menu/hamburguesa_infantil.jpg",
             "price": 149.00,
             "remove": [
+                "Jamón",
+                "Queso"
             ],
             "featured": false,
             "sortOrder": 44,
@@ -1477,6 +1604,9 @@
             "image": "/menu/hot_dog_infantil.jpg",
             "price": 140.00,
             "remove": [
+                "Queso",
+                "Ruffles",
+                "Tocino"
             ],
             "featured": false,
             "sortOrder": 45,
@@ -1498,6 +1628,9 @@
             "image": "/menu/dedos_de_queso.jpg",
             "price": 135.00,
             "remove": [
+                "Aderezo",
+                "Apio",
+                "Zanahoria"
             ],
             "featured": false,
             "sortOrder": 46,
@@ -1518,8 +1651,7 @@
             "tone": "fresco",
             "image": "/menu/kids_baby_mango.jpg",
             "price": 150.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 47,
             "adultsOnly": false,
@@ -1539,8 +1671,7 @@
             "tone": "fresco",
             "image": "/menu/kids_clamatito.jpg",
             "price": 150.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 48,
             "adultsOnly": false,
@@ -1560,8 +1691,7 @@
             "tone": "fresco",
             "image": "/menu/kids_coladito_de_pina.jpg",
             "price": 150.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 49,
             "adultsOnly": false,
@@ -1581,8 +1711,7 @@
             "tone": "fresco",
             "image": "/menu/kids_diablito_infantil.jpg",
             "price": 150.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 50,
             "adultsOnly": false,
@@ -1602,8 +1731,7 @@
             "tone": "fresco",
             "image": "/menu/kids_fresita_colada.jpg",
             "price": 150.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 51,
             "adultsOnly": false,
@@ -1623,8 +1751,7 @@
             "tone": "fresco",
             "image": "/menu/kids_panterita.jpg",
             "price": 150.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 52,
             "adultsOnly": false,
@@ -1644,8 +1771,7 @@
             "tone": "cacao",
             "image": "/menu/espresso.jpg",
             "price": 40.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 53,
             "adultsOnly": false,
@@ -1665,8 +1791,7 @@
             "tone": "cacao",
             "image": "/menu/cafe_americano.jpg",
             "price": 50.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 54,
             "adultsOnly": false,
@@ -1686,8 +1811,7 @@
             "tone": "cacao",
             "image": "/menu/capuccino.jpg",
             "price": 60.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 55,
             "adultsOnly": false,
@@ -1707,8 +1831,7 @@
             "tone": "cacao",
             "image": "/menu/mocaccino.jpg",
             "price": 65.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 56,
             "adultsOnly": false,
@@ -1728,8 +1851,7 @@
             "tone": "cacao",
             "image": "/menu/matcha_coco.jpg",
             "price": 60.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 57,
             "adultsOnly": false,
@@ -1749,8 +1871,7 @@
             "tone": "cacao",
             "image": "/menu/matcha_coco_latte.jpg",
             "price": 89.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 58,
             "adultsOnly": false,
@@ -1770,8 +1891,7 @@
             "tone": "cacao",
             "image": "/menu/chai_latte.jpg",
             "price": 89.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 59,
             "adultsOnly": false,
@@ -1791,8 +1911,7 @@
             "tone": "cacao",
             "image": "/menu/chocolate_artesanal.jpg",
             "price": 89.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 60,
             "adultsOnly": false,
@@ -1836,8 +1955,7 @@
             "tone": "cacao",
             "image": "/menu/frapeado.jpg",
             "price": 150.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 61,
             "adultsOnly": false,
@@ -1885,8 +2003,7 @@
             "tone": "fresco",
             "image": "/menu/refresco.jpg",
             "price": 49.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 62,
             "adultsOnly": false,
@@ -1906,8 +2023,7 @@
             "tone": "fresco",
             "image": "/menu/powerade.jpg",
             "price": 59.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 63,
             "adultsOnly": false,
@@ -1927,8 +2043,7 @@
             "tone": "fresco",
             "image": "/menu/fuze_tea.jpg",
             "price": 59.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 64,
             "adultsOnly": false,
@@ -1948,8 +2063,7 @@
             "tone": "fresco",
             "image": "/menu/agua_natural.jpg",
             "price": 39.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 65,
             "adultsOnly": false,
@@ -1969,8 +2083,7 @@
             "tone": "fresco",
             "image": "/menu/electrolitos.jpg",
             "price": 59.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 66,
             "adultsOnly": false,
@@ -1990,8 +2103,7 @@
             "tone": "fresco",
             "image": "/menu/agua_mineral.jpg",
             "price": 59.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 67,
             "adultsOnly": false,
@@ -2027,8 +2139,7 @@
             "tone": "fresco",
             "image": "/menu/limonada_mineral.jpg",
             "price": 55.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 68,
             "adultsOnly": false,
@@ -2072,8 +2183,7 @@
             "tone": "fresco",
             "image": "/menu/agua_sabor.jpg",
             "price": 88.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 69,
             "adultsOnly": false,
@@ -2121,8 +2231,7 @@
             "tone": "fresco",
             "image": "/menu/malteada.jpg",
             "price": 149.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 70,
             "adultsOnly": false,
@@ -2143,8 +2252,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 219.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 71,
             "adultsOnly": true,
@@ -2165,8 +2273,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 219.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 72,
             "adultsOnly": true,
@@ -2187,8 +2294,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 219.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 73,
             "adultsOnly": true,
@@ -2209,8 +2315,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 219.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 74,
             "adultsOnly": true,
@@ -2231,8 +2336,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 75,
             "adultsOnly": true,
@@ -2253,8 +2357,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 76,
             "adultsOnly": true,
@@ -2275,8 +2378,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 77,
             "adultsOnly": true,
@@ -2297,8 +2399,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 78,
             "adultsOnly": true,
@@ -2319,8 +2420,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 79,
             "adultsOnly": true,
@@ -2341,8 +2441,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 80,
             "adultsOnly": true,
@@ -2363,8 +2462,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 81,
             "adultsOnly": true,
@@ -2385,8 +2483,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 82,
             "adultsOnly": true,
@@ -2407,8 +2504,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 83,
             "adultsOnly": true,
@@ -2429,8 +2525,7 @@
             "tone": "morado",
             "image": "/menu/litro_azulito.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 84,
             "adultsOnly": true,
@@ -2451,8 +2546,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 85,
             "adultsOnly": true,
@@ -2473,8 +2567,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 86,
             "adultsOnly": true,
@@ -2495,8 +2588,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 87,
             "adultsOnly": true,
@@ -2517,8 +2609,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 88,
             "adultsOnly": true,
@@ -2539,8 +2630,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 89,
             "adultsOnly": true,
@@ -2561,8 +2651,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 90,
             "adultsOnly": true,
@@ -2583,8 +2672,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 91,
             "adultsOnly": true,
@@ -2605,8 +2693,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 92,
             "adultsOnly": true,
@@ -2627,8 +2714,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 93,
             "adultsOnly": true,
@@ -2649,8 +2735,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 94,
             "adultsOnly": true,
@@ -2671,8 +2756,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 95,
             "adultsOnly": true,
@@ -2693,8 +2777,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 96,
             "adultsOnly": true,
@@ -2715,8 +2798,7 @@
             "tone": "morado",
             "image": "/menu/cat_litros.jpg",
             "price": 249.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 97,
             "adultsOnly": true,
@@ -2777,8 +2859,7 @@
             "tone": "dorado",
             "image": "/menu/cat_cerveza.jpg",
             "price": 60.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 98,
             "adultsOnly": true,
@@ -2831,8 +2912,7 @@
             "tone": "dorado",
             "image": "/menu/cat_cerveza.jpg",
             "price": 65.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 99,
             "adultsOnly": true,
@@ -2870,8 +2950,7 @@
             "tone": "dorado",
             "image": "/menu/cat_cerveza.jpg",
             "price": 330.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 100,
             "adultsOnly": true,
@@ -2892,8 +2971,7 @@
             "tone": "morado",
             "image": "/menu/cat_coctel.jpg",
             "price": 180.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 101,
             "adultsOnly": true,
@@ -2914,8 +2992,7 @@
             "tone": "morado",
             "image": "/menu/cat_coctel.jpg",
             "price": 120.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 102,
             "adultsOnly": true,
@@ -2936,8 +3013,7 @@
             "tone": "mole",
             "image": "/menu/cat_digestivo.jpg",
             "price": 100.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 103,
             "adultsOnly": true,
@@ -2958,8 +3034,7 @@
             "tone": "mole",
             "image": "/menu/cat_digestivo.jpg",
             "price": 100.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 104,
             "adultsOnly": true,
@@ -2980,8 +3055,7 @@
             "tone": "mole",
             "image": "/menu/cat_digestivo.jpg",
             "price": 150.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 105,
             "adultsOnly": true,
@@ -3002,8 +3076,7 @@
             "tone": "mole",
             "image": "/menu/cat_digestivo.jpg",
             "price": 120.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 106,
             "adultsOnly": true,
@@ -3024,8 +3097,7 @@
             "tone": "mole",
             "image": "/menu/cat_digestivo.jpg",
             "price": 150.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 107,
             "adultsOnly": true,
@@ -3062,8 +3134,7 @@
             "tone": "mole",
             "image": "/menu/buchanans_12.jpg",
             "price": 299.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 108,
             "adultsOnly": true,
@@ -3100,8 +3171,7 @@
             "tone": "mole",
             "image": "/menu/cat_destilados.jpg",
             "price": 380.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 109,
             "adultsOnly": true,
@@ -3138,8 +3208,7 @@
             "tone": "mole",
             "image": "/menu/cat_destilados.jpg",
             "price": 299.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 110,
             "adultsOnly": true,
@@ -3176,8 +3245,7 @@
             "tone": "mole",
             "image": "/menu/cat_destilados.jpg",
             "price": 299.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 111,
             "adultsOnly": true,
@@ -3198,8 +3266,7 @@
             "tone": "mole",
             "image": "/menu/cat_destilados.jpg",
             "price": 12065.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 112,
             "adultsOnly": true,
@@ -3236,8 +3303,7 @@
             "tone": "mole",
             "image": "/menu/cat_destilados.jpg",
             "price": 380.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 113,
             "adultsOnly": true,
@@ -3274,8 +3340,7 @@
             "tone": "mole",
             "image": "/menu/cat_destilados.jpg",
             "price": 180.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 114,
             "adultsOnly": true,
@@ -3312,8 +3377,7 @@
             "tone": "mole",
             "image": "/menu/cat_destilados.jpg",
             "price": 150.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 115,
             "adultsOnly": true,
@@ -3350,8 +3414,7 @@
             "tone": "mole",
             "image": "/menu/cat_destilados.jpg",
             "price": 200.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 116,
             "adultsOnly": true,
@@ -3388,8 +3451,7 @@
             "tone": "mole",
             "image": "/menu/cat_destilados.jpg",
             "price": 200.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 117,
             "adultsOnly": true,
@@ -3426,8 +3488,7 @@
             "tone": "mole",
             "image": "/menu/cat_destilados.jpg",
             "price": 199.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 118,
             "adultsOnly": true,
@@ -3464,8 +3525,7 @@
             "tone": "mole",
             "image": "/menu/cat_destilados.jpg",
             "price": 199.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 119,
             "adultsOnly": true,
@@ -3502,8 +3562,7 @@
             "tone": "mole",
             "image": "/menu/cat_destilados.jpg",
             "price": 199.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 120,
             "adultsOnly": true,
@@ -3540,8 +3599,7 @@
             "tone": "mole",
             "image": "/menu/cat_destilados.jpg",
             "price": 199.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 121,
             "adultsOnly": true,
@@ -3578,8 +3636,7 @@
             "tone": "mole",
             "image": "/menu/cat_destilados.jpg",
             "price": 320.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 122,
             "adultsOnly": true,
@@ -3616,8 +3673,7 @@
             "tone": "mole",
             "image": "/menu/cat_destilados.jpg",
             "price": 250.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 123,
             "adultsOnly": true,
@@ -3654,8 +3710,7 @@
             "tone": "mole",
             "image": "/menu/cat_destilados.jpg",
             "price": 199.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 124,
             "adultsOnly": true,
@@ -3692,8 +3747,7 @@
             "tone": "mole",
             "image": "/menu/cat_destilados.jpg",
             "price": 299.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 125,
             "adultsOnly": true,
@@ -3714,8 +3768,7 @@
             "tone": "mole",
             "image": "/menu/cat_destilados.jpg",
             "price": 7200.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 126,
             "adultsOnly": true,
@@ -3752,8 +3805,7 @@
             "tone": "mole",
             "image": "/menu/cat_destilados.jpg",
             "price": 199.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 127,
             "adultsOnly": true,
@@ -3774,8 +3826,7 @@
             "tone": "mole",
             "image": "/menu/cat_destilados.jpg",
             "price": 1000.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 128,
             "adultsOnly": true,
@@ -3796,8 +3847,7 @@
             "tone": "mole",
             "image": "/menu/cat_destilados.jpg",
             "price": 1100.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 129,
             "adultsOnly": true,
@@ -3834,8 +3884,7 @@
             "tone": "mole",
             "image": "/menu/cat_destilados.jpg",
             "price": 279.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 130,
             "adultsOnly": true,
@@ -3856,8 +3905,7 @@
             "tone": "rojo",
             "image": "/menu/cat_vino.jpg",
             "price": 696.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 131,
             "adultsOnly": true,
@@ -3878,8 +3926,7 @@
             "tone": "rojo",
             "image": "/menu/cat_vino.jpg",
             "price": 640.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 132,
             "adultsOnly": true,
@@ -3900,8 +3947,7 @@
             "tone": "rojo",
             "image": "/menu/cat_vino.jpg",
             "price": 1500.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 133,
             "adultsOnly": true,
@@ -3922,8 +3968,7 @@
             "tone": "rojo",
             "image": "/menu/cat_vino.jpg",
             "price": 895.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 134,
             "adultsOnly": true,
@@ -3944,8 +3989,7 @@
             "tone": "rojo",
             "image": "/menu/cat_vino.jpg",
             "price": 920.00,
-            "remove": [
-            ],
+            "remove": [],
             "featured": false,
             "sortOrder": 135,
             "adultsOnly": true,

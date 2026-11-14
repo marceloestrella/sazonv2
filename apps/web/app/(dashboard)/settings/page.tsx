@@ -70,6 +70,8 @@ export default function SettingsPage() {
 
       {data && <OnlineOrdersCard key={data.branch.id} branchId={branchId} branch={data.branch} />}
 
+      {data && <WifiCard key={`wifi-${data.branch.id}`} branchId={branchId} branch={data.branch} />}
+
       {data && <KioskCard key={`kiosk-${data.branch.id}`} branchId={branchId} branch={data.branch} />}
 
       <NotificationSettingsCard />
@@ -78,6 +80,36 @@ export default function SettingsPage() {
       <PrinterDiagnosticsCard />
       <MobileAppCard />
     </div>
+  );
+}
+
+function WifiCard({ branchId, branch }: { branchId: string | null; branch: BranchSettings }) {
+  const update = useUpdateBranchSettings(branchId);
+  const [ssid, setSsid] = useState(branch.wifiSsid ?? "");
+  const [password, setPassword] = useState(branch.wifiPassword ?? "");
+  const save = () => update.mutate({ wifiSsid: ssid.trim(), wifiPassword: password.trim() }, {
+    onSuccess: () => toast.success("Saved"),
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Could not save"),
+  });
+
+  return (
+    <Card className="flex flex-col gap-4 p-6">
+      <div>
+        <h2 className="text-[18px] font-medium text-foreground">Guest Wi-Fi</h2>
+        <p className="text-sm text-muted-foreground">Shown to guests in the table app under Assistance.</p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="wifi-ssid">Network name</Label>
+          <Input id="wifi-ssid" maxLength={100} value={ssid} onChange={(e) => setSsid(e.target.value)} />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="wifi-password">Password</Label>
+          <Input id="wifi-password" maxLength={100} value={password} onChange={(e) => setPassword(e.target.value)} />
+        </div>
+      </div>
+      <div><Button onClick={save} disabled={update.isPending}>Save</Button></div>
+    </Card>
   );
 }
 
