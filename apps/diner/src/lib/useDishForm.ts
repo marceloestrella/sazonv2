@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import { useSessionStore } from '../store/session.store'
-import { useCartStore } from '../store/cart.store'
 import { useUiStore } from '../store/ui.store'
 import { MY_COLOR } from '../data/menu.data'
-import { hubAddCartItem } from './hub'
+import { hubIncrementCartItem } from './hub'
 import { sig } from './sig'
 import type { Dish, ModifierGroup } from '../types'
+
+// Notas para la cocina ocultas por ahora; cambiar a true para volver a mostrarlas.
+export const SHOW_KITCHEN_NOTES = false
 
 export function useDishForm(dish: Dish | undefined, onDone: () => void) {
   const myName = useSessionStore((s) => s.myName)
   const tableId = useSessionStore((s) => s.tableId) || '12'
-  const cart = useCartStore((s) => s.cart)
   const showToast = useUiStore((s) => s.showToast)
   const initRadios: Record<string, number> = {}
   dish?.mods?.filter((m) => m.type === 'radio' && m.required).forEach((m) => { initRadios[m.id] = 0 })
@@ -81,9 +82,7 @@ export function useDishForm(dish: Dish | undefined, onDone: () => void) {
     }
     const key = sig(payload)
     try {
-      const existing = cart.find((item) => item.key === key)
-      const nextQty = (existing?.qty ?? 0) + payload.qty
-      await hubAddCartItem(tableId, { ...payload, key, qty: nextQty, lineTotal: nextQty * payload.unitPrice })
+      await hubIncrementCartItem(tableId, { ...payload, key }, payload.qty)
       showToast(`${dish.name} agregado`)
       onDone()
     } catch {

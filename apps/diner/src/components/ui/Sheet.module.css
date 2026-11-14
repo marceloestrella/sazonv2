@@ -12,8 +12,9 @@
   border-radius: 24px 24px 0 0;
   width: 100%;
   max-height: 90dvh;
-  overflow-y: auto;
-  padding-bottom: calc(var(--safe-bot) + 16px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   transform: translateY(100%);
   animation: slideUp 0.32s cubic-bezier(0.32, 0.72, 0, 1) forwards;
 }
@@ -27,7 +28,35 @@
   height: 4px;
   background: var(--line);
   border-radius: 2px;
-  margin: 12px auto 8px;
+  margin: 0 auto;
+}
+
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: calc(var(--safe-bot) + 16px);
+}
+
+.withFooter {
+  padding-bottom: 8px;
+}
+
+.footer {
+  flex-shrink: 0;
+  padding: 12px 18px calc(var(--safe-bot) + 12px);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.grab {
+  flex-shrink: 0;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 12px 0 8px;
+  touch-action: none;
+  cursor: grab;
 }
 
 @keyframes slideUp {

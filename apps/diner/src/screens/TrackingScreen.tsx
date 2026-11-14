@@ -64,11 +64,13 @@ function RoundProgress({ status }: { status?: string }) {
 export default function TrackingScreen() {
   const navigate = useNavigate()
   const rounds = useRoundsStore((state) => state.rounds)
+  const myName = useSessionStore((state) => state.myName)
+  const myRounds = rounds.filter((round) => round.who === myName)
   const tableId = useSessionStore((state) => state.tableId) || '12'
   const tableNumber = useSessionStore((state) => state.tableNumber) || tableId
   const orderTrackingByRound = useSessionStore((state) => state.orderTrackingByRound)
   const [waiterOpen, setWaiterOpen] = useState(false)
-  const totalItems = rounds.reduce((total, round) => total + round.items.reduce((count, item) => count + item.qty, 0), 0)
+  const totalItems = myRounds.reduce((total, round) => total + round.items.reduce((count, item) => count + item.qty, 0), 0)
 
   return (
     <div style={{ minHeight: '100dvh', position: 'relative', background: 'linear-gradient(180deg, color-mix(in srgb, var(--primary) 5%, var(--bg)) 0, var(--bg) 280px)', overflow: 'hidden' }}>
@@ -88,19 +90,19 @@ export default function TrackingScreen() {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 2px 12px' }}>
           <div>
             <div style={{ fontWeight: 800, color: 'var(--ink)', fontSize: 16 }}>Tus rondas</div>
-            <div style={{ marginTop: 2, color: 'var(--ink-soft)', fontSize: 12.5 }}>{rounds.length} {rounds.length === 1 ? 'pedido enviado' : 'pedidos enviados'} · {totalItems} {totalItems === 1 ? 'platillo' : 'platillos'}</div>
+            <div style={{ marginTop: 2, color: 'var(--ink-soft)', fontSize: 12.5 }}>{myRounds.length} {myRounds.length === 1 ? 'pedido enviado' : 'pedidos enviados'} · {totalItems} {totalItems === 1 ? 'platillo' : 'platillos'}</div>
           </div>
           <div style={{ width: 35, height: 35, borderRadius: 12, display: 'grid', placeItems: 'center', background: 'color-mix(in srgb, var(--primary) 12%, white)', color: 'var(--primary)' }} aria-hidden="true">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M7 3v4m10-4v4M6 11h12v8H6z"/><path d="M9 15h6"/></svg>
           </div>
         </div>
 
-        {rounds.length === 0 ? (
+        {myRounds.length === 0 ? (
           <div style={{ padding: '38px 24px', borderRadius: 22, border: '1px dashed var(--line)', textAlign: 'center', background: 'color-mix(in srgb, white 70%, transparent)' }}>
             <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--ink)' }}>Aún no hay rondas enviadas</div>
             <div style={{ marginTop: 5, fontSize: 13, color: 'var(--ink-soft)' }}>Cuando envíes un pedido, podrás seguirlo aquí.</div>
           </div>
-        ) : rounds.map((round, index) => {
+        ) : myRounds.map((round, index) => {
           const roundTotal = round.items.reduce((total, item) => total + item.lineTotal, 0)
           const status = orderTrackingByRound[round.id]?.status
           const accent = statusColor(status)
@@ -119,7 +121,7 @@ export default function TrackingScreen() {
                 {round.items.map((item) => (
                   <div key={item.key} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0' }}>
                     <span style={{ minWidth: 27, height: 27, borderRadius: 9, background: 'var(--bg)', border: '1px solid var(--line)', display: 'grid', placeItems: 'center', fontWeight: 850, fontSize: 12.5, color: 'var(--ink)' }}>{item.qty}</span>
-                    <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 14, fontWeight: 750, color: 'var(--ink)' }}>{item.name}</div><div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 3, minWidth: 0 }}><span style={{ width: 7, height: 7, borderRadius: 99, background: item.whoColor, flexShrink: 0 }} aria-hidden="true" /><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 11.5, color: 'var(--ink-soft)' }}>{item.isMe ? 'Tú' : item.who}{optionLine(item) ? ` · ${optionLine(item)}` : ''}</span></div></div>
+                    <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 14, fontWeight: 750, color: 'var(--ink)' }}>{item.name}</div>{optionLine(item) && <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 11.5, color: 'var(--ink-soft)', marginTop: 3 }}>{optionLine(item)}</div>}</div>
                     <span style={{ fontSize: 13, color: 'var(--ink-soft)', fontWeight: 700, flexShrink: 0 }}>{peso(item.lineTotal)}</span>
                   </div>
                 ))}

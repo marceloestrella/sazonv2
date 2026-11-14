@@ -1,70 +1,43 @@
-import { test, expect, type BrowserContext, type Page } from '@playwright/test'
-import { clearStores, joinAs } from './helpers'
+import { test, expect } from '@playwright/test'
+import { addFirstDish, addSecondDish, cartItem, clearStores, closeContexts, goToTab, expectEmptyCart, joinAs, openCart, sendOrder, waitForGuestSession } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await clearStores(page)
 })
 
-// Helper: add the n-th AVAILABLE dish from the quick sheet (handles required-mod
-// dishes). Availability depends on the time of day, so tests never hardcode a dish.
-async function addDish(page: Page, index: number): Promise<string> {
-  const card = page.locator('[data-dish-id]:not([data-unavailable])').nth(index)
-  const name = (await card.innerText()).split('\n')[0].trim()
+test('dish sheet closes with a long handle drag and stays open with a short one', async ({ page }) => {
+  await joinAs(page, 'Ana')
+  const card = page.locator('[data-dish-id]:not([data-unavailable])').first()
   await card.getByRole('button').first().click()
-  // BigButton text is "Agregar · $X" — the "·" distinguishes it from menu quick-add buttons
-  const add = page.getByRole('button', { name: /agregar ·/i })
-  await add.click()
-  await expect(add).toBeHidden()
-  return name
-}
+  const dialog = page.getByRole('dialog', { name: 'Agregar platillo' })
+  await expect(dialog).toBeVisible()
+  const handle = dialog.locator('[class*="grab"]')
+  // Espera a que termine la animación de entrada para medir la pestañita en su lugar final.
+  const settle = () => dialog.locator('[class*="sheet"]').evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
+  await settle()
+  const box = await handle.boundingBox()
+  if (!box) throw new Error('Sheet grab area has no bounds')
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x, y + 200, { steps: 8 })
+  await page.mouse.up()
+  await expect(dialog).toBeHidden()
 
-const addFirstDish = (page: Page) => addDish(page, 0)
-const addSecondDish = (page: Page) => addDish(page, 1)
-
-// Confirm the order: 8 s cancellation window, then the status banner takes us to Mesa.
-async function sendOrder(page: Page) {
-  await page.getByRole('button', { name: /confirmar pedido/i }).click()
-  await expect(page.getByText(/enviando tu pedido/i)).toBeVisible()
-  await expect(page.getByText(/enviando tu pedido/i)).toBeHidden({ timeout: 20_000 })
-  await page.getByRole('status', { name: /tu pedido está en cocina/i }).click({ timeout: 20_000 })
-  await page.waitForURL('**/mesa')
-}
-
-async function goToTab(page: Page, name: 'Inicio' | 'Mesa' | 'Cuenta' | 'Asistencia') {
-  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button', { name }).click()
-}
-
-async function closeContexts(...contexts: BrowserContext[]) {
-  await Promise.race([
-    Promise.all(contexts.map((context) => context.close().catch(() => {}))),
-    new Promise((resolve) => setTimeout(resolve, 2000)),
-  ])
-}
-
-async function openCart(page: Page) {
-  await expect(page.getByText('Ver pedido')).toBeVisible({ timeout: 5000 })
-  await page.getByText('Ver pedido').click()
-  await expect(page.getByRole('dialog', { name: 'Tu pedido' })).toBeVisible()
-}
-
-function cartItem(page: Page, dishName: string, guestName: string) {
-  return page
-    .locator('[data-cart-key]')
-    .filter({ hasText: dishName })
-    .filter({ hasText: guestName })
-}
-
-async function waitForGuestSession(page: Page) {
-  await page.waitForFunction(() => {
-    const raw = window.localStorage.getItem('sazon_session_v1')
-    if (!raw) return false
-    try {
-      return Boolean(JSON.parse(raw).state?.guestId)
-    } catch {
-      return false
-    }
-  })
-}
+  await card.getByRole('button').first().click()
+  await expect(dialog).toBeVisible()
+  await settle()
+  const shortBox = await handle.boundingBox()
+  if (!shortBox) throw new Error('Sheet grab area has no bounds')
+  const shortX = shortBox.x + shortBox.width / 2
+  const shortY = shortBox.y + shortBox.height / 2
+  await page.mouse.move(shortX, shortY)
+  await page.mouse.down()
+  await page.mouse.move(shortX, shortY + 30, { steps: 3 })
+  await page.mouse.up()
+  await expect(dialog).toBeVisible()
+})
 
 // ── 1. Happy path ─────────────────────────────────────────────────────────────
 test('happy path: scan → join → menu → dish → cart → mesa', async ({ page }) => {
@@ -135,6 +108,34 @@ test('mesero flow: call waiter from asistencia', async ({ page }) => {
   // The request is listed for the whole table, still pending
   await expect(page.getByText('Solicitudes de la mesa')).toBeVisible()
   await expect(page.getByText('Pendiente').first()).toBeVisible()
+})
+
+test('asistencia: wifi shows the configured password without calling the waiter', async ({ page }) => {
+  await page.route('**/api/v1/diner/*/wifi', (route) => route.fulfill({ json: { ssid: 'Sazon-Invitados', password: 'tacos2026' } }))
+  await joinAs(page, 'Wendy')
+
+  await goToTab(page, 'Asistencia')
+  await page.waitForURL('**/asistencia')
+  await page.getByRole('button', { name: 'Wi‑Fi', exact: true }).click()
+
+  const sheet = page.getByRole('dialog', { name: 'Wi‑Fi' })
+  await expect(sheet.getByText('Sazon-Invitados')).toBeVisible()
+  await expect(sheet.getByText('tacos2026')).toBeVisible()
+  await expect(page.getByText('Tu mesero va en camino')).toHaveCount(0)
+})
+
+test('asistencia: wifi abierta muestra la red sin contraseña', async ({ page }) => {
+  await page.route('**/api/v1/diner/*/wifi', (route) => route.fulfill({ json: { ssid: 'Sazon-Libre', password: '' } }))
+  await joinAs(page, 'Olga')
+
+  await goToTab(page, 'Asistencia')
+  await page.waitForURL('**/asistencia')
+  await page.getByRole('button', { name: 'Wi‑Fi', exact: true }).click()
+
+  const sheet = page.getByRole('dialog', { name: 'Wi‑Fi' })
+  await expect(sheet.getByText('Sazon-Libre')).toBeVisible()
+  await expect(sheet.getByText('Red abierta, sin contraseña.')).toBeVisible()
+  await expect(sheet.getByRole('button', { name: 'Copiar contraseña' })).toHaveCount(0)
 })
 
 // ── 4. Bill flow ──────────────────────────────────────────────────────────────
@@ -309,7 +310,7 @@ test('presence: existing guest sees a new guest join', async ({ browser }) => {
   }
 })
 
-test('shared cart: other guests see items added by someone at the table', async ({ browser }) => {
+test('cada comensal solo ve y envía sus propios artículos', async ({ browser }) => {
   test.setTimeout(60_000)
   const tableId = '15'
   const anaName = `Ana${Date.now().toString().slice(-4)}`
@@ -331,133 +332,26 @@ test('shared cart: other guests see items added by someone at the table', async 
     await expect(second.getByRole('tab', { name: 'Comida' })).toBeVisible()
     await waitForGuestSession(second)
 
-    const dishName = await addFirstDish(first)
+    // Ana's pending item never reaches Beto's cart.
+    const anaDish = await addFirstDish(first)
+    await expectEmptyCart(second)
 
+    const betoDish = await addSecondDish(second)
     await openCart(second)
+    await expect(cartItem(second, betoDish, betoName)).toHaveCount(1)
+    await expect(cartItem(second, anaDish, anaName)).toHaveCount(0)
 
-    const sharedItem = cartItem(second, dishName, anaName)
-    await expect(sharedItem).toBeVisible()
-
-    await sharedItem.getByRole('button', { name: 'Reducir' }).click()
-    await expect(sharedItem).not.toBeVisible()
-  } finally {
-    await closeContexts(firstContext, secondContext)
-  }
-})
-
-test('shared cart: late-joining guests receive the existing cart snapshot', async ({ browser }) => {
-  test.setTimeout(60_000)
-  const tableId = '16'
-  const anaName = `Ana${Date.now().toString().slice(-4)}`
-  const betoName = `Beto${Date.now().toString().slice(-4)}`
-  const firstContext = await browser.newContext()
-  const secondContext = await browser.newContext()
-  const first = await firstContext.newPage()
-  const second = await secondContext.newPage()
-
-  try {
-    await clearStores(first)
-    await clearStores(second)
-
-    await joinAs(first, anaName, tableId)
-    await expect(first.getByRole('tab', { name: 'Comida' })).toBeVisible()
-    await waitForGuestSession(first)
-
-    const dishName = await addFirstDish(first)
-
-    await joinAs(second, betoName, tableId)
-    await expect(second.getByRole('tab', { name: 'Comida' })).toBeVisible()
-    await waitForGuestSession(second)
-
-    await openCart(second)
-    const sharedItem = cartItem(second, dishName, anaName)
-    await expect(sharedItem).toBeVisible()
-
-    await sharedItem.getByRole('button', { name: 'Reducir' }).click()
-    await expect(sharedItem).not.toBeVisible()
-  } finally {
-    await closeContexts(firstContext, secondContext)
-  }
-})
-
-test('shared cart: removing an item clears it for other guests', async ({ browser }) => {
-  test.setTimeout(60_000)
-  const tableId = '17'
-  const anaName = `Ana${Date.now().toString().slice(-4)}`
-  const betoName = `Beto${Date.now().toString().slice(-4)}`
-  const firstContext = await browser.newContext()
-  const secondContext = await browser.newContext()
-  const first = await firstContext.newPage()
-  const second = await secondContext.newPage()
-
-  try {
-    await clearStores(first)
-    await clearStores(second)
-
-    await joinAs(first, anaName, tableId)
-    await expect(first.getByRole('tab', { name: 'Comida' })).toBeVisible()
-    await waitForGuestSession(first)
-
-    await joinAs(second, betoName, tableId)
-    await expect(second.getByRole('tab', { name: 'Comida' })).toBeVisible()
-    await waitForGuestSession(second)
-
-    const dishName = await addFirstDish(first)
-
-    await openCart(second)
-    const sharedItem = cartItem(second, dishName, anaName)
-    await expect(sharedItem).toBeVisible()
-
-    await sharedItem.getByRole('button', { name: 'Reducir' }).click()
-
-    await expect(sharedItem).not.toBeVisible()
-    await expect(first.getByText('Ver pedido')).not.toBeVisible({ timeout: 5000 })
-  } finally {
-    await closeContexts(firstContext, secondContext)
-  }
-})
-
-test('shared cart: sending an order clears the cart for all guests', async ({ browser }) => {
-  test.setTimeout(60_000)
-  const tableId = '18'
-  const anaName = `Ana${Date.now().toString().slice(-4)}`
-  const betoName = `Beto${Date.now().toString().slice(-4)}`
-  const firstContext = await browser.newContext()
-  const secondContext = await browser.newContext()
-  const first = await firstContext.newPage()
-  const second = await secondContext.newPage()
-
-  try {
-    await clearStores(first)
-    await clearStores(second)
-
-    await joinAs(first, anaName, tableId)
-    await expect(first.getByRole('tab', { name: 'Comida' })).toBeVisible()
-    await waitForGuestSession(first)
-
-    await joinAs(second, betoName, tableId)
-    await expect(second.getByRole('tab', { name: 'Comida' })).toBeVisible()
-    await waitForGuestSession(second)
-
-    const dishName = await addFirstDish(first)
-
-    await openCart(second)
-    await expect(cartItem(second, dishName, anaName)).toBeVisible()
-
+    // Ana sends only her item; Beto's cart stays as it was.
     await openCart(first)
+    await expect(cartItem(first, betoDish, betoName)).toHaveCount(0)
     await sendOrder(first)
-    await expect(first.getByText(dishName).first()).toBeVisible()
-
-    await expect(second.getByText('Aún no agregas nada')).toBeVisible({ timeout: 5000 })
-    await second.goto('/mesa')
-    await expect(second.getByText(anaName).first()).toBeVisible({ timeout: 5000 })
-    await expect(second.getByText(dishName).first()).toBeVisible({ timeout: 5000 })
+    await expect(cartItem(second, betoDish, betoName)).toHaveCount(1)
   } finally {
     await closeContexts(firstContext, secondContext)
   }
 })
 
-test('shared rounds: other guests see an order sent to the kitchen', async ({ browser }) => {
+test('Mesa muestra mis pedidos por defecto y filtra por comensal', async ({ browser }) => {
   test.setTimeout(60_000)
   const tableId = '19'
   const anaName = `Ana${Date.now().toString().slice(-4)}`
@@ -485,8 +379,11 @@ test('shared rounds: other guests see an order sent to the kitchen', async ({ br
 
     await second.goto('/mesa')
     await second.waitForURL('**/mesa')
+    await expect(second.getByLabel('Comensales').getByRole('button', { name: betoName })).toHaveAttribute('aria-pressed', 'true')
+    await expect(second.locator(`section[aria-label="Pedidos de ${anaName}"]`)).toHaveCount(0)
+    await second.getByLabel('Comensales').getByRole('button', { name: anaName }).click()
 
-    await expect(second.getByText(anaName).first()).toBeVisible({ timeout: 5000 })
+    await expect(second.locator(`section[aria-label="Pedidos de ${anaName}"]`)).toBeVisible({ timeout: 5000 })
     await expect(second.getByText(dishName).first()).toBeVisible({ timeout: 5000 })
   } finally {
     await closeContexts(firstContext, secondContext)

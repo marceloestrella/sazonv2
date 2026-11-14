@@ -62,9 +62,9 @@ export function useStatusBanner(): BannerData | null {
   }
 
   // Pedido activo: el último que envié y que aún no se entrega (sin seguimiento = recién enviado).
-  for (let i = rounds.length - 1; i >= 0; i--) {
-    const round = rounds[i]
-    if (round.who !== myName) continue
+  const myRounds = rounds.filter((round) => round.who === myName)
+  for (let i = myRounds.length - 1; i >= 0; i--) {
+    const round = myRounds[i]
     const status = tracking[round.id]?.status
     if (status === 'resolved') continue
     const count = round.items.reduce((n, item) => n + item.qty, 0)

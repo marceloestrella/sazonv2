@@ -100,14 +100,20 @@ export async function hubJoinTableGroup(
 // same round back instead of sending it to the kitchen twice.
 const sendKeys = new WeakMap<CartItem[], string>()
 
-export async function hubSendOrder(_tableId: string, items: CartItem[], who: string): Promise<void> {
+export async function hubSendOrder(_tableId: string, items: CartItem[], who: string): Promise<boolean> {
   ensureConnected()
   let requestId = sendKeys.get(items)
   if (!requestId) {
     requestId = crypto.randomUUID()
     sendKeys.set(items, requestId)
   }
-  await invoke('SendOrder', { items: toServerItems(items), who, requestId })
+  const data = await invoke('SendOrder', { items: toServerItems(items), who, requestId, keys: items.map((item) => item.key) })
+  return data != null
+}
+
+export async function hubGetCart(_tableId?: string): Promise<ServerCartItemDto[]> {
+  ensureConnected()
+  return invoke('GetCart')
 }
 
 export async function hubCallWaiter(_tableId: string, reason: string, _guestName: string): Promise<void> {
@@ -140,4 +146,10 @@ export async function hubAddCartItem(_tableId: string, item: CartItem): Promise<
 export async function hubRemoveCartItem(_tableId: string, key: string): Promise<void> {
   ensureConnected()
   await invoke('RemoveCartItem', key)
+}
+
+export async function hubIncrementCartItem(_tableId: string, item: CartItem, delta: number): Promise<void> {
+  ensureConnected()
+  const [dto] = toServerItems([item])
+  await invoke('IncrementCartItem', dto, item.key, delta)
 }

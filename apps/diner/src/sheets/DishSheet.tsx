@@ -1,8 +1,8 @@
 import { Sheet } from '../components/ui/Sheet'
 import { Stepper } from '../components/ui/Stepper'
 import { BigButton } from '../components/ui/BigButton'
-import { Group, OptionRow } from '../components/ui/DishOptions'
-import { useDishForm } from '../lib/useDishForm'
+import { Group, KitchenNotes, OptionRow, RemovableChips } from '../components/ui/DishOptions'
+import { SHOW_KITCHEN_NOTES, useDishForm } from '../lib/useDishForm'
 import { peso } from '../lib/peso'
 import { FoodImg } from '../components/ui/FoodImg'
 import type { Dish } from '../types'
@@ -12,9 +12,9 @@ interface Props {
   onClose: () => void
 }
 
-function DishSheetBody({ dish, onClose }: { dish: Dish; onClose: () => void }) {
+function DishSheetContent({ dish, onClose }: { dish: Dish; onClose: () => void }) {
   const f = useDishForm(dish, onClose)
-  return (
+  const body = (
     <div style={{ padding: '0 18px 8px' }}>
       <div style={{ display: 'flex', gap: 14, margin: '6px 0 16px' }}>
         <div style={{ width: 110, height: 110, flexShrink: 0 }}><FoodImg id={dish.id} tone={dish.tone} src={dish.image} radius={18} /></div>
@@ -33,30 +33,29 @@ function DishSheetBody({ dish, onClose }: { dish: Dish; onClose: () => void }) {
         </Group>
       ))}
 
-      <Group title="Nota para cocina" optional>
-        <textarea
-          value={f.notes}
-          onChange={(e) => f.setNotes(e.target.value)}
-          placeholder="Ej. bien dorado, salsa aparte, alergias…"
-          rows={2}
-          style={{ width: '100%', boxSizing: 'border-box', resize: 'none', borderRadius: 14, border: '1px solid var(--line)', padding: '12px 14px', fontSize: 14.5, fontFamily: 'inherit', color: 'var(--ink)', outline: 'none' }}
-        />
-      </Group>
+      <RemovableChips items={dish.remove ?? []} removed={f.removed} onToggle={f.toggleRemove} />
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, paddingTop: 4 }}>
-        <Stepper value={f.qty} onChange={f.setQty} />
-        <BigButton disabled={f.missing} onClick={f.submit} style={{ flex: 1 } as React.CSSProperties}>
-          {f.missing ? 'Elige las opciones' : <>Agregar · {peso(f.total)}</>}
-        </BigButton>
-      </div>
+      {SHOW_KITCHEN_NOTES && <KitchenNotes value={f.notes} onChange={f.setNotes} />}
     </div>
+  )
+
+  const footer = (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <Stepper value={f.qty} onChange={f.setQty} />
+      <BigButton disabled={f.missing} onClick={f.submit} style={{ flex: 1 } as React.CSSProperties}>
+        {f.missing ? 'Elige las opciones' : <>Agregar · {peso(f.total)}</>}
+      </BigButton>
+    </div>
+  )
+
+  return (
+    <Sheet open onClose={onClose} label="Agregar platillo" footer={footer}>
+      {body}
+    </Sheet>
   )
 }
 
 export function DishSheet({ dish, onClose }: Props) {
-  return (
-    <Sheet open={dish !== null} onClose={onClose} label="Agregar platillo">
-      {dish && <DishSheetBody key={dish.id} dish={dish} onClose={onClose} />}
-    </Sheet>
-  )
+  // El formulario vive dentro del Sheet para que el pie (cantidad + Agregar) use el mismo estado.
+  return dish ? <DishSheetContent key={dish.id} dish={dish} onClose={onClose} /> : null
 }

@@ -14,13 +14,15 @@ interface CartState {
   changeQty: (key: string, qty: number) => void
   removeItem: (key: string) => void
   clearCart: () => void
-  pendingSend: { startedAt: number; tableId: string; items: CartItem[]; who: string } | null
+  // inFlight: the countdown ended and SendOrder is running; snapshots from our own send must not cancel it.
+  pendingSend: { startedAt: number; tableId: string; items: CartItem[]; who: string; inFlight?: boolean } | null
   startPendingSend: (tableId: string, items: CartItem[], who: string) => void
   cancelPendingSend: () => void
+  dropPendingSend: () => void
 }
 
 export const useCartStore = create<CartState>()(
-  (set) => ({
+  (set, get) => ({
       cart: [],
       pendingSend: null,
       startPendingSend: (tableId, items, who) => {
@@ -28,8 +30,16 @@ export const useCartStore = create<CartState>()(
         const pendingSend = { startedAt: Date.now(), tableId, items: [...items], who }
         set({ pendingSend })
         sendTimer = setTimeout(() => {
-          void hubSendOrder(tableId, pendingSend.items, who).then(() => {
-            set((s) => ({ cart: s.cart.filter((item) => !pendingSend.items.some((sent) => sent.key === item.key)), pendingSend: null }))
+          const remaining = pendingSend.items.filter((sent) => get().cart.some((item) => item.key === sent.key))
+          if (!remaining.length) {
+            set({ pendingSend: null })
+            useUiStore.getState().showToast('Tu pedido ya fue enviado')
+            return
+          }
+          set({ pendingSend: { ...pendingSend, inFlight: true } })
+          void hubSendOrder(tableId, remaining, who).then((sent) => {
+            if (!sent) useUiStore.getState().showToast('Tu pedido ya fue enviado')
+            set({ pendingSend: null })
           }).catch(() => {
             set({ pendingSend: null })
             useUiStore.getState().showToast('No se pudo enviar el pedido. Tu carrito sigue intacto.')
@@ -37,6 +47,7 @@ export const useCartStore = create<CartState>()(
         }, SEND_DELAY_MS)
       },
       cancelPendingSend: () => { if (sendTimer) clearTimeout(sendTimer); sendTimer = undefined; set({ pendingSend: null }); useUiStore.getState().openOrderSheet() },
+      dropPendingSend: () => { if (sendTimer) clearTimeout(sendTimer); sendTimer = undefined; set({ pendingSend: null }) },
       addItem: (item) => {
         const key = sig(item)
         set((s) => {

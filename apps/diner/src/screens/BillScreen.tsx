@@ -85,7 +85,7 @@ export default function BillScreen() {
         : `Pedir mi cuenta · ${pesoCents(totalCents)}`
 
   return (
-    <div className="hide-scroll" style={{ height: '100dvh', overflowY: 'auto', WebkitOverflowScrolling: 'touch', background: 'var(--bg)' }}>
+    <div className="hide-scroll" style={{ height: '100dvh', overflowY: 'auto', background: 'var(--bg)' }}>
       <header style={{ padding: 'calc(var(--safe-top) + 12px) 18px 12px', display: 'flex', flexDirection: 'column', gap: 2, maxWidth: 480, margin: '0 auto' }}>
         <h1 style={{ margin: 0, fontWeight: 800, fontSize: 26, letterSpacing: -0.5, color: 'var(--ink)' }}>Cuenta</h1>
         <div style={{ color: 'var(--ink-soft)', fontSize: 13 }}>Mesa {tableNumber} · total de la mesa {pesoCents(tableCents)}</div>

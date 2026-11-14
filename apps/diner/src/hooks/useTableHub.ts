@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { getConnection, setReconnectedHandler, startConnection, stopConnection } from '../lib/realtime'
-import { hubJoinTableGroup, serverRoundToLocal } from '../lib/hub'
+import { hubGetCart, hubJoinTableGroup, serverRoundToLocal } from '../lib/hub'
 import type { ServerCartItemDto } from '../lib/hub'
 import {
   fetchOrderTracking,
@@ -17,8 +17,14 @@ import { useRoundsStore } from '../store/rounds.store'
 import { useUiStore } from '../store/ui.store'
 import { useCartStore } from '../store/cart.store'
 import { MY_COLOR } from '../data/menu.data'
+import { sig } from '../lib/sig'
 import type { ToneKey } from '../types'
 import type { Guest } from '../types'
+import type { CartItem } from '../types'
+
+function dtoToCartItem(dto: ServerCartItemDto, myName: string): Omit<CartItem, 'key'> {
+  return { dishId: dto.dishId, name: dto.name, tone: dto.tone as ToneKey, qty: dto.qty, unitPrice: dto.unitPrice, lineTotal: dto.lineTotal, options: dto.options, removals: dto.removals, notes: dto.notes, who: dto.who, whoColor: dto.whoColor, isMe: dto.who === myName, modifierIds: dto.modifierIds ?? [] }
+}
 
 interface EnsuredGuest {
   guestId: number
@@ -178,24 +184,8 @@ export function useTableHub(enabled = true) {
       if (closedTableId === latestRef.current.tableId) endSession()
     }
 
-    const dtoToCartItem = (dto: ServerCartItemDto) => ({
-      dishId: dto.dishId,
-      name: dto.name,
-      tone: dto.tone as ToneKey,
-      qty: dto.qty,
-      unitPrice: dto.unitPrice,
-      lineTotal: dto.lineTotal,
-      options: dto.options,
-      removals: dto.removals,
-      notes: dto.notes,
-      who: dto.who,
-      whoColor: dto.whoColor,
-      isMe: dto.who === latestRef.current.myName,
-      modifierIds: dto.modifierIds ?? [],
-    })
-
     const onCartItemAdded = (dto: ServerCartItemDto, _key: string) => {
-      addItem(dtoToCartItem(dto))
+      addItem(dtoToCartItem(dto, latestRef.current.myName))
     }
 
     const onCartItemRemoved = (key: string) => {
@@ -204,12 +194,20 @@ export function useTableHub(enabled = true) {
 
     const onCartCleared = () => {
       clearCart()
+      const pending = useCartStore.getState().pendingSend
+      if (pending && !pending.inFlight) { useCartStore.getState().dropPendingSend(); showToast('Tu pedido ya fue enviado') }
     }
 
     // Sent to late-joining guests to hydrate the shared cart
     const onCartSnapshot = (items: ServerCartItemDto[]) => {
       if (!latestRef.current.myName) return
-      replaceCart(items.map(dtoToCartItem))
+      replaceCart(items.map(item => dtoToCartItem(item, latestRef.current.myName)))
+      const pending = useCartStore.getState().pendingSend
+      const keys = new Set(items.map(item => sig(dtoToCartItem(item, latestRef.current.myName))))
+      if (pending && !pending.inFlight && !pending.items.some(sent => keys.has(sent.key))) {
+        useCartStore.getState().dropPendingSend()
+        showToast('Tu pedido ya fue enviado')
+      }
     }
 
     conn.off('GuestJoined')
@@ -293,6 +291,8 @@ export function useTableHub(enabled = true) {
         await hubJoinTableGroup(tableId, ensured.guestId, myName, MY_COLOR, ensured.created)
         joinedKeyRef.current = joinedKey
       }
+      const cartItems = await hubGetCart(tableId)
+      if (alive) replaceCart(cartItems.map(item => dtoToCartItem(item, myName)))
 
       setReconnectedHandler(async () => {
         const guests = await fetchTableSession(tableId)
@@ -302,6 +302,8 @@ export function useTableHub(enabled = true) {
           return
         }
         await hubJoinTableGroup(tableId, ensured.guestId, myName, MY_COLOR)
+        const items = await hubGetCart(tableId)
+        replaceCart(items.map(item => dtoToCartItem(item, myName)))
       })
 
       if (!alive) return
@@ -322,7 +324,7 @@ export function useTableHub(enabled = true) {
     return () => {
       alive = false
     }
-  }, [enabled, myName, tableId, guestId, endSession, setGuestId, joinTable])
+  }, [enabled, myName, tableId, guestId, endSession, setGuestId, joinTable, replaceCart])
 
   useEffect(() => {
     if (!enabled) return

@@ -13,6 +13,7 @@ async function orderFirstDish(page: Page) {
   await expect(add).toBeHidden()
   await page.getByText('Ver pedido').click()
   await page.getByRole('button', { name: /confirmar pedido/i }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Sí, enviar' }).click()
   await expect(page.getByText(/enviando tu pedido/i)).toBeVisible()
   await expect(page.getByText(/enviando tu pedido/i)).toBeHidden({ timeout: 20_000 })
   await page.getByRole('status', { name: /tu pedido está en cocina/i }).click({ timeout: 20_000 })

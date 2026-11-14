@@ -1,6 +1,6 @@
 .toast {
   position: fixed;
-  bottom: calc(var(--safe-bot) + 80px);
+  top: calc(var(--safe-top) + 12px);
   left: 50%;
   transform: translateX(-50%) translateY(0);
   background: var(--ink);
@@ -15,7 +15,11 @@
   max-width: calc(100% - 40px);
 }
 
+.belowArrival {
+  top: calc(var(--safe-top) + 76px);
+}
+
 @keyframes toastIn {
-  from { opacity: 0; transform: translateX(-50%) translateY(8px); }
+  from { opacity: 0; transform: translateX(-50%) translateY(-8px); }
   to   { opacity: 1; transform: translateX(-50%) translateY(0); }
 }

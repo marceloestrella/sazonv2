@@ -1,18 +1,24 @@
 import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
 import { Sheet } from '../components/ui/Sheet'
+import { ConfirmDialog } from '../components/ui/ConfirmDialog'
 import { Stepper } from '../components/ui/Stepper'
 import { BigButton } from '../components/ui/BigButton'
 import { useCartStore } from '../store/cart.store'
 import { useUiStore } from '../store/ui.store'
 import { useSessionStore } from '../store/session.store'
 import { useMenuStore } from '../store/menu.store'
-import { hubAddCartItem, hubRemoveCartItem } from '../lib/hub'
+import { hubIncrementCartItem } from '../lib/hub'
 import { optionLine } from '../lib/optionLine'
 import { peso } from '../lib/peso'
 import { FoodImg } from '../components/ui/FoodImg'
 
 export function OrderSheet() {
+  const [confirmOpen, setConfirmOpen] = useState(false)
   const open = useUiStore(s => s.orderSheetOpen)
+  useEffect(() => {
+    if (!open) setConfirmOpen(false)
+  }, [open])
   const close = useUiStore(s => s.closeOrderSheet)
   const cart = useCartStore(s => s.cart)
   const showToast = useUiStore(s => s.showToast)
@@ -23,8 +29,9 @@ export function OrderSheet() {
   const navigate = useNavigate()
   const subtotal = cart.reduce((sum, item) => sum + item.lineTotal, 0)
   const update = (item: typeof cart[number], qty: number) => {
-    const call = qty === 0 ? hubRemoveCartItem(tableId, item.key) : hubAddCartItem(tableId, { ...item, qty, lineTotal: qty * item.unitPrice })
-    void call.catch(() => showToast('No se pudo actualizar el carrito.'))
+    const delta = qty - item.qty
+    if (delta === 0) return
+    void hubIncrementCartItem(tableId, item, delta).catch(() => showToast('No se pudo actualizar el carrito.'))
   }
   const count = cart.reduce((n, item) => n + item.qty, 0)
   return <Sheet open={open} onClose={close} label="Tu pedido"><div style={{ padding: '0 18px', display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -38,7 +45,6 @@ export function OrderSheet() {
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
         <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--ink)' }}>{item.name}</div>
         {optionLine(item) && <div style={{ color: 'var(--ink-soft)', fontSize: 12 }}>{optionLine(item)}</div>}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}><span style={{ width: 8, height: 8, borderRadius: 999, background: item.whoColor, flexShrink: 0 }} /><span style={{ fontSize: 12, color: 'var(--ink-soft)', fontWeight: 600 }}>{item.who}</span></div>
         <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)' }}>{peso(item.lineTotal)}</div>
       </div>
       <Stepper size="sm" value={item.qty} min={0} onChange={qty => update(item, qty)} />
@@ -51,6 +57,14 @@ export function OrderSheet() {
       </div>
       <div style={{ fontSize: 12, color: 'var(--ink-soft)' }}>Se suma a la cuenta de la mesa · el pago es al final con el mesero.</div>
     </div>
-    <BigButton disabled={!cart.length} onClick={() => { startPendingSend(tableId, cart, who); close() }} style={{ height: 54 }}>Confirmar pedido</BigButton>
-  </div></Sheet>
+    <BigButton disabled={!cart.length} onClick={() => setConfirmOpen(true)} style={{ height: 54 }}>Confirmar pedido</BigButton>
+  </div><ConfirmDialog
+    open={confirmOpen}
+    title="¿Enviar pedido a cocina?"
+    description={`${count} ${count === 1 ? 'artículo' : 'artículos'} · ${peso(subtotal)}. Se suma a la cuenta de la mesa.`}
+    confirmLabel="Sí, enviar"
+    cancelLabel="Seguir editando"
+    onConfirm={() => { setConfirmOpen(false); if (cart.length === 0) return; startPendingSend(tableId, cart, who); close() }}
+    onCancel={() => setConfirmOpen(false)}
+  /></Sheet>
 }

@@ -36,9 +36,18 @@ export function PayRequestSheet({ open, onClose, guestNames, initialSelection, o
   const subtotalCents = guestNames.reduce((sum, name) => sum + (subtotals[name] ?? 0), 0)
   const tipCents = Math.round(subtotalCents * tipPercent / 100)
   const totalCents = subtotalCents + tipCents
+  const footer = (
+    <BigButton
+      type="button"
+      disabled={guestNames.length === 0 || subtotalCents === 0}
+      onClick={() => onSubmit({ guestNames, method, tipPercent })}
+    >
+      Enviar solicitud
+    </BigButton>
+  )
 
   return (
-    <Sheet open={open} onClose={onClose} label="Pedir cuenta">
+    <Sheet open={open} onClose={onClose} label="Pedir cuenta" footer={footer}>
       <div style={{ padding: '0 20px 4px' }}>
         <h2 className="pay-request-title">Pedir la cuenta</h2>
         <div className="pay-request-subtitle">Elige cómo vas a pagar</div>
@@ -79,15 +88,6 @@ export function PayRequestSheet({ open, onClose, guestNames, initialSelection, o
         <SummaryLine label="Subtotal" value={pesoCents(subtotalCents)} />
         <SummaryLine label={`Propina · ${tipPercent}%`} value={pesoCents(tipCents)} />
         <SummaryLine label="Total" value={pesoCents(totalCents)} strong />
-      </div>
-      <div style={{ padding: '0 20px 14px' }}>
-        <BigButton
-          type="button"
-          disabled={guestNames.length === 0 || subtotalCents === 0}
-          onClick={() => onSubmit({ guestNames, method, tipPercent })}
-        >
-          Enviar solicitud
-        </BigButton>
       </div>
       <style>{styles}</style>
     </Sheet>
@@ -176,7 +176,7 @@ const styles = `
     background: var(--bg);
     border-radius: 13px;
     color: var(--ink);
-    margin: 12px 20px;
+    margin: 12px 20px 4px;
     padding: 11px 13px;
   }
   .pay-request-summary-line { display: flex; justify-content: space-between; font-size: 14px; }

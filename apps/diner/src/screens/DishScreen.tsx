@@ -9,8 +9,8 @@ import { useMenuStore } from '../store/menu.store'
 import { tagKind } from '../lib/tagKind'
 import { peso } from '../lib/peso'
 
-import { Group, OptionRow } from '../components/ui/DishOptions'
-import { useDishForm } from '../lib/useDishForm'
+import { Group, KitchenNotes, OptionRow, RemovableChips } from '../components/ui/DishOptions'
+import { SHOW_KITCHEN_NOTES, useDishForm } from '../lib/useDishForm'
 
 export default function DishScreen() {
   const { dishId } = useParams<{ dishId: string }>()
@@ -78,33 +78,9 @@ export default function DishScreen() {
             </Group>
           ))}
 
-          {/* removables */}
-          {(dish.remove ?? []).length > 0 && (
-            <Group title="¿Quitar algo?" optional>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 2 }}>
-                {(dish.remove ?? []).map((name) => {
-                  const on = removed.includes(name)
-                  return (
-                    <button key={name} className="tap" onClick={() => toggleRemove(name)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '9px 14px', borderRadius: 999, cursor: 'pointer', border: `1.5px solid ${on ? 'var(--primary)' : 'var(--line)'}`, background: on ? 'color-mix(in srgb, var(--primary) 10%, white)' : 'white', color: on ? 'var(--primary)' : 'var(--ink)', fontWeight: 600, fontSize: 14, fontFamily: 'inherit' }}>
-                      {on && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>}
-                      Sin {name.toLowerCase()}
-                    </button>
-                  )
-                })}
-              </div>
-            </Group>
-          )}
+          <RemovableChips items={dish.remove ?? []} removed={removed} onToggle={toggleRemove} />
 
-          {/* notas */}
-          <Group title="Notas para la cocina" optional>
-            <textarea
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Ej. bien dorado, salsa aparte, alergias…"
-              rows={2}
-              style={{ width: '100%', boxSizing: 'border-box', resize: 'none', borderRadius: 14, border: '1px solid var(--line)', padding: '12px 14px', fontSize: 14.5, fontFamily: 'inherit', color: 'var(--ink)', outline: 'none', background: 'white' }}
-            />
-          </Group>
+          {SHOW_KITCHEN_NOTES && <KitchenNotes value={notes} onChange={setNotes} />}
         </div>
       </div>
 

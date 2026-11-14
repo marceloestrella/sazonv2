@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { WifiSheet } from '../sheets/WifiSheet'
 import { useSessionStore } from '../store/session.store'
 import { useUiStore } from '../store/ui.store'
 import { hubCallWaiter } from '../lib/hub'
@@ -6,7 +7,7 @@ import { fetchServiceRequests, type ServiceRequest } from '../lib/api'
 import { timeOf } from '../lib/timeOf'
 import { SectionLabel } from '../components/ui/SectionLabel'
 
-const ACTIONS: { label: string; icon: React.ReactNode }[] = [
+const ACTIONS: { label: string; icon: React.ReactNode; wifi?: boolean }[] = [
   { label: 'Llamar al mesero', icon: <><path d="M6 17V9a6 6 0 0 1 12 0v8"/><path d="M4 17h4v-5H4zM16 17h4v-5h-4z"/><path d="M12 21h4a2 2 0 0 0 2-2v-2"/></> },
   { label: 'Tortillas, hielo o salsa', icon: <><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></> },
   { label: 'Servilletas y cubiertos', icon: <><path d="M5 3v7a3 3 0 0 0 3 3v8M8 3v7M11 3v7"/><path d="M18 3c-2 0-3 3-3 7h3v11"/></> },
@@ -16,7 +17,7 @@ const ACTIONS: { label: string; icon: React.ReactNode }[] = [
   { label: 'Silla extra', icon: <><path d="M6 3h8v9H6z"/><path d="M6 12h12v3H6z"/><path d="M7 15v6M17 15v6"/></> },
   { label: 'Silla para bebé', icon: <><path d="M8 4h8v7H8z"/><path d="M6 11h12v3H6z"/><path d="M7 14l-2 7M17 14l2 7"/><path d="M9 14v3h6v-3"/></> },
   { label: 'Perchero', icon: <><path d="M12 3a2 2 0 0 0-2 2c0 1 2 1.5 2 3"/><path d="M12 8 4 13v2h16v-2z"/><path d="M12 15v6"/></> },
-  { label: 'Wi‑Fi', icon: <><path d="M2 9a16 16 0 0 1 20 0M5.5 12.5a11 11 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1"/></> },
+  { label: 'Wi‑Fi', wifi: true, icon: <><path d="M2 9a16 16 0 0 1 20 0M5.5 12.5a11 11 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1"/></> },
   { label: 'Alérgenos', icon: <><path d="M12 3 3 19h18z"/><path d="M12 10v4M12 17h.01"/></> },
   { label: 'Baños', icon: <><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></> },
 ]
@@ -29,6 +30,7 @@ function statusOf(request: ServiceRequest): { label: string; color: string } {
 
 export default function AssistanceScreen() {
   const [busy, setBusy] = useState<string | null>(null)
+  const [wifiOpen, setWifiOpen] = useState(false)
   const tableId = useSessionStore((s) => s.tableId) || '12'
   const tableNumber = useSessionStore((s) => s.tableNumber) || tableId
   const myName = useSessionStore((s) => s.myName)
@@ -52,20 +54,20 @@ export default function AssistanceScreen() {
   }
 
   return (
-    <main className="hide-scroll" style={{ height: '100dvh', overflowY: 'auto', WebkitOverflowScrolling: 'touch', background: 'var(--bg)', padding: 'calc(var(--safe-top) + 12px) 18px 150px' }}>
+    <main className="hide-scroll" style={{ height: '100dvh', overflowY: 'auto', background: 'var(--bg)', padding: 'calc(var(--safe-top) + 12px) 18px 150px' }}>
       <header style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         <h1 style={{ margin: 0, fontSize: 26, fontWeight: 800, letterSpacing: -0.5, color: 'var(--ink)' }}>Asistencia</h1>
         <div style={{ fontSize: 13, color: 'var(--ink-soft)' }}>Mesa {tableNumber} · un toque y el mesero lo ve</div>
       </header>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10, marginTop: 14 }}>
-        {ACTIONS.map(({ label, icon }, index) => (
+        {ACTIONS.map(({ label, icon, wifi }, index) => (
           <button
             key={label}
             type="button"
             className="tap"
             disabled={busy === label}
-            onClick={() => void request(label)}
+            onClick={() => wifi ? setWifiOpen(true) : void request(label)}
             style={{
               height: 86, padding: 8, borderRadius: 18, border: 'none', cursor: 'pointer', fontFamily: 'inherit',
               display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8,
@@ -80,6 +82,8 @@ export default function AssistanceScreen() {
           </button>
         ))}
       </div>
+
+      <WifiSheet open={wifiOpen} onClose={() => setWifiOpen(false)} />
 
       <SectionLabel style={{ margin: '18px 0 8px' }}>Solicitudes de la mesa</SectionLabel>
       {requests.length === 0 ? (

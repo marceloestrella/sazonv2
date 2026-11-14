@@ -13,6 +13,40 @@ export function Group({ title, required, optional, children }: { title: string; 
   )
 }
 
+export function RemovableChips({ items, removed, onToggle }: { items: string[]; removed: string[]; onToggle: (name: string) => void }) {
+  if (items.length === 0) return null
+
+  return (
+    <Group title="¿Quitar algo?" optional>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 2 }}>
+        {items.map((name) => {
+          const on = removed.includes(name)
+          return (
+            <button key={name} type="button" aria-pressed={on} className="tap" onClick={() => onToggle(name)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '9px 14px', borderRadius: 999, cursor: 'pointer', border: `1.5px solid ${on ? 'var(--primary)' : 'var(--line)'}`, background: on ? 'color-mix(in srgb, var(--primary) 10%, white)' : 'white', color: on ? 'var(--primary)' : 'var(--ink)', fontWeight: 600, fontSize: 14, fontFamily: 'inherit' }}>
+              {on && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>}
+              Sin {name.toLowerCase()}
+            </button>
+          )
+        })}
+      </div>
+    </Group>
+  )
+}
+
+export function KitchenNotes({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return (
+    <Group title="Notas para la cocina" optional>
+      <textarea
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="Ej. bien dorado, salsa aparte, alergias…"
+        rows={2}
+        style={{ width: '100%', boxSizing: 'border-box', resize: 'none', borderRadius: 14, border: '1px solid var(--line)', padding: '12px 14px', fontSize: 14.5, fontFamily: 'inherit', color: 'var(--ink)', outline: 'none', background: 'white' }}
+      />
+    </Group>
+  )
+}
+
 export function OptionRow({ kind, selected, label, price, onClick }: {
   kind: 'radio' | 'check'; selected: boolean; label: string; price: number; onClick: () => void
 }) {

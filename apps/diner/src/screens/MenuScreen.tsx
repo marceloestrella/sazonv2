@@ -11,7 +11,7 @@ import { DishSheet } from '../sheets/DishSheet'
 import { useMenuStore } from '../store/menu.store'
 import { tagKind } from '../lib/tagKind'
 import { peso } from '../lib/peso'
-import { hubAddCartItem } from '../lib/hub'
+import { hubIncrementCartItem } from '../lib/hub'
 import { sig } from '../lib/sig'
 import { MY_COLOR } from '../data/menu.data'
 import type { Dish } from '../types'
@@ -247,9 +247,7 @@ export default function MenuScreen() {
     }
     const key = sig(payload)
     try {
-      const existing = cart.find((item) => item.key === key)
-      const qty = (existing?.qty ?? 0) + payload.qty
-      await hubAddCartItem(tableId, { ...payload, key, qty, lineTotal: qty * payload.unitPrice })
+      await hubIncrementCartItem(tableId, { ...payload, key }, payload.qty)
       showToast(`${dish.name} agregado`)
     } catch {
       showToast('No se pudo guardar el platillo. Revisa tu conexión.')

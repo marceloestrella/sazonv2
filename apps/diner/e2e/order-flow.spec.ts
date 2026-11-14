@@ -37,6 +37,7 @@ test('cancelar el envío devuelve el pedido a la hoja sin mandarlo a cocina', as
 
   await page.getByText('Ver pedido').click()
   await orderSheet(page).getByRole('button', { name: /confirmar pedido/i }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Sí, enviar' }).click()
   await expect(orderSheet(page)).toBeHidden()
 
   const sending = page.getByRole('status').filter({ hasText: /enviando tu pedido a cocina/i })
@@ -49,12 +50,45 @@ test('cancelar el envío devuelve el pedido a la hoja sin mandarlo a cocina', as
   await expect(page.getByRole('status', { name: /tu pedido está en cocina/i })).toHaveCount(0)
 })
 
+test('seguir editando cierra la confirmación y conserva el pedido en la hoja', async ({ page }) => {
+  await joinAs(page, `Edita${Date.now().toString().slice(-4)}`)
+  const dish = await addFirstDish(page)
+
+  await page.getByText('Ver pedido').click()
+  await orderSheet(page).getByRole('button', { name: /confirmar pedido/i }).click()
+  const confirmation = page.getByRole('alertdialog')
+  await expect(confirmation).toBeVisible()
+  await confirmation.getByRole('button', { name: 'Seguir editando' }).click()
+
+  await expect(confirmation).toBeHidden()
+  await expect(orderSheet(page)).toBeVisible()
+  await expect(orderSheet(page).getByText(dish).first()).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: /enviando tu pedido a cocina/i })).toHaveCount(0)
+})
+
+test('Escape cierra la hoja y no conserva la confirmación al volver a abrirla', async ({ page }) => {
+  await joinAs(page, `Escape${Date.now().toString().slice(-4)}`)
+  await addFirstDish(page)
+
+  await page.getByText('Ver pedido').click()
+  await orderSheet(page).getByRole('button', { name: /confirmar pedido/i }).click()
+  await expect(page.getByRole('alertdialog')).toBeVisible()
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await page.keyboard.press('Escape')
+
+  await expect(orderSheet(page)).toBeHidden()
+  await page.getByText('Ver pedido').click()
+  await expect(orderSheet(page)).toBeVisible()
+  await expect(page.getByRole('alertdialog')).toHaveCount(0)
+})
+
 test('al terminar la cuenta regresiva aparece el banner de estado y abre Mesa', async ({ page }) => {
   await joinAs(page, `Envia${Date.now().toString().slice(-4)}`)
   const dish = await addFirstDish(page)
 
   await page.getByText('Ver pedido').click()
   await orderSheet(page).getByRole('button', { name: /confirmar pedido/i }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Sí, enviar' }).click()
 
   const status = page.getByRole('status', { name: /tu pedido está en cocina/i })
   await expect(status).toBeVisible({ timeout: 15_000 })

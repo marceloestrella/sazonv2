@@ -19,6 +19,15 @@ export interface MenuData {
   popularDrinks: string[]
 }
 
+export interface WifiInfo {
+  ssid: string
+  password: string
+}
+
+export async function fetchWifi(qrToken: string): Promise<WifiInfo> {
+  return getJson<WifiInfo>(`${base(qrToken)}/wifi`)
+}
+
 export interface TableReference {
   id: string
   number: string
