@@ -84,6 +84,8 @@ export default function BillScreen() {
         ? `Cambiar cobro · ${pesoCents(totalCents)}`
         : `Pedir mi cuenta · ${pesoCents(totalCents)}`
 
+  const visibleGuests = mode === 'mine' ? accounts.guests.filter((g) => g.name === myName) : accounts.guests
+
   return (
     <div className="hide-scroll" style={{ height: '100dvh', overflowY: 'auto', background: 'var(--bg)' }}>
       <header style={{ padding: 'calc(var(--safe-top) + 12px) 18px 12px', display: 'flex', flexDirection: 'column', gap: 2, maxWidth: 480, margin: '0 auto' }}>
@@ -114,10 +116,12 @@ export default function BillScreen() {
           ))}
         </div>
 
-        <p style={{ margin: '14px 0 10px', fontSize: 13, lineHeight: 1.4, color: 'var(--ink-soft)' }}>Marca a quién le invitas. Lo compartido se divide entre quienes lo pidieron.</p>
+        {mode !== 'mine' && (
+          <p style={{ margin: '14px 0 10px', fontSize: 13, lineHeight: 1.4, color: 'var(--ink-soft)' }}>Marca a quién le invitas. Lo compartido se divide entre quienes lo pidieron.</p>
+        )}
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {accounts.guests.map((guest) => {
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: mode === 'mine' ? 14 : 0 }}>
+        {visibleGuests.map((guest) => {
           const mine = guest.name === myName
           const amount = accounts.subtotals[guest.name] ?? 0
           const paid = accounts.wholeTablePaid || accounts.paidGuestNames.includes(guest.name)

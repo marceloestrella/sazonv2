@@ -39,6 +39,54 @@ test('dish sheet closes with a long handle drag and stays open with a short one'
   await expect(dialog).toBeVisible()
 })
 
+async function openDishSheet(page: import('@playwright/test').Page) {
+  await joinAs(page, 'Ana')
+  await page.locator('[data-dish-id]:not([data-unavailable])').first().getByRole('button').first().click()
+  const dialog = page.getByRole('dialog', { name: 'Agregar platillo' })
+  await expect(dialog).toBeVisible()
+  await dialog.locator('[class*="sheet"]').evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
+  return dialog
+}
+
+test('dish sheet closes with a mouse drag from the body', async ({ page }) => {
+  const dialog = await openDishSheet(page)
+  const box = await dialog.getByRole('heading').first().boundingBox()
+  if (!box) throw new Error('Dish heading has no bounds')
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x, y + 200, { steps: 8 })
+  await page.mouse.up()
+  await expect(dialog).toBeHidden()
+})
+
+test('dish sheet does not close from a body drag when the body is scrolled', async ({ page }) => {
+  const dialog = await openDishSheet(page)
+  const body = dialog.locator('[class*="body"]').first()
+  // Fuerza que el cuerpo tenga scroll con un espaciador alto.
+  const scrollTop = await body.evaluate((el) => {
+    const spacer = document.createElement('div')
+    spacer.style.height = '2000px'
+    el.appendChild(spacer)
+    el.scrollTop = 40
+    return el.scrollTop
+  })
+  expect(scrollTop).toBeGreaterThan(0)
+  const box = await body.boundingBox()
+  if (!box) throw new Error('Sheet body has no bounds')
+  const x = box.x + box.width / 2
+  const y = box.y + 80
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x, y + 200, { steps: 8 })
+  await page.mouse.up()
+  await page.waitForTimeout(400)
+  await expect(dialog).toBeVisible()
+  // El sheet no se movió: el gesto se dejó al contenido.
+  expect(await dialog.locator('[class*="sheet"]').evaluate((el) => el.style.transform)).toBe('')
+})
+
 // ── 1. Happy path ─────────────────────────────────────────────────────────────
 test('happy path: scan → join → menu → dish → cart → mesa', async ({ page }) => {
   await joinAs(page, 'Ana')

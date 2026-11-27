@@ -109,7 +109,13 @@ test('cuenta: al cubrir a otro comensal, a él le aparece "X pagó tu cuenta"', 
     await orderFirstDish(betoPage)
 
     await goToBill(anaPage)
+    await expect(anaPage.getByRole('region', { name: `Cuenta de ${beto}` })).toBeVisible()
+    // "Solo lo mío" oculta las cuentas de los demás.
     await anaPage.getByRole('tab', { name: 'Solo lo mío' }).click()
+    await expect(anaPage.getByRole('region', { name: `Cuenta de ${beto}` })).toHaveCount(0)
+    await expect(anaPage.getByRole('region', { name: `Cuenta de ${ana}` })).toBeVisible()
+    // Desde "Solo lo mío", "Elegir" arranca sin nadie más marcado.
+    await anaPage.getByRole('tab', { name: 'Elegir' }).click()
     await anaPage.getByRole('checkbox', { name: `Cubrir cuenta de ${beto}` }).check()
     await expect(anaPage.getByRole('tab', { name: 'Elegir' })).toHaveAttribute('aria-selected', 'true')
     await expect(anaPage.getByTestId('bill-selection')).toHaveText(`Tu cuenta: tú + ${beto}`)

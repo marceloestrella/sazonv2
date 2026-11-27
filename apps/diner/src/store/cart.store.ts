@@ -17,35 +17,43 @@ interface CartState {
   // inFlight: the countdown ended and SendOrder is running; snapshots from our own send must not cancel it.
   pendingSend: { startedAt: number; tableId: string; items: CartItem[]; who: string; inFlight?: boolean } | null
   startPendingSend: (tableId: string, items: CartItem[], who: string) => void
+  sendPendingNow: () => void
   cancelPendingSend: () => void
   dropPendingSend: () => void
 }
 
 export const useCartStore = create<CartState>()(
-  (set, get) => ({
+  (set, get) => {
+    const flushPendingSend = () => {
+      const pending = get().pendingSend
+      if (!pending || pending.inFlight) return
+      if (sendTimer) clearTimeout(sendTimer)
+      sendTimer = undefined
+      const remaining = pending.items.filter((sent) => get().cart.some((item) => item.key === sent.key))
+      if (!remaining.length) {
+        set({ pendingSend: null })
+        useUiStore.getState().showToast('Tu pedido ya fue enviado')
+        return
+      }
+      set({ pendingSend: { ...pending, inFlight: true } })
+      void hubSendOrder(pending.tableId, remaining, pending.who).then((sent) => {
+        if (!sent) useUiStore.getState().showToast('Tu pedido ya fue enviado')
+        set({ pendingSend: null })
+      }).catch(() => {
+        set({ pendingSend: null })
+        useUiStore.getState().showToast('No se pudo enviar el pedido. Tu carrito sigue intacto.')
+      })
+    }
+    return {
       cart: [],
       pendingSend: null,
       startPendingSend: (tableId, items, who) => {
         if (sendTimer) clearTimeout(sendTimer)
         const pendingSend = { startedAt: Date.now(), tableId, items: [...items], who }
         set({ pendingSend })
-        sendTimer = setTimeout(() => {
-          const remaining = pendingSend.items.filter((sent) => get().cart.some((item) => item.key === sent.key))
-          if (!remaining.length) {
-            set({ pendingSend: null })
-            useUiStore.getState().showToast('Tu pedido ya fue enviado')
-            return
-          }
-          set({ pendingSend: { ...pendingSend, inFlight: true } })
-          void hubSendOrder(tableId, remaining, who).then((sent) => {
-            if (!sent) useUiStore.getState().showToast('Tu pedido ya fue enviado')
-            set({ pendingSend: null })
-          }).catch(() => {
-            set({ pendingSend: null })
-            useUiStore.getState().showToast('No se pudo enviar el pedido. Tu carrito sigue intacto.')
-          })
-        }, SEND_DELAY_MS)
+        sendTimer = setTimeout(flushPendingSend, SEND_DELAY_MS)
       },
+      sendPendingNow: () => flushPendingSend(),
       cancelPendingSend: () => { if (sendTimer) clearTimeout(sendTimer); sendTimer = undefined; set({ pendingSend: null }); useUiStore.getState().openOrderSheet() },
       dropPendingSend: () => { if (sendTimer) clearTimeout(sendTimer); sendTimer = undefined; set({ pendingSend: null }) },
       addItem: (item) => {
@@ -78,5 +86,6 @@ export const useCartStore = create<CartState>()(
         })),
       removeItem: (key) => set((s) => ({ cart: s.cart.filter((i) => i.key !== key) })),
       clearCart: () => set({ cart: [] }),
-  })
+    }
+  }
 )

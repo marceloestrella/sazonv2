@@ -63,7 +63,7 @@ export function OrderSheet() {
     title="¿Enviar pedido a cocina?"
     description={`${count} ${count === 1 ? 'artículo' : 'artículos'} · ${peso(subtotal)}. Se suma a la cuenta de la mesa.`}
     confirmLabel="Sí, enviar"
-    cancelLabel="Seguir editando"
+    cancelLabel="Seguir ordenando"
     onConfirm={() => { setConfirmOpen(false); if (cart.length === 0) return; startPendingSend(tableId, cart, who); close() }}
     onCancel={() => setConfirmOpen(false)}
   /></Sheet>

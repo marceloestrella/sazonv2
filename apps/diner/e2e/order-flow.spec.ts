@@ -50,7 +50,7 @@ test('cancelar el envío devuelve el pedido a la hoja sin mandarlo a cocina', as
   await expect(page.getByRole('status', { name: /tu pedido está en cocina/i })).toHaveCount(0)
 })
 
-test('seguir editando cierra la confirmación y conserva el pedido en la hoja', async ({ page }) => {
+test('seguir ordenando cierra la confirmación y conserva el pedido en la hoja', async ({ page }) => {
   await joinAs(page, `Edita${Date.now().toString().slice(-4)}`)
   const dish = await addFirstDish(page)
 
@@ -58,7 +58,7 @@ test('seguir editando cierra la confirmación y conserva el pedido en la hoja', 
   await orderSheet(page).getByRole('button', { name: /confirmar pedido/i }).click()
   const confirmation = page.getByRole('alertdialog')
   await expect(confirmation).toBeVisible()
-  await confirmation.getByRole('button', { name: 'Seguir editando' }).click()
+  await confirmation.getByRole('button', { name: 'Seguir ordenando' }).click()
 
   await expect(confirmation).toBeHidden()
   await expect(orderSheet(page)).toBeVisible()
@@ -101,4 +101,16 @@ test('al terminar la cuenta regresiva aparece el banner de estado y abre Mesa', 
   await status.click()
   await page.waitForURL('**/mesa')
   await expect(page.getByText(dish).first()).toBeVisible()
+})
+
+test('"Enviar ahora" manda el pedido sin esperar la cuenta regresiva', async ({ page }) => {
+  await joinAs(page, `Ahora${Date.now().toString().slice(-4)}`)
+  await addFirstDish(page)
+
+  await page.getByText('Ver pedido').click()
+  await orderSheet(page).getByRole('button', { name: /confirmar pedido/i }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Sí, enviar' }).click()
+
+  await page.getByRole('button', { name: 'Enviar ahora' }).click()
+  await expect(page.getByRole('status', { name: /tu pedido está en cocina/i })).toBeVisible({ timeout: 4_000 })
 })
