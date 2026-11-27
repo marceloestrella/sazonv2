@@ -11,6 +11,7 @@ export default defineConfig({
   // https://<host>/mesa/t/<qrToken>.
   base: '/mesa/',
   plugins: [react()],
+  optimizeDeps: { include: ['react', 'react-dom', 'react-router-dom', 'zustand', 'socket.io-client', 'lucide-react'] },
   build: {
     outDir: 'dist',
     emptyOutDir: true,

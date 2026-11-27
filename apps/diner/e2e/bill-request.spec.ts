@@ -1,5 +1,5 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test'
-import { clearStores, joinAs } from './helpers'
+import { clearStores, joinAs, table } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await clearStores(page)
@@ -92,7 +92,7 @@ test('cuenta: método y propina en la hoja y "Cambiar cobro" los recuerda', asyn
 
 test('cuenta: al cubrir a otro comensal, a él le aparece "X pagó tu cuenta"', async ({ browser }) => {
   test.setTimeout(90_000)
-  const tableId = '9'
+  const tableId = table('9')
   const ana = `Ana${suffix()}`
   const beto = `Beto${suffix()}`
   const anaContext = await browser.newContext()
@@ -133,7 +133,7 @@ test('cuenta: al cubrir a otro comensal, a él le aparece "X pagó tu cuenta"', 
 
 test('cuenta: no se puede marcar a quien ya pidió su cuenta', async ({ browser }) => {
   test.setTimeout(90_000)
-  const tableId = '10'
+  const tableId = table('10')
   const ana = `Ana${suffix()}`
   const beto = `Beto${suffix()}`
   const anaContext = await browser.newContext()

@@ -6,8 +6,8 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('hoja del platillo: quitar ingredientes llega al pedido como "sin …"', async ({ page }) => {
-  // El menú real aún no trae ingredientes para quitar; los agregamos a todos los platillos.
-  await page.route('**/api/menu', async (route) => {
+  // Override every dish so the test does not depend on which dish appears first.
+  await page.route('**/api/v1/diner/*/menu', async (route) => {
     const res = await route.fetch()
     const menu = await res.json()
     menu.dishes = menu.dishes.map((d: Record<string, unknown>) => ({ ...d, remove: ['Cebolla', 'Cilantro'] }))

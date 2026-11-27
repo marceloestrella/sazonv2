@@ -1,6 +1,7 @@
 import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test'
 
 export const TABLE_ID = '12'
+export const table = (n: string) => `mesa-e2e-${n}`
 
 /** Clear persisted Zustand stores so each test starts fresh */
 export async function clearStores(page: Page) {
@@ -21,7 +22,7 @@ export async function clearStores(page: Page) {
  * here represents a fresh, distinct diner, so it dismisses that prompt as
  * "no, somos personas distintas" when it appears.
  */
-export async function joinAs(page: Page, name: string, tableId = TABLE_ID) {
+export async function joinAs(page: Page, name: string, tableId = table(TABLE_ID)) {
   // TableRedirect sets tableId and redirects to /welcome (no session)
   await page.goto(`/t/${tableId}`)
   await page.waitForURL('**/welcome')

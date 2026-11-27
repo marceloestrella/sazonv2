@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { addFirstDish, addSecondDish, cartItem, clearStores, closeContexts, goToTab, expectEmptyCart, joinAs, openCart, sendOrder, waitForGuestSession } from './helpers'
+import { addFirstDish, addSecondDish, cartItem, clearStores, closeContexts, goToTab, expectEmptyCart, joinAs, openCart, sendOrder, waitForGuestSession, table } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await clearStores(page)
@@ -223,7 +223,7 @@ test('session persists on page reload', async ({ page }) => {
 
 test('returning guest after a slow reconnect is recognized, not duplicated', async ({ page }) => {
   test.setTimeout(30_000)
-  const tableId = '20'
+  const tableId = table('20')
   const guestName = `Gaby${Date.now().toString().slice(-4)}`
   await joinAs(page, guestName, tableId)
   await expect(page).toHaveURL(/\/menu/)
@@ -249,7 +249,7 @@ test('returning guest after a slow reconnect is recognized, not duplicated', asy
   )
   expect(guestIdAfter).toBe(guestIdBefore)
 
-  const session = await page.request.get(`/api/tables/${tableId}/session`).then((r) => r.json())
+  const session = await page.request.get(`/api/v1/diner/${encodeURIComponent(tableId)}/session`).then((r) => r.json())
   const gabyEntries = session.guests.filter((g: { name: string }) => g.name === guestName)
   expect(gabyEntries).toHaveLength(1)
   expect(gabyEntries[0].id).toBe(guestIdBefore)
@@ -278,7 +278,7 @@ test('scanning a different table asks to join again', async ({ page }) => {
   await joinAs(page, 'Elena')
   await expect(page).toHaveURL(/\/menu/)
 
-  await page.goto('/t/13')
+  await page.goto(`/t/${table('13')}`)
 
   await expect(page).toHaveURL(/\/welcome/)
   await expect(page.getByText(/Mesa 13 · escaneada/)).toBeVisible()
@@ -286,7 +286,7 @@ test('scanning a different table asks to join again', async ({ page }) => {
 })
 
 test('switching tables clears cart and previous rounds', async ({ page }) => {
-  await joinAs(page, 'Elena', '13')
+  await joinAs(page, 'Elena', table('13'))
   await expect(page).toHaveURL(/\/menu/)
 
   const sentDish = await addFirstDish(page)
@@ -299,7 +299,7 @@ test('switching tables clears cart and previous rounds', async ({ page }) => {
   await addSecondDish(page)
   await expect(page.getByText('Ver pedido')).toBeVisible()
 
-  await page.goto('/t/14')
+  await page.goto(`/t/${table('14')}`)
 
   await expect(page).toHaveURL(/\/welcome/)
   await expect(page.getByText(/Mesa 14 · escaneada/)).toBeVisible()
@@ -360,7 +360,7 @@ test('presence: existing guest sees a new guest join', async ({ browser }) => {
 
 test('cada comensal solo ve y envía sus propios artículos', async ({ browser }) => {
   test.setTimeout(60_000)
-  const tableId = '15'
+  const tableId = table('15')
   const anaName = `Ana${Date.now().toString().slice(-4)}`
   const betoName = `Beto${Date.now().toString().slice(-4)}`
   const firstContext = await browser.newContext()
@@ -401,7 +401,7 @@ test('cada comensal solo ve y envía sus propios artículos', async ({ browser }
 
 test('Mesa muestra mis pedidos por defecto y filtra por comensal', async ({ browser }) => {
   test.setTimeout(60_000)
-  const tableId = '19'
+  const tableId = table('19')
   const anaName = `Ana${Date.now().toString().slice(-4)}`
   const betoName = `Beto${Date.now().toString().slice(-4)}`
   const firstContext = await browser.newContext()

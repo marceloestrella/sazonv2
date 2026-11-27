@@ -56,7 +56,11 @@ import { VerifactuModule } from './modules/verifactu/verifactu.module';
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     ScheduleModule.forRoot(),
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 300 }]),
+    // Skip throttling only when explicitly enabled for local E2E runs.
+    ThrottlerModule.forRoot({
+      throttlers: [{ ttl: 60_000, limit: 300 }],
+      skipIf: () => process.env.THROTTLE_DISABLED === 'true',
+    }),
     PrismaModule,
     RealtimeModule,
     AuthModule,
