@@ -8,14 +8,12 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { useEffect } from "react";
 import { StatusNote, useNoteToast } from "@/components/ui/status-note";
-import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { useRegister } from "@/hooks/use-auth";
 import { useSetupStatus } from "@/hooks/use-setup-status";
-
 import { useI18n } from "@/lib/i18n/context";
 import { apiErrorMessage } from "@/lib/api-error";
 
@@ -61,11 +59,13 @@ export default function SignupPage() {
         className="w-full max-w-sm"
       >
         <div className="mb-10 flex flex-col items-center gap-2 text-center">
-          <Link href="/">
-            <Logo size={44} />
-          </Link>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            Sazón
+          <h1>
+            <Link href="/" className="block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/sazon-wordmark.svg" alt="Sazón" width={125} height={48} className="h-12 w-auto dark:hidden" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/sazon-wordmark-white.svg" alt="Sazón" width={125} height={48} className="hidden h-12 w-auto dark:block" />
+            </Link>
           </h1>
           <p className="text-sm text-muted-foreground">{t("auth.signup.subtitle")}</p>
         </div>
