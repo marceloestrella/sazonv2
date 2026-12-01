@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useCreateCustomer, type Customer } from "@/hooks/use-customers";
 import { ApiError } from "@/lib/api";
+import { useI18n } from "@/lib/i18n/context";
 
 export function AddCustomerDialog({
   branchId,
@@ -24,6 +25,7 @@ export function AddCustomerDialog({
   onCreated?: (customer: Customer) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const { t } = useI18n();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -35,7 +37,7 @@ export function AddCustomerDialog({
       { name: name || undefined, phone: phone || undefined, email: email || undefined },
       {
         onSuccess: (customer) => {
-          toast.success(`${name || "Customer"} added`);
+          toast.success(t("customers.add.added", { name: name || t("customers.add.customer") }));
           setOpen(false);
           setName("");
           setPhone("");
@@ -43,29 +45,29 @@ export function AddCustomerDialog({
           onCreated?.(customer);
         },
         onError: (err) =>
-          toast.error(err instanceof ApiError ? err.message : "Could not add customer"),
+          toast.error(err instanceof ApiError ? err.message : t("customers.add.error")),
       },
     );
   };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button size="sm">New customer</Button>} />
+      <DialogTrigger render={<Button size="sm">{t("customers.add.trigger")}</Button>} />
       <DialogContent className="sm:max-w-sm">
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <DialogHeader>
-            <DialogTitle>New customer</DialogTitle>
+            <DialogTitle>{t("customers.add.title")}</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="c-name">Name</Label>
+            <Label htmlFor="c-name">{t("customers.add.name")}</Label>
             <Input id="c-name" value={name} onChange={(e) => setName(e.target.value)} autoFocus />
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="c-phone">Phone</Label>
+            <Label htmlFor="c-phone">{t("customers.add.phone")}</Label>
             <Input id="c-phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="c-email">Email</Label>
+            <Label htmlFor="c-email">{t("customers.add.email")}</Label>
             <Input
               id="c-email"
               type="email"
@@ -75,7 +77,7 @@ export function AddCustomerDialog({
           </div>
           <DialogFooter>
             <Button type="submit" disabled={createCustomer.isPending}>
-              {createCustomer.isPending ? "Adding…" : "Add customer"}
+              {createCustomer.isPending ? t("customers.add.adding") : t("customers.add.submit")}
             </Button>
           </DialogFooter>
         </form>

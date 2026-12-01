@@ -15,12 +15,7 @@ import {
   type InventoryTracking,
 } from "@/hooks/use-inventory";
 import { ApiError } from "@/lib/api";
-
-const MODES: { value: InventoryTracking; label: string; hint: string }[] = [
-  { value: "NONE", label: "Not tracked", hint: "Selling it never changes stock." },
-  { value: "RECIPE", label: "Recipe", hint: "Deducts the ingredients below for each one sold." },
-  { value: "DIRECT", label: "Stock item", hint: "Deducts one stock item as-is (bottled drinks, packaged goods)." },
-];
+import { useI18n } from "@/lib/i18n/context";
 
 interface Line {
   ingredientId: string;
@@ -35,12 +30,13 @@ const selectClass =
 // The form mounts only once the saved mapping has loaded, so its initial state
 // comes straight from props instead of being synced in an effect.
 export function StockTrackingSection({ branchId, itemId, isCombo }: { branchId: string | null; itemId: string; isCombo: boolean }) {
+  const { t } = useI18n();
   const { data: tracking } = useTracking(branchId, itemId);
   const { data: recipe } = useRecipe(branchId, itemId);
   if (isCombo) {
     return (
       <p className="rounded-lg border border-border px-3 py-2.5 text-xs text-muted-foreground">
-        Combos deduct stock through their component items. Set tracking on each component.
+        {t("menu.stockTracking.comboNotice")}
       </p>
     );
   }
@@ -73,6 +69,7 @@ function TrackingForm({
   initialDirectQty: string;
   initialLines: Line[];
 }) {
+  const { t } = useI18n();
   const { data: ingredients } = useIngredients(branchId);
   const setTracking = useSetTracking(branchId, itemId);
   const setRecipe = useSetRecipe(branchId, itemId);
@@ -103,30 +100,30 @@ function TrackingForm({
       } else {
         await setTracking.mutateAsync({ inventoryTracking: "NONE" });
       }
-      toast.success("Stock tracking saved");
+      toast.success(t("menu.stockTracking.saved"));
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "Could not save stock tracking");
+      toast.error(err instanceof ApiError ? err.message : t("menu.stockTracking.saveError"));
     }
   };
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-border p-3" aria-label="Stock tracking">
+    <section className="flex flex-col gap-3 rounded-lg border border-border p-3" aria-label={t("menu.stockTracking.ariaLabel")}>
       <div>
-        <h3 className="text-sm font-medium text-foreground">Stock when sold</h3>
-        <p className="text-xs text-muted-foreground">{MODES.find((m) => m.value === mode)?.hint}</p>
+        <h3 className="text-sm font-medium text-foreground">{t("menu.stockTracking.stockWhenSold")}</h3>
+        <p className="text-xs text-muted-foreground">{t(`menu.stockTracking.${mode.toLowerCase()}Hint`)}</p>
       </div>
-      <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Stock tracking mode">
-        {MODES.map((m) => (
+      <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t("menu.stockTracking.modeAriaLabel")}>
+        {(["NONE", "RECIPE", "DIRECT"] as InventoryTracking[]).map((value) => (
           <Button
-            key={m.value}
+            key={value}
             type="button"
             role="radio"
-            aria-checked={mode === m.value}
-            variant={mode === m.value ? "default" : "outline"}
+            aria-checked={mode === value}
+            variant={mode === value ? "default" : "outline"}
             size="sm"
-            onClick={() => setMode(m.value)}
+            onClick={() => setMode(value)}
           >
-            {m.label}
+            {t(`menu.stockTracking.${value.toLowerCase()}`)}
           </Button>
         ))}
       </div>
@@ -134,9 +131,9 @@ function TrackingForm({
       {mode === "DIRECT" && (
         <div className="grid grid-cols-[1fr_96px] gap-2">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="direct-ingredient">Stock item</Label>
+            <Label htmlFor="direct-ingredient">{t("menu.stockTracking.stockItem")}</Label>
             <select id="direct-ingredient" className={selectClass} value={directId} onChange={(e) => setDirectId(e.target.value)}>
-              <option value="">Choose…</option>
+              <option value="">{t("menu.stockTracking.choose")}</option>
               {ingredients?.map((i) => (
                 <option key={i.id} value={i.id}>
                   {i.name}
@@ -145,7 +142,7 @@ function TrackingForm({
             </select>
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="direct-qty">Per sale {unit(directId) && `(${unit(directId)})`}</Label>
+            <Label htmlFor="direct-qty">{t("menu.stockTracking.perSale")} {unit(directId) && `(${unit(directId)})`}</Label>
             <Input id="direct-qty" type="number" min="0.001" step="0.001" value={directQty} onChange={(e) => setDirectQty(e.target.value)} />
           </div>
         </div>
@@ -156,12 +153,12 @@ function TrackingForm({
           {lines.map((line, idx) => (
             <div key={idx} className="grid grid-cols-[1fr_88px_40px] items-end gap-2">
               <select
-                aria-label="Ingredient"
+                aria-label={t("menu.stockTracking.ingredientAriaLabel")}
                 className={selectClass}
                 value={line.ingredientId}
                 onChange={(e) => setLines(lines.map((l, i) => (i === idx ? { ...l, ingredientId: e.target.value } : l)))}
               >
-                <option value="">Ingredient…</option>
+                <option value="">{t("menu.stockTracking.ingredient")}</option>
                 {ingredients?.map((i) => (
                   <option key={i.id} value={i.id}>
                     {i.name}
@@ -169,27 +166,27 @@ function TrackingForm({
                 ))}
               </select>
               <Input
-                aria-label={`Quantity ${unit(line.ingredientId)}`}
+                aria-label={`${t("menu.stockTracking.quantity")} ${unit(line.ingredientId)}`}
                 type="number"
                 min="0.001"
                 step="0.001"
                 value={line.quantity}
                 onChange={(e) => setLines(lines.map((l, i) => (i === idx ? { ...l, quantity: e.target.value } : l)))}
               />
-              <Button type="button" variant="ghost" size="icon" aria-label="Remove ingredient" onClick={() => setLines(lines.filter((_, i) => i !== idx))}>
+              <Button type="button" variant="ghost" size="icon" aria-label={t("menu.stockTracking.removeIngredient")} onClick={() => setLines(lines.filter((_, i) => i !== idx))}>
                 <Trash2 className="h-4 w-4" />
               </Button>
             </div>
           ))}
           <Button type="button" variant="outline" size="sm" className="self-start" onClick={() => setLines([...lines, { ingredientId: "", quantity: "1" }])}>
-            <Plus className="h-4 w-4" /> Add ingredient
+            <Plus className="h-4 w-4" /> {t("menu.stockTracking.addIngredient")}
           </Button>
         </div>
       )}
 
-      {incomplete && <p className="text-xs text-warning">Choose the stock to deduct, otherwise selling this item deducts nothing.</p>}
+      {incomplete && <p className="text-xs text-warning">{t("menu.stockTracking.incomplete")}</p>}
       <Button type="button" size="sm" className="self-end" disabled={setTracking.isPending || setRecipe.isPending} onClick={save}>
-        Save stock tracking
+        {t("menu.stockTracking.save")}
       </Button>
     </section>
   );

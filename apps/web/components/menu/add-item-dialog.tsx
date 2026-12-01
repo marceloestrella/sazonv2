@@ -30,6 +30,7 @@ import {
 } from "@/hooks/use-menu";
 import { useDisplaySettings } from "@/hooks/use-settings";
 import { ApiError } from "@/lib/api";
+import { useI18n } from "@/lib/i18n/context";
 
 export function AddItemDialog({
   branchId,
@@ -38,6 +39,7 @@ export function AddItemDialog({
   branchId: string | null;
   categories: MenuCategory[];
 }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [categoryId, setCategoryId] = useState<string>("");
@@ -55,7 +57,9 @@ export function AddItemDialog({
   const createItem = useCreateMenuItem(branchId);
   const uploadImage = useUploadItemImage();
   const priceLabel =
-    settings?.branch.taxMode === "EXCLUSIVE" ? "Price (excl. tax)" : "Price (incl. tax)";
+    settings?.branch.taxMode === "EXCLUSIVE"
+      ? t("menu.addItem.priceExclTax")
+      : t("menu.addItem.priceInclTax");
 
   const reset = () => {
     setName("");
@@ -76,7 +80,7 @@ export function AddItemDialog({
     uploadImage.mutate(file, {
       onSuccess: (res) => setImageUrl(res.url),
       onError: (err) => {
-        toast.error(err instanceof ApiError ? err.message : "Could not upload image");
+        toast.error(err instanceof ApiError ? err.message : t("menu.addItem.uploadError"));
         setImagePreview(undefined);
       },
     });
@@ -85,7 +89,7 @@ export function AddItemDialog({
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!categoryId) {
-      toast.error("Choose a category");
+      toast.error(t("menu.addItem.chooseCategory"));
       return;
     }
     createItem.mutate(
@@ -109,11 +113,11 @@ export function AddItemDialog({
       },
       {
         onSuccess: () => {
-          toast.success(`"${name}" added to menu`);
+          toast.success(t("menu.addItem.added", { name }));
           setOpen(false);
           reset();
         },
-        onError: (err) => toast.error(err instanceof ApiError ? err.message : "Could not add item"),
+        onError: (err) => toast.error(err instanceof ApiError ? err.message : t("menu.addItem.addError")),
       },
     );
   };
@@ -129,18 +133,18 @@ export function AddItemDialog({
       <DialogTrigger
         render={
           <Button size="sm" disabled={categories.length === 0}>
-            Add item
+            {t("menu.addItem.addItem")}
           </Button>
         }
       />
       <DialogContent className="sm:max-w-md">
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <DialogHeader>
-            <DialogTitle>New menu item</DialogTitle>
+            <DialogTitle>{t("menu.addItem.title")}</DialogTitle>
           </DialogHeader>
 
           <div className="flex flex-col gap-2">
-            <Label>Photo</Label>
+            <Label>{t("menu.addItem.photo")}</Label>
             <input
               ref={fileInputRef}
               type="file"
@@ -160,13 +164,13 @@ export function AddItemDialog({
                     if (fileInputRef.current) fileInputRef.current.value = "";
                   }}
                   className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-background/80 text-foreground"
-                  aria-label="Remove photo"
+                  aria-label={t("menu.addItem.removePhoto")}
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
                 {uploadImage.isPending && (
                   <div className="absolute inset-0 flex items-center justify-center bg-background/60 text-xs">
-                    Uploading…
+                    {t("menu.addItem.uploading")}
                   </div>
                 )}
               </div>
@@ -177,28 +181,28 @@ export function AddItemDialog({
                 className="flex h-28 w-28 flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border text-muted-foreground hover:border-primary hover:text-primary"
               >
                 <ImagePlus className="h-5 w-5" />
-                <span className="text-xs">Add photo</span>
+                <span className="text-xs">{t("menu.addItem.addPhoto")}</span>
               </button>
             )}
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="item-name">Name</Label>
+            <Label htmlFor="item-name">{t("menu.addItem.name")}</Label>
             <Input
               id="item-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Margherita Pizza"
+              placeholder={t("menu.addItem.namePlaceholder")}
               required
               autoFocus
             />
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label>Category</Label>
+            <Label>{t("menu.addItem.category")}</Label>
             <Select value={categoryId} onValueChange={(v) => setCategoryId(v ?? "")}>
               <SelectTrigger>
-                <SelectValue placeholder="Select category" />
+                <SelectValue placeholder={t("menu.addItem.selectCategory")} />
               </SelectTrigger>
               <SelectContent>
                 {categories.map((c) => (
@@ -224,7 +228,7 @@ export function AddItemDialog({
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="tax">Tax rate %</Label>
+              <Label htmlFor="tax">{t("menu.addItem.taxRate")}</Label>
               <Input
                 id="tax"
                 type="number"
@@ -239,7 +243,7 @@ export function AddItemDialog({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="add-half">Half portion price (optional)</Label>
+            <Label htmlFor="add-half">{t("menu.addItem.halfPrice")}</Label>
             <Input
               id="add-half"
               type="number"
@@ -247,18 +251,18 @@ export function AddItemDialog({
               step="0.01"
               value={halfPrice}
               onChange={(e) => setHalfPrice(e.target.value)}
-              placeholder="Leave empty if there is no half/full choice"
+              placeholder={t("menu.addItem.halfPricePlaceholder")}
             />
             <p className="text-xs text-muted-foreground">
-              When set, the POS asks Half / Full / Custom. The price above is the Full portion.
+              {t("menu.addItem.halfPriceDescription")}
             </p>
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label>Kitchen station</Label>
+            <Label>{t("menu.addItem.kitchenStation")}</Label>
             <Select value={stationId} onValueChange={(v) => setStationId(v ?? "")}>
               <SelectTrigger>
-                <SelectValue placeholder="None" />
+                <SelectValue placeholder={t("menu.addItem.none")} />
               </SelectTrigger>
               <SelectContent>
                 {stations?.map((s) => (
@@ -272,14 +276,14 @@ export function AddItemDialog({
 
           <div className="flex items-center justify-between rounded-lg border border-border px-3 py-2.5">
             <Label htmlFor="is-veg" className="cursor-pointer">
-              Vegetarian
+              {t("menu.addItem.vegetarian")}
             </Label>
             <Switch id="is-veg" checked={isVeg} onCheckedChange={setIsVeg} />
           </div>
 
           <DialogFooter>
             <Button type="submit" disabled={createItem.isPending || uploadImage.isPending}>
-              {createItem.isPending ? "Adding…" : "Add item"}
+              {createItem.isPending ? t("menu.addItem.adding") : t("menu.addItem.addItem")}
             </Button>
           </DialogFooter>
         </form>

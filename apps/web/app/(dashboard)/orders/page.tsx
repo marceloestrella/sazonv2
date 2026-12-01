@@ -22,22 +22,23 @@ import {
 import { formatCurrency } from "@/lib/format";
 import { openEntity } from "@/lib/entity-events";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/context";
 
-const TABS: { key: OrderTab; label: string }[] = [
-  { key: "pending", label: "New (to accept)" },
-  { key: "active", label: "In progress" },
-  { key: "history", label: "History" },
+const TABS: { key: OrderTab; labelKey: string }[] = [
+  { key: "pending", labelKey: "orders.list.tabs.pending" },
+  { key: "active", labelKey: "orders.list.tabs.active" },
+  { key: "history", labelKey: "orders.list.tabs.history" },
 ];
 
 // One chip = one filter. Online/Offline filter by channel, the rest by how
 // the order is fulfilled.
-const FILTERS: { key: string; label: string; channel?: OrderChannel; type?: string }[] = [
-  { key: "all", label: "All" },
-  { key: "online", label: "Online", channel: "ONLINE" },
-  { key: "offline", label: "Offline", channel: "STAFF" },
-  { key: "takeaway", label: "Takeaway", type: "TAKEAWAY" },
-  { key: "delivery", label: "Delivery", type: "DELIVERY" },
-  { key: "dinein", label: "Dine-in", type: "DINE_IN" },
+const FILTERS: { key: string; labelKey: string; channel?: OrderChannel; type?: string }[] = [
+  { key: "all", labelKey: "orders.list.filters.all" },
+  { key: "online", labelKey: "orders.list.filters.online", channel: "ONLINE" },
+  { key: "offline", labelKey: "orders.list.filters.offline", channel: "STAFF" },
+  { key: "takeaway", labelKey: "orders.list.filters.takeaway", type: "TAKEAWAY" },
+  { key: "delivery", labelKey: "orders.list.filters.delivery", type: "DELIVERY" },
+  { key: "dinein", labelKey: "orders.list.filters.dinein", type: "DINE_IN" },
 ];
 
 const chip = (on: boolean) =>
@@ -48,15 +49,16 @@ const chip = (on: boolean) =>
       : "border-border text-muted-foreground hover:bg-secondary",
   );
 
-function timeAgo(iso: string) {
+function timeAgo(iso: string, t: (key: string, vars?: Record<string, string | number>) => string) {
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
-  if (m < 1) return "just now";
-  if (m < 60) return `${m}m ago`;
+  if (m < 1) return t("orders.list.time.justNow");
+  if (m < 60) return t("orders.list.time.minutes", { count: m });
   const h = Math.round(m / 60);
-  return h < 24 ? `${h}h ago` : `${Math.round(h / 24)}d ago`;
+  return h < 24 ? t("orders.list.time.hours", { count: h }) : t("orders.list.time.days", { count: Math.round(h / 24) });
 }
 
 function OrdersView() {
+  const { t } = useI18n();
   const { branchId } = useBranch();
   // Deep links from the dashboard (?tab=history&filter=online) pick the
   // starting view; after that the chips and tabs drive it as before.
@@ -98,22 +100,22 @@ function OrdersView() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-[32px] font-semibold tracking-tight text-foreground">Orders</h1>
+        <h1 className="text-[32px] font-semibold tracking-tight text-foreground">{t("orders.list.title")}</h1>
         <p className="text-sm text-muted-foreground">
-          Accept new online orders and manage everything in progress
+          {t("orders.list.description")}
         </p>
       </div>
 
       <ScanOrderInput branchId={branchId} />
 
       <div className="flex flex-wrap gap-2">
-        {TABS.map((t) => (
-          <button key={t.key} type="button" onClick={() => {
-              setTab(t.key);
+        {TABS.map((item) => (
+          <button key={item.key} type="button" onClick={() => {
+              setTab(item.key);
               setSelected(new Set());
-            }} className={chip(tab === t.key)}>
-            {t.label}
-            {t.key === "pending" && pendingCount > 0 && (
+            }} className={chip(tab === item.key)}>
+            {t(item.labelKey)}
+            {item.key === "pending" && pendingCount > 0 && (
               <span className="ml-2 rounded-full bg-destructive px-1.5 text-xs text-white">
                 {pendingCount}
               </span>
@@ -130,15 +132,15 @@ function OrdersView() {
             onClick={() => setFilterKey(f.key)}
             className={cn(chip(filterKey === f.key), "py-1 text-xs")}
           >
-            {f.label}
+            {t(f.labelKey)}
           </button>
         ))}
       </div>
 
       {selectable && finished.length > 0 && (
         <label className="flex w-fit cursor-pointer items-center gap-2 text-sm text-muted-foreground">
-          <Checkbox checked={allSelected} onCheckedChange={toggleAll} aria-label="Select all transactions" />
-          Select all {finished.length}
+          <Checkbox checked={allSelected} onCheckedChange={toggleAll} aria-label={t("orders.list.selectAllAria")} />
+          {t("orders.list.selectAll", { count: finished.length })}
         </label>
       )}
 
@@ -162,10 +164,10 @@ function OrdersView() {
         ) : (
           <div className="flex flex-col items-center gap-1 py-16 text-center">
             <p className="text-sm font-medium text-foreground">
-              {tab === "pending" ? "No orders waiting for you" : "No orders here"}
+              {tab === "pending" ? t("orders.list.empty.pending") : t("orders.list.empty.other")}
             </p>
             <p className="text-sm text-muted-foreground">
-              New online orders appear here with a sound alert.
+              {t("orders.list.empty.description")}
             </p>
           </div>
         )}
@@ -186,7 +188,7 @@ function OrdersView() {
           )}
         >
           <span className="text-sm font-medium tabular-nums text-foreground" aria-live="polite">
-            {visibleSelected.length} selected
+            {t("orders.bulk.selected", { count: visibleSelected.length })}
           </span>
           <Button
             type="button"
@@ -195,7 +197,7 @@ function OrdersView() {
             tabIndex={visibleSelected.length > 0 ? 0 : -1}
             onClick={() => setSelected(new Set())}
           >
-            <X className="h-4 w-4" aria-hidden /> Clear
+            <X className="h-4 w-4" aria-hidden /> {t("orders.bulk.clear")}
           </Button>
           <Button
             type="button"
@@ -204,7 +206,7 @@ function OrdersView() {
             tabIndex={visibleSelected.length > 0 ? 0 : -1}
             onClick={() => setConfirmOpen(true)}
           >
-            <Trash2 className="h-4 w-4" aria-hidden /> Delete
+            <Trash2 className="h-4 w-4" aria-hidden /> {t("orders.bulk.delete")}
           </Button>
         </div>
       </div>
@@ -231,7 +233,8 @@ function OrderRow({
   selected: boolean;
   onToggle: () => void;
 }) {
-  const name = order.guestName ?? order.customer?.name ?? "Walk-in guest";
+  const { t } = useI18n();
+  const name = order.guestName ?? order.customer?.name ?? t("orders.list.walkInGuest");
   const summary = order.items.map((i) => `${i.quantity}× ${i.nameSnapshot}`).join(", ");
   const rejected = order.acceptance === "REJECTED";
   return (
@@ -246,7 +249,7 @@ function OrderRow({
           <Checkbox
             checked={selected}
             onCheckedChange={onToggle}
-            aria-label={`Select transaction #${order.orderNumber}`}
+            aria-label={t("orders.list.selectTransaction", { number: order.orderNumber })}
           />
         </div>
       )}
@@ -262,18 +265,18 @@ function OrderRow({
           <ChannelBadge channel={order.channel} />
           <TypeBadge type={order.type} />
           {order.acceptance === "PENDING" && (
-            <Badge className="font-normal">Needs action</Badge>
+            <Badge className="font-normal">{t("orders.list.status.needsAction")}</Badge>
           )}
-          {rejected && <Badge variant="secondary" className="font-normal">Rejected</Badge>}
+          {rejected && <Badge variant="secondary" className="font-normal">{t("orders.list.status.rejected")}</Badge>}
           {!rejected && order.status === "CANCELLED" && (
-            <Badge variant="secondary" className="font-normal">Cancelled</Badge>
+            <Badge variant="secondary" className="font-normal">{t("orders.list.status.cancelled")}</Badge>
           )}
         </div>
         <span className="truncate text-xs text-muted-foreground">{summary}</span>
         {order.type === "DELIVERY" && order.deliveryAddress && (
           <span className="truncate text-xs text-muted-foreground">
             📍 {order.deliveryAddress}
-            {order.deliveryLat != null ? " · location shared" : ""}
+            {order.deliveryLat != null ? ` · ${t("orders.list.locationShared")}` : ""}
           </span>
         )}
       </div>
@@ -282,7 +285,7 @@ function OrderRow({
           {formatCurrency(order.totalAmount)}
         </span>
         <span className="flex items-center gap-1 text-xs text-muted-foreground">
-          <Clock className="h-3 w-3" /> {timeAgo(order.createdAt)}
+          <Clock className="h-3 w-3" /> {timeAgo(order.createdAt, t)}
         </span>
       </div>
     </button>

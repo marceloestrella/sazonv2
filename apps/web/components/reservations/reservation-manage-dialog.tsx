@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, MessageCircle, Phone, Users, X } from "lucide-react";
+import { useI18n } from "@/lib/i18n/context";
 import { toast } from "@/lib/toast";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -31,13 +32,14 @@ export function ReservationManageDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useI18n();
   const update = useUpdateReservationStatus(branchId);
   const r = reservation;
   const phone = r?.phone ?? null;
   const waHref =
     r && phone
       ? `https://wa.me/${phone.replace(/[^\d]/g, "")}?text=${encodeURIComponent(
-          `Hi ${r.customerName}, this is regarding your table booking for ${r.guestCount} guests on ${when(r.reservedAt)}.`,
+          t("reservations.manage.whatsappMessage", { name: r.customerName, count: r.guestCount, date: when(r.reservedAt) }),
         )}`
       : null;
   const pending = r?.status === "RESERVED";
@@ -52,7 +54,7 @@ export function ReservationManageDialog({
           toast.success(done);
           onOpenChange(false);
         },
-        onError: (err) => toast.error(err instanceof Error ? err.message : "Something went wrong"),
+        onError: (err) => toast.error(err instanceof Error ? err.message : t("reservations.manage.genericError")),
       },
     );
   };
@@ -62,7 +64,7 @@ export function ReservationManageDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            Table booking
+            {t("reservations.manage.title")}
             {r && <ChannelBadge channel={r.channel} />}
           </DialogTitle>
         </DialogHeader>
@@ -70,23 +72,23 @@ export function ReservationManageDialog({
           <div className="flex flex-col gap-4 text-sm">
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <Badge variant="secondary" className="font-normal">
-                {pending ? "Awaiting acceptance" : r.status.replace("_", " ")}
+                {pending ? t("reservations.manage.awaitingAcceptance") : t(`reservations.page.status.${r.status.toLowerCase()}`)}
               </Badge>
               <span className="flex items-center gap-1">
-                <Users className="h-3 w-3" /> {r.guestCount} guests
+                <Users className="h-3 w-3" /> {t("reservations.manage.guests", { count: r.guestCount })}
               </span>
-              {r.table && <span>· Table {r.table.name ?? r.table.number}</span>}
+              {r.table && <span>· {t("reservations.manage.table", { name: r.table.name ?? r.table.number })}</span>}
             </div>
             <div className="rounded-lg bg-secondary/40 px-3 py-2">
               <div className="font-medium text-foreground">{when(r.reservedAt)}</div>
               {r.specialRequests && (
-                <p className="mt-1 text-xs text-muted-foreground">Request: {r.specialRequests}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{t("reservations.manage.request", { request: r.specialRequests })}</p>
               )}
             </div>
 
             <div className="flex flex-col gap-2">
               <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Customer
+                {t("reservations.manage.customer")}
               </div>
               <span className="font-medium text-foreground">{r.customerName}</span>
               {phone ? (
@@ -96,7 +98,7 @@ export function ReservationManageDialog({
                   </span>
                   <div className="flex gap-2">
                     <a href={`tel:${phone}`} className={cn(buttonVariants({ size: "sm" }), "flex-1")}>
-                      <Phone className="mr-1.5 h-4 w-4" /> Call
+                      <Phone className="mr-1.5 h-4 w-4" /> {t("reservations.manage.call")}
                     </a>
                     <a
                       href={waHref ?? "#"}
@@ -109,7 +111,7 @@ export function ReservationManageDialog({
                   </div>
                 </>
               ) : (
-                <p className="text-xs text-muted-foreground">No phone number on file.</p>
+                <p className="text-xs text-muted-foreground">{t("reservations.manage.noPhone")}</p>
               )}
             </div>
 
@@ -118,17 +120,17 @@ export function ReservationManageDialog({
                 <Button
                   className="flex-1"
                   disabled={update.isPending}
-                  onClick={() => setStatus("CONFIRMED", "Booking accepted")}
+                  onClick={() => setStatus("CONFIRMED", t("reservations.manage.accepted"))}
                 >
-                  <Check className="mr-1.5 h-4 w-4" /> Accept booking
+                  <Check className="mr-1.5 h-4 w-4" /> {t("reservations.manage.acceptBooking")}
                 </Button>
                 <Button
                   variant="destructive"
                   className="flex-1"
                   disabled={update.isPending}
-                  onClick={() => setStatus("CANCELLED", "Booking rejected")}
+                  onClick={() => setStatus("CANCELLED", t("reservations.manage.rejected"))}
                 >
-                  <X className="mr-1.5 h-4 w-4" /> Reject
+                  <X className="mr-1.5 h-4 w-4" /> {t("reservations.manage.reject")}
                 </Button>
               </div>
             )}
@@ -136,9 +138,9 @@ export function ReservationManageDialog({
               <Button
                 variant="destructive"
                 disabled={update.isPending}
-                onClick={() => setStatus("CANCELLED", "Booking cancelled")}
+                onClick={() => setStatus("CANCELLED", t("reservations.manage.cancelled"))}
               >
-                <X className="mr-1.5 h-4 w-4" /> Cancel booking
+                <X className="mr-1.5 h-4 w-4" /> {t("reservations.manage.cancelBooking")}
               </Button>
             )}
           </div>

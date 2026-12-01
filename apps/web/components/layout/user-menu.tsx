@@ -17,6 +17,7 @@ import {
 import { DeleteAccountDialog } from "@/components/layout/delete-account-dialog";
 import { useLogout } from "@/hooks/use-auth";
 import { changeServer, isNativeApp } from "@/lib/native";
+import { useI18n } from "@/lib/i18n/context";
 
 function initials(name?: string) {
   if (!name) return "?";
@@ -29,6 +30,7 @@ function initials(name?: string) {
 }
 
 export function UserMenu({ user }: { user?: SessionUser }) {
+  const { t } = useI18n();
   const { theme, setTheme } = useTheme();
   const logout = useLogout();
   const router = useRouter();
@@ -40,7 +42,7 @@ export function UserMenu({ user }: { user?: SessionUser }) {
         type="button"
         onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
         className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary"
-        aria-label="Toggle theme"
+        aria-label={t("layout.userMenu.toggleTheme")}
       >
         <Sun className="h-[18px] w-[18px] dark:hidden" />
         <Moon className="hidden h-[18px] w-[18px] dark:block" />
@@ -65,19 +67,19 @@ export function UserMenu({ user }: { user?: SessionUser }) {
             onClick={() => logout.mutate(undefined, { onSuccess: () => router.push("/login") })}
           >
             <LogOut className="h-4 w-4" />
-            Sign out
+            {t("layout.userMenu.signOut")}
           </DropdownMenuItem>
           {isNativeApp() && (
             <DropdownMenuItem
               onClick={() => logout.mutate(undefined, { onSuccess: () => changeServer() })}
             >
               <Server className="h-4 w-4" />
-              Change server
+              {t("layout.userMenu.changeServer")}
             </DropdownMenuItem>
           )}
           <DropdownMenuItem onClick={() => setDeleting(true)} className="text-destructive">
             <Trash2 className="h-4 w-4" />
-            Delete my account
+            {t("layout.userMenu.deleteAccount")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

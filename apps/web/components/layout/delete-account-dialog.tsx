@@ -10,6 +10,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { api, ApiError } from "@/lib/api";
 import { savePushToken } from "@/lib/native";
 import { clearOfflineCache } from "@/lib/offline-cache";
+import { useI18n } from "@/lib/i18n/context";
 
 /** Delete my own account. Required by the app stores; reachable from the user menu. */
 export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
@@ -18,6 +19,7 @@ export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onO
   const [busy, setBusy] = useState(false);
   const router = useRouter();
   const qc = useQueryClient();
+  const { t } = useI18n();
 
   async function submit() {
     setBusy(true);
@@ -30,7 +32,7 @@ export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onO
       onOpenChange(false);
       router.push("/login");
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Could not delete the account. Check your connection and try again.");
+      setError(e instanceof ApiError ? e.message : t("layout.deleteAccount.connectionError"));
     } finally {
       setBusy(false);
     }
@@ -49,15 +51,14 @@ export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onO
     >
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Delete my account</DialogTitle>
+          <DialogTitle>{t("layout.deleteAccount.title")}</DialogTitle>
         </DialogHeader>
         <div className="flex flex-col gap-4 text-sm">
           <p className="text-muted-foreground">
-            Your name, phone number, email and login are erased and you are signed out everywhere. Orders and bills you
-            handled stay in the restaurant&apos;s records, without your name. This cannot be undone.
+            {t("layout.deleteAccount.description")}
           </p>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="del-pass">Enter your password to confirm</Label>
+            <Label htmlFor="del-pass">{t("layout.deleteAccount.passwordLabel")}</Label>
             <PasswordInput id="del-pass" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
           </div>
           {error && (
@@ -68,10 +69,10 @@ export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onO
         </div>
         <DialogFooter className="gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t("layout.deleteAccount.cancel")}
           </Button>
           <Button variant="destructive" disabled={!password || busy} onClick={submit}>
-            Delete my account
+            {t("layout.deleteAccount.title")}
           </Button>
         </DialogFooter>
       </DialogContent>

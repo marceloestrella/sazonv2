@@ -19,6 +19,7 @@ import { useBranch } from "@/hooks/use-branch";
 import { useReservations, useUpdateReservationStatus, type Reservation } from "@/hooks/use-reservations";
 import { useFloors } from "@/hooks/use-tables";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/context";
 
 const STATUS_STYLES: Record<ReservationStatusDto, string> = {
   RESERVED: "bg-secondary text-muted-foreground",
@@ -39,6 +40,7 @@ const STATUS_FLOW: ReservationStatusDto[] = [
 ];
 
 export default function ReservationsPage() {
+  const { t } = useI18n();
   const { branchId } = useBranch();
   const { data: reservations, isLoading } = useReservations(branchId);
   const { data: floors } = useFloors(branchId);
@@ -53,9 +55,9 @@ export default function ReservationsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-[32px] font-semibold tracking-tight text-foreground">
-            Reservations
+            {t("reservations.page.title")}
           </h1>
-          <p className="text-sm text-muted-foreground">Upcoming bookings across all floors</p>
+          <p className="text-sm text-muted-foreground">{t("reservations.page.subtitle")}</p>
         </div>
         <AddReservationDialog branchId={branchId} tables={tables} />
       </div>
@@ -70,9 +72,9 @@ export default function ReservationsPage() {
       <div className="flex flex-wrap gap-2">
         {(
           [
-            ["all", "All"],
-            ["ONLINE", "Online"],
-            ["STAFF", "Offline / walk-in"],
+            ["all", t("reservations.page.channel.all")],
+            ["ONLINE", t("reservations.page.channel.online")],
+            ["STAFF", t("reservations.page.channel.staff")],
           ] as const
         ).map(([key, label]) => (
           <button
@@ -105,7 +107,7 @@ export default function ReservationsPage() {
                 type="button"
                 onClick={() => setSelected(r)}
                 className="flex flex-col text-left transition hover:opacity-80"
-                title="Manage booking"
+                title={t("reservations.page.manageBooking")}
               >
                 <span className="flex items-center gap-2 text-sm font-medium text-foreground">
                   {r.customerName}
@@ -113,8 +115,8 @@ export default function ReservationsPage() {
                 </span>
                 <span className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Users className="h-3 w-3" />
-                  {r.guestCount} guests
-                  {r.table && <> · {r.table.name ?? `Table ${r.table.number}`}</>}
+                  {t("reservations.page.guests", { count: r.guestCount })}
+                  {r.table && <> · {r.table.name ?? t("reservations.page.table", { number: r.table.number })}</>}
                   {r.phone && <> · {r.phone}</>}
                 </span>
               </button>
@@ -133,7 +135,7 @@ export default function ReservationsPage() {
                       variant="secondary"
                       size="icon-sm"
                       className="text-success hover:bg-success/10"
-                      title="Accept reservation"
+                      title={t("reservations.page.acceptReservation")}
                       onClick={() => updateStatus.mutate({ id: r.id, status: "CONFIRMED" })}
                     >
                       <Check className="h-4 w-4" />
@@ -142,7 +144,7 @@ export default function ReservationsPage() {
                       variant="secondary"
                       size="icon-sm"
                       className="text-destructive hover:bg-destructive/10"
-                      title="Reject reservation"
+                      title={t("reservations.page.rejectReservation")}
                       onClick={() => updateStatus.mutate({ id: r.id, status: "CANCELLED" })}
                     >
                       <X className="h-4 w-4" />
@@ -156,7 +158,7 @@ export default function ReservationsPage() {
                       STATUS_STYLES[r.status],
                     )}
                   >
-                    {r.status.replace("_", " ")}
+                    {t(`reservations.page.status.${r.status.toLowerCase()}`)}
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     {STATUS_FLOW.map((status) => (
@@ -165,7 +167,7 @@ export default function ReservationsPage() {
                         disabled={status === r.status}
                         onClick={() => updateStatus.mutate({ id: r.id, status })}
                       >
-                        {status.replace("_", " ")}
+                        {t(`reservations.page.status.${status.toLowerCase()}`)}
                       </DropdownMenuItem>
                     ))}
                   </DropdownMenuContent>
@@ -175,9 +177,9 @@ export default function ReservationsPage() {
           ))
         ) : (
           <div className="flex flex-col items-center gap-2 py-16 text-center">
-            <p className="text-sm font-medium text-foreground">No reservations yet</p>
+            <p className="text-sm font-medium text-foreground">{t("reservations.page.empty.title")}</p>
             <p className="text-sm text-muted-foreground">
-              Add a booking to hold a table for a guest.
+              {t("reservations.page.empty.description")}
             </p>
           </div>
         )}

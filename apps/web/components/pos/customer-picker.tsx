@@ -2,6 +2,7 @@
 
 import { UserRound, X } from "lucide-react";
 import { useState } from "react";
+import { useI18n } from "@/lib/i18n/context";
 import { AddCustomerDialog } from "@/components/customers/add-customer-dialog";
 import { Input } from "@/components/ui/input";
 import { useCustomers, type Customer } from "@/hooks/use-customers";
@@ -15,6 +16,7 @@ export function CustomerPicker({
   customer: Customer | null;
   onSelect: (customer: Customer | null) => void;
 }) {
+  const { t } = useI18n();
   const [search, setSearch] = useState("");
   const { data: matches } = useCustomers(branchId, search.length >= 2 ? search : undefined);
 
@@ -40,7 +42,7 @@ export function CustomerPicker({
   return (
     <div className="relative flex items-center gap-2">
       <Input
-        placeholder="Attach customer (name or phone)…"
+        placeholder={t("pos.customerPicker.placeholder")}
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         className="flex-1"

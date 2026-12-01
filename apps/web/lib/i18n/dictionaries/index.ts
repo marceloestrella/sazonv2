@@ -1,0 +1,62 @@
+import type { Locale } from "../locales";
+import en_common from "./en/common.json";
+import en_nav from "./en/nav.json";
+import en_kiosk from "./en/kiosk.json";
+import en_order from "./en/order.json";
+import en_dashboard from "./en/dashboard.json";
+import en_pos from "./en/pos.json";
+import en_auth from "./en/auth.json";
+import en_layout from "./en/layout.json";
+import en_orders from "./en/orders.json";
+import en_tables from "./en/tables.json";
+import en_kds from "./en/kds.json";
+import en_reservations from "./en/reservations.json";
+import en_menu from "./en/menu.json";
+import en_inventory from "./en/inventory.json";
+import en_customers from "./en/customers.json";
+import en_settings from "./en/settings.json";
+import en_accounting from "./en/accounting.json";
+import en_team from "./en/team.json";
+import en_attendance from "./en/attendance.json";
+import en_delivery from "./en/delivery.json";
+import en_marketing from "./en/marketing.json";
+import en_reports from "./en/reports.json";
+import en_operations from "./en/operations.json";
+import en_imports from "./en/imports.json";
+import en_ui from "./en/ui.json";
+import en_errors from "./en/errors.json";
+import es_common from "./es/common.json";
+import es_nav from "./es/nav.json";
+import es_kiosk from "./es/kiosk.json";
+import es_order from "./es/order.json";
+import es_dashboard from "./es/dashboard.json";
+import es_pos from "./es/pos.json";
+import es_auth from "./es/auth.json";
+import es_layout from "./es/layout.json";
+import es_orders from "./es/orders.json";
+import es_tables from "./es/tables.json";
+import es_kds from "./es/kds.json";
+import es_reservations from "./es/reservations.json";
+import es_menu from "./es/menu.json";
+import es_inventory from "./es/inventory.json";
+import es_customers from "./es/customers.json";
+import es_settings from "./es/settings.json";
+import es_accounting from "./es/accounting.json";
+import es_team from "./es/team.json";
+import es_attendance from "./es/attendance.json";
+import es_delivery from "./es/delivery.json";
+import es_marketing from "./es/marketing.json";
+import es_reports from "./es/reports.json";
+import es_operations from "./es/operations.json";
+import es_imports from "./es/imports.json";
+import es_ui from "./es/ui.json";
+import es_errors from "./es/errors.json";
+import fr_common from "./fr/common.json";
+import fr_nav from "./fr/nav.json";
+import fr_order from "./fr/order.json";
+
+export const DICTIONARIES: Record<Locale, Record<string, string>> = {
+  en: { ...en_common, ...en_nav, ...en_kiosk, ...en_order, ...en_dashboard, ...en_pos, ...en_auth, ...en_layout, ...en_orders, ...en_tables, ...en_kds, ...en_reservations, ...en_menu, ...en_inventory, ...en_customers, ...en_settings, ...en_accounting, ...en_team, ...en_attendance, ...en_delivery, ...en_marketing, ...en_reports, ...en_operations, ...en_imports, ...en_ui, ...en_errors },
+  es: { ...es_common, ...es_nav, ...es_kiosk, ...es_order, ...es_dashboard, ...es_pos, ...es_auth, ...es_layout, ...es_orders, ...es_tables, ...es_kds, ...es_reservations, ...es_menu, ...es_inventory, ...es_customers, ...es_settings, ...es_accounting, ...es_team, ...es_attendance, ...es_delivery, ...es_marketing, ...es_reports, ...es_operations, ...es_imports, ...es_ui, ...es_errors },
+  fr: { ...fr_common, ...fr_nav, ...fr_order },
+};

@@ -3,20 +3,22 @@
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useState } from "react";
+import { useI18n } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
 import { Reveal } from "@/components/marketing/reveal";
 
 const views = [
-  { id: "dashboard", label: "Dashboard", src: "/screenshots/dashboard-light.png" },
-  { id: "pos", label: "POS", src: "/screenshots/pos-light.png" },
-  { id: "kds", label: "Kitchen display", src: "/screenshots/kds-light.png" },
-  { id: "tables", label: "Tables", src: "/screenshots/tables-light.png" },
+  { id: "dashboard", labelKey: "marketing.productShowcase.dashboard", src: "/screenshots/dashboard-light.png" },
+  { id: "pos", labelKey: "marketing.productShowcase.pos", src: "/screenshots/pos-light.png" },
+  { id: "kds", labelKey: "marketing.productShowcase.kitchenDisplay", src: "/screenshots/kds-light.png" },
+  { id: "tables", labelKey: "marketing.productShowcase.tables", src: "/screenshots/tables-light.png" },
 ] as const;
 
 // Real product screenshots (docs/screenshots/*.png, the same images the
 // repo README uses) — not mockups. A crossfade, not a hard cut, when
 // switching tabs.
 export function ProductShowcase() {
+  const { t } = useI18n();
   const [active, setActive] = useState<(typeof views)[number]["id"]>("dashboard");
   const current = views.find((v) => v.id === active)!;
 
@@ -24,17 +26,17 @@ export function ProductShowcase() {
     <section className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
       <Reveal className="mx-auto max-w-2xl text-center">
         <h2 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-          See it in action
+          {t("marketing.productShowcase.heading")}
         </h2>
         <p className="mt-4 text-lg text-muted-foreground">
-          The actual app — no staged demo data, no Photoshop.
+          {t("marketing.productShowcase.description")}
         </p>
       </Reveal>
 
       <Reveal delay={0.1} className="mt-8 flex justify-center">
         <div
           role="tablist"
-          aria-label="Product views"
+          aria-label={t("marketing.productShowcase.views")}
           className="inline-flex gap-1 rounded-xl border border-border/60 bg-muted/40 p-1"
         >
           {views.map((v) => (
@@ -51,7 +53,7 @@ export function ProductShowcase() {
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              {v.label}
+              {t(v.labelKey)}
             </button>
           ))}
         </div>
@@ -76,7 +78,7 @@ export function ProductShowcase() {
               >
                 <Image
                   src={current.src}
-                  alt={`${current.label} screen`}
+                  alt={t("marketing.productShowcase.screenAlt", { label: t(current.labelKey) })}
                   fill
                   sizes="(min-width: 1024px) 1024px, 100vw"
                   className="object-cover object-top"

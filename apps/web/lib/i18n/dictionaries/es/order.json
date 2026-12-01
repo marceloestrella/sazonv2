@@ -1,0 +1,19 @@
+{
+  "order.qrNotRecognized": "Este código QR no se reconoce",
+  "order.askStaffForHelp": "Por favor, pide ayuda a un miembro del personal.",
+  "order.thankYouName": "¡Gracias, {name}!",
+  "order.thanksMessage": "{branch} agradece tu pedido 🎉",
+  "order.theKitchen": "La cocina",
+  "order.orderNumberSent": "Pedido #{number} · enviado a la cocina",
+  "order.orderMore": "Pedir más",
+  "order.whatsYourName": "¿Cuál es tu nombre?",
+  "order.namePlaceholder": "p. ej. Ana",
+  "order.continueToMenu": "Continuar al menú",
+  "order.add": "Agregar",
+  "order.placingOrder": "Enviando pedido…",
+  "order.placeOrder": "Realizar pedido",
+  "order.item": "artículo",
+  "order.items": "artículos",
+  "order.couldNotPlace": "No se pudo realizar el pedido — pide ayuda a un miembro del personal.",
+  "order.pricesIncludeTax": "Los precios incluyen impuestos. El personal confirmará tu pedido en breve."
+}

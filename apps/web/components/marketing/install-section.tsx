@@ -6,6 +6,7 @@ import { AnimatedCounter } from "@/components/marketing/animated-counter";
 import { Reveal, RevealGroup, RevealItem } from "@/components/marketing/reveal";
 import { downloadHref, totalDownloads } from "@/lib/downloads";
 import { useDownloadStats } from "@/hooks/use-download-stats";
+import { useI18n } from "@/lib/i18n/context";
 
 const INSTALL_COMMAND =
   "git clone https://github.com/Raktim94/nodedr-restaurant-pos.git && cd nodedr-restaurant-pos && ./install.sh";
@@ -14,30 +15,27 @@ const channels = [
   {
     channel: "install-script" as const,
     icon: Terminal,
-    title: "One-click install",
-    description: "Clone the repo and run install.sh — generates secrets, builds, and seeds nothing but a real signup.",
+    key: "installScript",
   },
   {
     channel: "docker" as const,
     icon: HardDrive,
-    title: "Docker Compose",
-    description: "Postgres, API, and web app — three services, one docker compose up.",
+    key: "docker",
   },
   {
     channel: "casaos" as const,
     icon: HardDrive,
-    title: "CasaOS / ZimaOS",
-    description: "Install from the official CasaOS App Store on your home server or NAS.",
+    key: "casaos",
   },
   {
     channel: "github" as const,
     icon: Github,
-    title: "View source",
-    description: "AGPL-3.0 licensed. Read the code, fork it, self-host it — nothing hidden.",
+    key: "github",
   },
 ];
 
 function CopyCommand() {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -58,6 +56,7 @@ function CopyCommand() {
 }
 
 export function InstallSection() {
+  const { t } = useI18n();
   const { data: stats } = useDownloadStats();
   const total = totalDownloads(stats);
 
@@ -65,10 +64,10 @@ export function InstallSection() {
     <section id="get-started" className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
       <Reveal className="mx-auto max-w-2xl text-center">
         <h2 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-          Running in minutes, not a sales call
+          {t("marketing.install.heading")}
         </h2>
         <p className="mt-4 text-lg text-muted-foreground">
-          Pick a path. Every route lands on the exact same self-hosted stack.
+          {t("marketing.install.subheading")}
         </p>
       </Reveal>
 
@@ -86,12 +85,12 @@ export function InstallSection() {
               <div className="inline-flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <c.icon className="size-5" />
               </div>
-              <h3 className="mt-4 text-[15px] font-semibold text-foreground">{c.title}</h3>
+              <h3 className="mt-4 text-[15px] font-semibold text-foreground">{t(`marketing.install.${c.key}.title`)}</h3>
               <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
-                {c.description}
+                {t(`marketing.install.${c.key}.description`)}
               </p>
               <span className="mt-4 text-sm font-medium text-primary opacity-0 transition-opacity group-hover:opacity-100">
-                Continue &rarr;
+                {t("marketing.install.continue")} &rarr;
               </span>
             </a>
           </RevealItem>
@@ -103,12 +102,12 @@ export function InstallSection() {
           <AnimatedCounter value={total} />
         </p>
         <p className="text-sm text-muted-foreground">
-          real link click-throughs tracked since launch &mdash; no pre-seeded number, see{" "}
+          {t("marketing.install.counterDescription")} —{" "}
           <a
             href="/api/v1/downloads/stats"
             className="underline underline-offset-4 hover:text-foreground"
           >
-            the live counter API
+            {t("marketing.install.counterApi")}
           </a>
           .
         </p>

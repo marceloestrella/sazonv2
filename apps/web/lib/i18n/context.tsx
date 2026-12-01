@@ -1,32 +1,29 @@
 "use client";
 
-// Lightweight client-side i18n (2026-09-27) — no routing/middleware
-// involved, since this dashboard is a client-rendered SPA-style app and
-// the QR ordering page is the one page a guest actually reads in their
-// own language. A locale is just a piece of client state, persisted to
-// localStorage so it survives a refresh, with a small dictionary lookup.
-//
-// Extending this: add a namespaced key (e.g. "menu.addItem") to every file
-// in ./dictionaries, then call t("menu.addItem") wherever the English
-// literal used to be. See nav-items.ts / sidebar-nav.tsx and
-// app/order/[qrToken]/page.tsx for the two places this is wired up so far.
+// How to translate a screen:
+// - Name keys <area>.<screen>.<thing>; add English to en/<area>.json and Mexican Spanish to es/<area>.json.
+// - In client components use const { t } = useI18n(); use tGlobal elsewhere.
+// - Interpolate with {vars}; use separate .one/.other keys for plurals.
+// - Use Mexican Spanish: Agregar, Órdenes, Reportes, Reservaciones, mesero,
+//   celular, computadora, ustedes, and "el menú" (no vosotros).
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "./locales";
-import en from "./dictionaries/en.json";
-import es from "./dictionaries/es.json";
-import fr from "./dictionaries/fr.json";
-
-const DICTIONARIES: Record<Locale, Record<string, string>> = { en, es, fr };
+import { DICTIONARIES } from "./dictionaries";
 const STORAGE_KEY = "nodedr-locale";
+let currentLocale: Locale = DEFAULT_LOCALE;
 
-function detectBrowserLocale(): Locale {
-  if (typeof navigator === "undefined") return DEFAULT_LOCALE;
-  for (const lang of navigator.languages ?? [navigator.language]) {
-    const short = lang.slice(0, 2).toLowerCase();
-    if (isLocale(short)) return short;
-  }
-  return DEFAULT_LOCALE;
+export function translate(locale: Locale, key: string, vars?: Record<string, string | number>): string {
+  return interpolate(DICTIONARIES[locale][key] ?? DICTIONARIES[DEFAULT_LOCALE][key] ?? DICTIONARIES.en[key] ?? key, vars);
+}
+
+export function tGlobal(key: string, vars?: Record<string, string | number>): string {
+  return translate(currentLocale, key, vars);
+}
+
+function interpolate(template: string, vars?: Record<string, string | number>): string {
+  if (!vars) return template;
+  return Object.entries(vars).reduce((out, [name, value]) => out.replaceAll(`{${name}}`, String(value)), template);
 }
 
 interface I18nContextValue {
@@ -56,16 +53,19 @@ export function I18nProvider({
   // sessionStorage reads.
   const [locale, setLocaleState] = useState<Locale>(fixedLocale ?? DEFAULT_LOCALE);
 
+  useEffect(() => { currentLocale = locale; }, [locale]);
+
   useEffect(() => {
     if (fixedLocale) return;
     const saved = localStorage.getItem(STORAGE_KEY);
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLocaleState(isLocale(saved) ? saved : detectBrowserLocale());
+    setLocaleState(isLocale(saved) ? saved : DEFAULT_LOCALE);
   }, [fixedLocale]);
 
   const setLocale = useCallback(
     (next: Locale) => {
       if (!fixedLocale) localStorage.setItem(STORAGE_KEY, next);
+      currentLocale = next;
       setLocaleState(next);
     },
     [fixedLocale],
@@ -73,12 +73,7 @@ export function I18nProvider({
 
   const t = useCallback(
     (key: string, vars?: Record<string, string | number>) => {
-      const template = DICTIONARIES[locale][key] ?? DICTIONARIES[DEFAULT_LOCALE][key] ?? key;
-      if (!vars) return template;
-      return Object.entries(vars).reduce(
-        (out, [name, value]) => out.replaceAll(`{${name}}`, String(value)),
-        template,
-      );
+      return translate(locale, key, vars);
     },
     [locale],
   );

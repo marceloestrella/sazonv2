@@ -11,16 +11,17 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/context";
 
-const META: Record<string, { label: string; Icon: LucideIcon }> = {
-  CASH: { label: "Cash", Icon: Banknote },
-  CARD: { label: "Card", Icon: CreditCard },
-  UPI: { label: "UPI", Icon: QrCode },
-  WALLET: { label: "Wallet", Icon: Wallet },
-  BANK_TRANSFER: { label: "Bank", Icon: Building2 },
-  GIFT_CARD: { label: "Gift card", Icon: Gift },
-  STORE_CREDIT: { label: "Store credit", Icon: Undo2 },
-  OTHER: { label: "Other", Icon: Wallet },
+const META: Record<string, { key: string; Icon: LucideIcon }> = {
+  CASH: { key: "cash", Icon: Banknote },
+  CARD: { key: "card", Icon: CreditCard },
+  UPI: { key: "upi", Icon: QrCode },
+  WALLET: { key: "wallet", Icon: Wallet },
+  BANK_TRANSFER: { key: "bank", Icon: Building2 },
+  GIFT_CARD: { key: "giftCard", Icon: Gift },
+  STORE_CREDIT: { key: "storeCredit", Icon: Undo2 },
+  OTHER: { key: "other", Icon: Wallet },
 };
 
 // One-tap payment method picker (replaces the dropdowns): big icon buttons
@@ -29,21 +30,25 @@ export function PaymentMethodButtons<T extends string>({
   methods,
   value,
   onChange,
-  label = "Payment method",
+  label,
 }: {
   methods: readonly T[];
   value: T;
   onChange: (m: T) => void;
   label?: string;
 }) {
+  const { t } = useI18n();
+  const defaultLabel = t("pos.paymentMethods.label");
   return (
     <div
       className={cn("grid gap-2", methods.length > 4 ? "grid-cols-3" : "grid-cols-4")}
       role="radiogroup"
-      aria-label={label}
+      aria-label={label ?? defaultLabel}
     >
       {methods.map((m) => {
-        const { label: text, Icon } = META[m] ?? { label: m, Icon: Wallet };
+        const meta = META[m];
+        const text = meta ? t(`pos.paymentMethods.${meta.key}`) : m;
+        const Icon = meta?.Icon ?? Wallet;
         const active = value === m;
         return (
           <button

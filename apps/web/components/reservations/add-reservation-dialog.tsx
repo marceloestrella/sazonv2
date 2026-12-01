@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useI18n } from "@/lib/i18n/context";
 import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,6 +39,7 @@ export function AddReservationDialog({
   branchId: string | null;
   tables: RestaurantTable[];
 }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [customerName, setCustomerName] = useState("");
   const [phone, setPhone] = useState("");
@@ -71,27 +73,27 @@ export function AddReservationDialog({
       },
       {
         onSuccess: () => {
-          toast.success(`Reservation added for ${customerName}`);
+          toast.success(t("reservations.add.success", { name: customerName }));
           setOpen(false);
           reset();
         },
         onError: (err) =>
-          toast.error(err instanceof ApiError ? err.message : "Could not add reservation"),
+          toast.error(err instanceof ApiError ? err.message : t("reservations.add.error")),
       },
     );
   };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button size="sm">New reservation</Button>} />
+      <DialogTrigger render={<Button size="sm">{t("reservations.add.newReservation")}</Button>} />
       <DialogContent className="sm:max-w-md">
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <DialogHeader>
-            <DialogTitle>New reservation</DialogTitle>
+            <DialogTitle>{t("reservations.add.newReservation")}</DialogTitle>
           </DialogHeader>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="r-name">Customer name</Label>
+            <Label htmlFor="r-name">{t("reservations.add.customerName")}</Label>
             <Input
               id="r-name"
               value={customerName}
@@ -103,11 +105,11 @@ export function AddReservationDialog({
 
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-2">
-              <Label htmlFor="r-phone">Phone</Label>
+              <Label htmlFor="r-phone">{t("reservations.add.phone")}</Label>
               <Input id="r-phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="r-guests">Guests</Label>
+              <Label htmlFor="r-guests">{t("reservations.add.guests")}</Label>
               <Input
                 id="r-guests"
                 type="number"
@@ -120,7 +122,7 @@ export function AddReservationDialog({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="r-when">Date & time</Label>
+            <Label htmlFor="r-when">{t("reservations.add.dateTime")}</Label>
             <Input
               id="r-when"
               type="datetime-local"
@@ -131,15 +133,15 @@ export function AddReservationDialog({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label>Table (optional)</Label>
+            <Label>{t("reservations.add.tableOptional")}</Label>
             <Select value={tableId} onValueChange={(v) => setTableId(v ?? "")}>
               <SelectTrigger>
-                <SelectValue placeholder="No table assigned yet" />
+                <SelectValue placeholder={t("reservations.add.noTableAssigned")} />
               </SelectTrigger>
               <SelectContent>
-                {tables.map((t) => (
-                  <SelectItem key={t.id} value={t.id}>
-                    {t.name ?? `Table ${t.number}`}
+                {tables.map((table) => (
+                  <SelectItem key={table.id} value={table.id}>
+                    {table.name ?? t("reservations.add.tableNumber", { number: table.number })}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -147,7 +149,7 @@ export function AddReservationDialog({
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="r-notes">Special requests</Label>
+            <Label htmlFor="r-notes">{t("reservations.add.specialRequests")}</Label>
             <Textarea
               id="r-notes"
               value={specialRequests}
@@ -158,7 +160,7 @@ export function AddReservationDialog({
 
           <DialogFooter>
             <Button type="submit" disabled={createReservation.isPending}>
-              {createReservation.isPending ? "Saving…" : "Save reservation"}
+              {createReservation.isPending ? t("reservations.add.saving") : t("reservations.add.saveReservation")}
             </Button>
           </DialogFooter>
         </form>

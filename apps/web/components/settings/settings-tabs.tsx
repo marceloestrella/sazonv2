@@ -8,6 +8,7 @@ import { useBranch } from "@/hooks/use-branch";
 import { useSettings } from "@/hooks/use-settings";
 import { cn } from "@/lib/utils";
 import { NavDot } from "@/components/layout/nav-dot";
+import { useI18n } from "@/lib/i18n/context";
 
 interface SettingsTab {
   label: string;
@@ -18,23 +19,24 @@ interface SettingsTab {
   country?: string;
 }
 
-const TABS: SettingsTab[] = [
-  { label: "General", href: "/settings" },
-  { label: "Staff", href: "/settings/staff", permission: "users.manage" },
-  { label: "Roles", href: "/settings/roles", permission: "roles.manage" },
-  { label: "Audit Log", href: "/settings/audit-log", permission: "audit_log.view" },
-  { label: "Backup", href: "/settings/backup", permission: "backup.manage" },
-  { label: "Updates", href: "/settings/updates", permission: "system.update" },
-  { label: "Server Sync", href: "/settings/sync", permission: "settings.manage" },
-  { label: "Integrations", href: "/settings/integrations", permission: "settings.manage" },
-  { label: "Payments", href: "/settings/payment-gateways", permission: "settings.manage" },
-  { label: "API Keys", href: "/settings/api-keys" },
-  { label: "Security", href: "/settings/security" },
-  { label: "Webhooks", href: "/settings/webhooks", permission: "settings.manage" },
-  { label: "VERI*FACTU", href: "/settings/verifactu", permission: "settings.manage", country: "ES" },
+const TABS: Array<SettingsTab & { key: string }> = [
+  { label: "General", key: "general", href: "/settings" },
+  { label: "Staff", key: "staff", href: "/settings/staff", permission: "users.manage" },
+  { label: "Roles", key: "roles", href: "/settings/roles", permission: "roles.manage" },
+  { label: "Audit Log", key: "auditLog", href: "/settings/audit-log", permission: "audit_log.view" },
+  { label: "Backup", key: "backup", href: "/settings/backup", permission: "backup.manage" },
+  { label: "Updates", key: "updates", href: "/settings/updates", permission: "system.update" },
+  { label: "Server Sync", key: "serverSync", href: "/settings/sync", permission: "settings.manage" },
+  { label: "Integrations", key: "integrations", href: "/settings/integrations", permission: "settings.manage" },
+  { label: "Payments", key: "payments", href: "/settings/payment-gateways", permission: "settings.manage" },
+  { label: "API Keys", key: "apiKeys", href: "/settings/api-keys" },
+  { label: "Security", key: "security", href: "/settings/security" },
+  { label: "Webhooks", key: "webhooks", href: "/settings/webhooks", permission: "settings.manage" },
+  { label: "VERI*FACTU", key: "verifactu", href: "/settings/verifactu", permission: "settings.manage", country: "ES" },
 ];
 
 export function SettingsTabs() {
+  const { t } = useI18n();
   const pathname = usePathname();
   const { data } = useCurrentUser();
   const user = data?.user;
@@ -64,7 +66,7 @@ export function SettingsTabs() {
                 : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
-            {tab.label}
+            {t(`settings.tabs.${tab.key}`)}
             {badges.settingsTabs[tab.href] ? <NavDot className="ml-0" /> : null}
           </Link>
         );

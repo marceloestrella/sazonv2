@@ -1,0 +1,20 @@
+{
+  "nav.dashboard": "Tableau de bord",
+  "nav.pos": "Point de vente",
+  "nav.tables": "Tables",
+  "nav.orders": "Commandes",
+  "nav.reservations": "Réservations",
+  "nav.menu": "Menu",
+  "nav.kds": "Écran de cuisine",
+  "nav.reports": "Rapports",
+  "nav.marketing": "Marketing",
+  "nav.operations": "Opérations",
+  "nav.team": "Équipe",
+  "nav.accounting": "Comptabilité",
+  "nav.delivery": "Livraison",
+  "nav.attendance": "Présence",
+  "nav.customers": "Clients",
+  "nav.inventory": "Inventaire",
+  "nav.settings": "Paramètres",
+  "nav.myDeliveries": "Mes livraisons"
+}

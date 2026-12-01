@@ -2,14 +2,16 @@
 
 import { CheckCircle2, Clock, FlaskConical, XCircle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
+import { useI18n } from "@/lib/i18n/context";
 import { Suspense, useEffect, useState } from "react";
 
 type State = "CREATED" | "SUCCEEDED" | "FAILED" | "EXPIRED" | "NEEDS_REVIEW" | "UNKNOWN";
 
 // Where a customer lands after the provider's payment page. This page is a
-// courtesy: it asks OrderRestro's server for the status, and the server asks
+// courtesy: it asks Sazón's server for the status, and the server asks
 // the provider. Nothing here (or in the URL) can mark anything as paid.
 function Return() {
+  const { t } = useI18n();
   const gp = useSearchParams().get("gp");
   const [state, setState] = useState<State>("CREATED");
   const [test, setTest] = useState(false);
@@ -42,13 +44,13 @@ function Return() {
   const view =
     state === "SUCCEEDED"
       ? test
-        ? { Icon: FlaskConical, title: "Test payment received", body: "This was a test, so no real money moved." }
-        : { Icon: CheckCircle2, title: "Thank you — payment received", body: "You can close this page. The restaurant has been told." }
+        ? { Icon: FlaskConical, title: t("auth.payReturn.testTitle"), body: t("auth.payReturn.testBody") }
+        : { Icon: CheckCircle2, title: t("auth.payReturn.successTitle"), body: t("auth.payReturn.successBody") }
       : state === "FAILED" || state === "EXPIRED"
-        ? { Icon: XCircle, title: "This payment was not completed", body: "Please ask the restaurant for a new payment link." }
+        ? { Icon: XCircle, title: t("auth.payReturn.failedTitle"), body: t("auth.payReturn.failedBody") }
         : state === "UNKNOWN" || !gp
-          ? { Icon: XCircle, title: "We could not find this payment", body: "Please check with the restaurant." }
-          : { Icon: Clock, title: "Confirming your payment…", body: "This can take a few seconds. Please keep this page open." };
+          ? { Icon: XCircle, title: t("auth.payReturn.unknownTitle"), body: t("auth.payReturn.unknownBody") }
+          : { Icon: Clock, title: t("auth.payReturn.pendingTitle"), body: t("auth.payReturn.pendingBody") };
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-3 px-4 text-center">

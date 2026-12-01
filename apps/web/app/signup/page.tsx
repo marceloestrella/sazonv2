@@ -14,8 +14,10 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { useRegister } from "@/hooks/use-auth";
 import { ApiError } from "@/lib/api";
+import { useI18n } from "@/lib/i18n/context";
 
 export default function SignupPage() {
+  const { t } = useI18n();
   const router = useRouter();
   const register = useRegister();
   const { note, clear, toast } = useNoteToast();
@@ -30,7 +32,7 @@ export default function SignupPage() {
     register.mutate(dto, {
       onSuccess: () => router.push("/dashboard"),
       onError: (err) => {
-        toast.error(err instanceof ApiError ? err.message : "Something went wrong");
+        toast.error(err instanceof ApiError ? err.message : t("auth.signup.error"));
       },
     });
   };
@@ -52,18 +54,18 @@ export default function SignupPage() {
             <Logo size={44} />
           </Link>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            OrderRestro
+            Sazón
           </h1>
-          <p className="text-sm text-muted-foreground">Set up your restaurant</p>
+          <p className="text-sm text-muted-foreground">{t("auth.signup.subtitle")}</p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="restaurantName">Restaurant name</Label>
+            <Label htmlFor="restaurantName">{t("auth.signup.restaurantNameLabel")}</Label>
             <Input
               id="restaurantName"
               autoComplete="organization"
-              placeholder="e.g. Spice Route"
+              placeholder={t("auth.signup.restaurantNamePlaceholder")}
               {...field("restaurantName")}
             />
             {errors.restaurantName && (
@@ -72,10 +74,10 @@ export default function SignupPage() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="branchName">First branch name</Label>
+            <Label htmlFor="branchName">{t("auth.signup.branchNameLabel")}</Label>
             <Input
               id="branchName"
-              placeholder="Main Branch"
+              placeholder={t("auth.signup.branchNamePlaceholder")}
               defaultValue="Main Branch"
               {...field("branchName")}
             />
@@ -85,11 +87,11 @@ export default function SignupPage() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="ownerName">Your name</Label>
+            <Label htmlFor="ownerName">{t("auth.signup.ownerNameLabel")}</Label>
             <Input
               id="ownerName"
               autoComplete="name"
-              placeholder="e.g. Priya Sharma"
+              placeholder={t("auth.signup.ownerNamePlaceholder")}
               {...field("ownerName")}
             />
             {errors.ownerName && (
@@ -98,24 +100,24 @@ export default function SignupPage() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t("auth.signup.emailLabel")}</Label>
             <Input
               id="email"
               type="email"
               autoComplete="email"
-              placeholder="you@restaurant.com"
+              placeholder={t("auth.signup.emailPlaceholder")}
               {...field("email")}
             />
             {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{t("auth.signup.passwordLabel")}</Label>
             <PasswordInput
               id="password"
               
               autoComplete="new-password"
-              placeholder="At least 8 characters"
+              placeholder={t("auth.signup.passwordPlaceholder")}
               {...field("password")}
             />
             {errors.password && (
@@ -125,14 +127,14 @@ export default function SignupPage() {
 
           <StatusNote note={note} onClear={clear} />
           <Button type="submit" className="mt-2 h-11" disabled={register.isPending}>
-            {register.isPending ? "Creating your account…" : "Create account"}
+            {register.isPending ? t("auth.signup.creatingAccount") : t("auth.signup.createAccount")}
           </Button>
         </form>
 
         <p className="mt-8 text-center text-xs text-muted-foreground">
-          Already have an account?{" "}
+          {t("auth.signup.existingAccount")} 
           <Link href="/login" className="font-medium text-foreground hover:underline">
-            Sign in
+            {t("auth.signup.signIn")}
           </Link>
         </p>
       </motion.div>

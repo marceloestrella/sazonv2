@@ -1,0 +1,22 @@
+{
+  "attendance.page.annual": "Anual",
+  "attendance.page.clockIn": "Registrar entrada",
+  "attendance.page.clockOut": "Registrar salida",
+  "attendance.page.couldNotRequestLeave": "No se pudo solicitar el permiso",
+  "attendance.page.date": "Fecha",
+  "attendance.page.durationSoFar": "{duration} hasta ahora",
+  "attendance.page.leaveRequested": "Permiso solicitado",
+  "attendance.page.leaveType": "Tipo de permiso",
+  "attendance.page.noRecords": "No hay registros de asistencia para este día.",
+  "attendance.page.notClockedIn": "No has registrado tu entrada.",
+  "attendance.page.onShift": "en turno",
+  "attendance.page.onShiftSince": "En turno desde las {time}",
+  "attendance.page.other": "Otro",
+  "attendance.page.reasonOptional": "Motivo (opcional)",
+  "attendance.page.request": "Solicitar",
+  "attendance.page.requestLeave": "Solicitar permiso",
+  "attendance.page.sick": "Por enfermedad",
+  "attendance.page.subtitle": "Registra la entrada y salida de tu turno",
+  "attendance.page.title": "Asistencia",
+  "attendance.page.unpaid": "Sin goce de sueldo"
+}

@@ -40,6 +40,8 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 365,
   },
   poweredByHeader: false,
+  // Dev only: lets the dev server be opened through an ngrok tunnel.
+  allowedDevOrigins: ["*.ngrok-free.dev"],
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },
