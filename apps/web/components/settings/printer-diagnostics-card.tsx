@@ -11,7 +11,6 @@ import { useOpenCashDrawer, usePrintTestSlip, usePrinterDiagnostics } from "@/ho
 import { useSettings, useUpdateBranchSettings } from "@/hooks/use-settings";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
 import { useI18n } from "@/lib/i18n/context";
 import { apiErrorMessage } from "@/lib/api-error";
 

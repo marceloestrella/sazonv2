@@ -28,6 +28,7 @@ import {
 } from '../../common/upload/image-upload.config';
 import { SettingsService } from './settings.service';
 
+import { appError } from '../../common/errors/app-error';
 @ApiTags('settings')
 @Controller('v1/settings')
 export class SettingsController {
@@ -75,7 +76,11 @@ export class SettingsController {
   @UseInterceptors(FileInterceptor('file', imageUploadOptions))
   uploadRestaurantLogo(@UploadedFile() file?: Express.Multer.File) {
     if (!file) {
-      throw new BadRequestException('No file uploaded');
+      throw appError(
+        BadRequestException,
+        'SETTINGS_NO_FILE_UPLOADED',
+        'No file uploaded',
+      );
     }
     // See menu.controller.ts's uploadItemImage — same rationale for
     // checking the bytes on disk before this URL is saved and served back
@@ -104,7 +109,11 @@ export class SettingsController {
     @Param('action') action: string,
   ) {
     if (action !== 'enable' && action !== 'rotate' && action !== 'disable') {
-      throw new BadRequestException('Unknown kiosk action');
+      throw appError(
+        BadRequestException,
+        'SETTINGS_UNKNOWN_KIOSK_ACTION',
+        'Unknown kiosk action',
+      );
     }
     await this.branchAccess.assertAccess(user.restaurantId, branchId);
     return this.settingsService.setKioskToken(branchId, user.id, action);

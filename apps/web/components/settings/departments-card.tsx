@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useDepartmentActions, useDepartments } from "@/hooks/use-staff";
-
 import { toast } from "@/lib/toast";
 import { useI18n } from "@/lib/i18n/context";
 import { apiErrorMessage } from "@/lib/api-error";

@@ -1,10 +1,7 @@
-import {
-  ArgumentMetadata,
-  BadRequestException,
-  PipeTransform,
-} from '@nestjs/common';
+import { ArgumentMetadata, PipeTransform } from '@nestjs/common';
 import type { ZodSchema } from 'zod';
 
+import { validationError } from '../errors/app-error';
 // Binds a shared Zod schema (from @nodedr-restaurant/types) into Nest's
 // pipe pipeline, so the same schema validates on the frontend and here —
 // one source of truth per DTO instead of hand-duplicated class-validator DTOs.
@@ -25,10 +22,7 @@ export class ZodValidationPipe<T> implements PipeTransform<unknown, unknown> {
 
     const result = this.schema.safeParse(value);
     if (!result.success) {
-      throw new BadRequestException({
-        message: 'Validation failed',
-        issues: result.error.issues,
-      });
+      throw validationError(result.error.issues);
     }
     return result.data;
   }

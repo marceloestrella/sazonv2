@@ -15,6 +15,7 @@ import { BranchTimeService } from '../../common/services/branch-time.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { computePayroll, netWithAdjustments, round2 } from './payroll.calc';
 
+import { appError } from '../../common/errors/app-error';
 const dayStart = (d: string) => new Date(`${d}T00:00:00.000Z`);
 const USER = { select: { id: true, name: true } } as const;
 
@@ -30,7 +31,11 @@ export class HrService {
       where: { branchId, userId, user: { isActive: true } },
     });
     if (!link)
-      throw new BadRequestException('That staff member is not in this branch');
+      throw appError(
+        BadRequestException,
+        'HR_STAFF_MEMBER_IS_NOT_IN_BRANCH',
+        'That staff member is not in this branch',
+      );
   }
 
   // --- Shifts --------------------------------------------------------------
@@ -74,7 +79,9 @@ export class HrService {
       },
     });
     if (clash)
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'HR_PERSON_ALREADY_HAS_SHIFT_AT_TIME',
         'That person already has a shift at this time',
       );
     const tz = await this.time.tzForBranch(branchId);
@@ -87,7 +94,9 @@ export class HrService {
       },
     });
     if (onLeave)
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'HR_PERSON_HAS_APPROVED_LEAVE_ON_DAY',
         'That person has approved leave on this day',
       );
     return this.prisma.shift.create({
@@ -100,7 +109,12 @@ export class HrService {
     const shift = await this.prisma.shift.findFirst({
       where: { id, branchId },
     });
-    if (!shift) throw new NotFoundException('Shift not found');
+    if (!shift)
+      throw appError(
+        NotFoundException,
+        'HR_SHIFT_NOT_FOUND',
+        'Shift not found',
+      );
     await this.prisma.shift.delete({ where: { id } });
     return { ok: true };
   }
@@ -154,9 +168,18 @@ export class HrService {
     const leave = await this.prisma.leaveRequest.findFirst({
       where: { id, branchId },
     });
-    if (!leave) throw new NotFoundException('Leave request not found');
+    if (!leave)
+      throw appError(
+        NotFoundException,
+        'HR_LEAVE_REQUEST_NOT_FOUND',
+        'Leave request not found',
+      );
     if (leave.status !== 'PENDING')
-      throw new BadRequestException('Already decided');
+      throw appError(
+        BadRequestException,
+        'HR_ALREADY_DECIDED',
+        'Already decided',
+      );
     return this.prisma.leaveRequest.update({
       where: { id },
       data: { status, decidedById: deciderId, decidedAt: new Date() },
@@ -204,7 +227,12 @@ export class HrService {
         lines: { include: { user: USER }, orderBy: { user: { name: 'asc' } } },
       },
     });
-    if (!run) throw new NotFoundException('Payroll run not found');
+    if (!run)
+      throw appError(
+        NotFoundException,
+        'HR_PAYROLL_RUN_NOT_FOUND',
+        'Payroll run not found',
+      );
     return run;
   }
 
@@ -218,7 +246,9 @@ export class HrService {
       },
     });
     if (overlap)
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'HR_PAYROLL_RUN_ALREADY_COVERS_PART_OF',
         'A payroll run already covers part of this period',
       );
 
@@ -234,7 +264,9 @@ export class HrService {
       include: { user: { select: { id: true, payProfile: true } } },
     });
     if (links.length === 0)
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'HR_SET_PAY_RATE_FOR_AT_LEAST',
         'Set a pay rate for at least one staff member first',
       );
 
@@ -310,7 +342,9 @@ export class HrService {
         },
       });
       if (again)
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'HR_PAYROLL_RUN_ALREADY_COVERS_PART_OF',
           'A payroll run already covers part of this period',
         );
       return tx.payrollRun.create({
@@ -343,14 +377,27 @@ export class HrService {
       const run = await tx.payrollRun.findFirst({
         where: { id: runId, branchId },
       });
-      if (!run) throw new NotFoundException('Payroll run not found');
+      if (!run)
+        throw appError(
+          NotFoundException,
+          'HR_PAYROLL_RUN_NOT_FOUND',
+          'Payroll run not found',
+        );
       if (run.status !== 'DRAFT')
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'HR_PAYROLL_ADJUST_ONLY_DRAFT',
           'Only a draft payroll can be adjusted - this one is ' +
             run.status.toLowerCase(),
+          { status: run.status.toLowerCase() },
         );
       const line = await tx.payrollLine.findFirst({ where: { runId, userId } });
-      if (!line) throw new NotFoundException('That person is not on this run');
+      if (!line)
+        throw appError(
+          NotFoundException,
+          'HR_PERSON_IS_NOT_ON_RUN',
+          'That person is not on this run',
+        );
 
       const next = {
         allowances: dto.allowances ?? Number(line.allowances),
@@ -369,7 +416,12 @@ export class HrService {
           next,
         );
       } catch (e) {
-        throw new BadRequestException((e as Error).message);
+        throw appError(
+          BadRequestException,
+          'HR_ADJUSTMENT_INVALID',
+          (e as Error).message,
+          { detail: (e as Error).message },
+        );
       }
       const updated = await tx.payrollLine.update({
         where: { id: line.id },
@@ -418,12 +470,23 @@ export class HrService {
       const run = await this.prisma.payrollRun.findFirst({
         where: { id, branchId },
       });
-      if (!run) throw new NotFoundException('Payroll run not found');
-      throw new BadRequestException(
-        run.status === 'PAID'
-          ? 'This payroll was already paid'
-          : 'Finalize the payroll before paying it',
-      );
+      if (!run)
+        throw appError(
+          NotFoundException,
+          'HR_PAYROLL_RUN_NOT_FOUND',
+          'Payroll run not found',
+        );
+      throw run.status === 'PAID'
+        ? appError(
+            BadRequestException,
+            'HR_PAYROLL_ALREADY_PAID',
+            'This payroll was already paid',
+          )
+        : appError(
+            BadRequestException,
+            'HR_PAYROLL_FINALIZE_FIRST',
+            'Finalize the payroll before paying it',
+          );
     }
     return this.getRun(branchId, id);
   }
@@ -432,7 +495,12 @@ export class HrService {
   async slip(branchId: string, runId: string, userId: string) {
     const run = await this.getRun(branchId, runId);
     const line = run.lines.find((l) => l.userId === userId);
-    if (!line) throw new NotFoundException('That person is not on this run');
+    if (!line)
+      throw appError(
+        NotFoundException,
+        'HR_PERSON_IS_NOT_ON_RUN',
+        'That person is not on this run',
+      );
     const branch = await this.prisma.branch.findUniqueOrThrow({
       where: { id: branchId },
       select: {
@@ -471,7 +539,11 @@ export class HrService {
   async finalizeRun(branchId: string, id: string) {
     const run = await this.getRun(branchId, id);
     if (run.status !== 'DRAFT')
-      throw new BadRequestException('Already finalized');
+      throw appError(
+        BadRequestException,
+        'HR_ALREADY_FINALIZED',
+        'Already finalized',
+      );
     return this.prisma.payrollRun.update({
       where: { id },
       data: { status: 'FINALIZED', finalizedAt: new Date() },
@@ -481,7 +553,9 @@ export class HrService {
   async deleteRun(branchId: string, id: string) {
     const run = await this.getRun(branchId, id);
     if (run.status !== 'DRAFT')
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'HR_FINALIZED_PAYROLL_RUN_CANNOT_BE_DELETED',
         'A finalized payroll run cannot be deleted',
       );
     await this.prisma.payrollRun.delete({ where: { id } });

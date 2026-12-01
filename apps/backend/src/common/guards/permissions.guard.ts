@@ -12,6 +12,7 @@ import {
 import { PERMISSIONS_KEY } from '../decorators/permissions.decorator';
 import type { AuthenticatedRequest } from '../types/authenticated-request';
 
+import { appError } from '../errors/app-error';
 @Injectable()
 export class PermissionsGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}
@@ -29,15 +30,22 @@ export class PermissionsGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const user = request.user;
     if (!user) {
-      throw new ForbiddenException('No authenticated user');
+      throw appError(
+        ForbiddenException,
+        'GUARD_NO_AUTHENTICATED_USER',
+        'No authenticated user',
+      );
     }
 
     const hasAll = required.every((permission) =>
       permissionSatisfied(user.permissions, permission),
     );
     if (!hasAll) {
-      throw new ForbiddenException(
+      throw appError(
+        ForbiddenException,
+        'GUARD_MISSING_PERMISSION',
         `Missing permission: ${required.join(', ')}`,
+        { required: required.join(', ') },
       );
     }
 

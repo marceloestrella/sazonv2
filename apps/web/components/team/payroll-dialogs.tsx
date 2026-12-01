@@ -8,7 +8,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { StatusNote, useNoteToast } from "@/components/ui/status-note";
 import { fetchSlip, useHrActions, type PayrollRunDetail, type SalarySlip } from "@/hooks/use-hr";
-
 import { formatCurrency } from "@/lib/format";
 import { getCurrentLocale, tGlobal, useI18n } from "@/lib/i18n/context";
 import { paymentMethodLabel } from "@/components/pos/payment-method-buttons";

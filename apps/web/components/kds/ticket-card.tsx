@@ -1,6 +1,5 @@
 "use client";
 
-
 import { CloudOff, Flame, Globe, Printer, Star, Timer, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { StatusNote, useNoteToast } from "@/components/ui/status-note";

@@ -9,6 +9,7 @@ import type { IssueGiftCardDto } from '@nodedr-restaurant/types';
 import { PrismaService } from '../../prisma/prisma.service';
 import { round2 } from '../orders/pricing';
 
+import { appError } from '../../common/errors/app-error';
 @Injectable()
 export class GiftCardsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -30,7 +31,11 @@ export class GiftCardsService {
         select: { id: true },
       });
       if (!customer) {
-        throw new BadRequestException('Customer is invalid for this branch');
+        throw appError(
+          BadRequestException,
+          'ORDER_CUSTOMER_INVALID',
+          'Customer is invalid for this branch',
+        );
       }
     }
 
@@ -51,7 +56,12 @@ export class GiftCardsService {
     const card = await this.prisma.giftCard.findFirst({
       where: { code: code.toUpperCase(), branchId },
     });
-    if (!card) throw new NotFoundException('Gift card not found');
+    if (!card)
+      throw appError(
+        NotFoundException,
+        'GIFT_CARD_NOT_FOUND',
+        'Gift card not found',
+      );
     return card;
   }
 
@@ -81,11 +91,19 @@ export class GiftCardsService {
       where: { code: code.toUpperCase(), branchId },
     });
     if (!card || !card.isActive)
-      throw new BadRequestException('Gift card not found or inactive');
+      throw appError(
+        BadRequestException,
+        'GIFT_CARD_NOT_FOUND_OR_INACTIVE',
+        'Gift card not found or inactive',
+      );
 
     const balance = Number(card.balance);
     if (balance <= 0)
-      throw new BadRequestException('Gift card has no balance remaining');
+      throw appError(
+        BadRequestException,
+        'GIFT_CARD_HAS_NO_BALANCE_REMAINING',
+        'Gift card has no balance remaining',
+      );
 
     const amountApplied = round2(Math.min(balance, maxAmount));
     const result = await tx.giftCard.updateMany({
@@ -93,7 +111,9 @@ export class GiftCardsService {
       data: { balance: { decrement: amountApplied } },
     });
     if (result.count === 0) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'GIFT_CARD_BALANCE_CHANGED_PLEASE_RETRY',
         'Gift card balance changed — please retry checkout',
       );
     }

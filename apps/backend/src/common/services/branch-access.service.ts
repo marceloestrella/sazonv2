@@ -1,6 +1,7 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 
+import { appError } from '../errors/app-error';
 // Phase 1 tenancy check: a branch belongs to exactly one restaurant, and a
 // user belongs to exactly one restaurant — this confirms the branchId a
 // request references actually belongs to the caller's restaurant. It does
@@ -17,7 +18,11 @@ export class BranchAccessService {
       select: { id: true },
     });
     if (!branch) {
-      throw new ForbiddenException('Branch not found or not accessible');
+      throw appError(
+        ForbiddenException,
+        'COMMON_BRANCH_NOT_FOUND_OR_NOT_ACCESSIBLE',
+        'Branch not found or not accessible',
+      );
     }
   }
 }

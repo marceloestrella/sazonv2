@@ -15,7 +15,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useUpdateFloor } from "@/hooks/use-tables";
-
 import { useI18n } from "@/lib/i18n/context";
 import { apiErrorMessage } from "@/lib/api-error";
 

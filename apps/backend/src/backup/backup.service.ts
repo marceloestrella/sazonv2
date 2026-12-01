@@ -30,6 +30,7 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { uploadsDir } from '../common/upload/image-upload.config';
 
+import { appError } from '../common/errors/app-error';
 const execFileAsync = promisify(execFile);
 const CONFIG_ID = 'singleton';
 
@@ -127,7 +128,9 @@ export class BackupService {
   private async requireConfig(): Promise<EffectiveConfig> {
     const config = await this.getConfig();
     if (!config) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'BACKUP_S3_BACKUP_IS_NOT_CONFIGURED_ADD',
         'S3 backup is not configured. Add your S3 endpoint, bucket, and access key in Settings > Backup.',
       );
     }
@@ -167,7 +170,11 @@ export class BackupService {
   // (`ALWAYS_FULL_ACCESS_ROLES` itself compares `role.name` directly).
   private requireOwner(user: SessionUser) {
     if (user.roleName !== 'OWNER') {
-      throw new ForbiddenException('Only the Owner can restore a backup');
+      throw appError(
+        ForbiddenException,
+        'BACKUP_ONLY_OWNER_CAN_RESTORE_BACKUP',
+        'Only the Owner can restore a backup',
+      );
     }
   }
 
@@ -243,8 +250,11 @@ export class BackupService {
         new DeleteObjectCommand({ Bucket: candidate.bucket, Key: probeKey }),
       );
     } catch (err) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'BACKUP_COULD_NOT_CONNECT_TO_BUCKET',
         `Could not connect to that bucket: ${(err as Error).message}`,
+        { message: (err as Error).message },
       );
     }
 
@@ -527,7 +537,9 @@ export class BackupService {
   async prepareDownload(user: SessionUser, id: string) {
     const record = await this.prisma.backup.findFirst({ where: { id } });
     if (!record || record.status !== 'VERIFIED' || !record.s3KeyDb) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'BACKUP_NOT_FOUND_OR_NOT_IN',
         'Backup not found or not in a downloadable (VERIFIED) state',
       );
     }
@@ -618,7 +630,9 @@ export class BackupService {
   async restore(user: SessionUser, id: string, dto: RestoreBackupDto) {
     this.requireOwner(user);
     if (dto.confirm !== 'RESTORE') {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'BACKUP_IS_DESTRUCTIVE_PASS_CONFIRM_RESTORE_TO',
         'This is destructive. Pass confirm: "RESTORE" to proceed.',
       );
     }
@@ -628,7 +642,9 @@ export class BackupService {
       where: { id, status: 'VERIFIED' },
     });
     if (!record?.s3KeyDb) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'BACKUP_NOT_FOUND_OR_NOT_IN_2',
         'Backup not found or not in a restorable (VERIFIED) state',
       );
     }

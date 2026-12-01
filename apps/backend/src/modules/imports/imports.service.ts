@@ -18,6 +18,7 @@ import {
   type MenuRow,
   type RowIssue,
 } from './menu-import';
+import { appError } from '../../common/errors/app-error';
 import type { ImportKind } from './templates';
 
 type Db = PrismaClient | Prisma.TransactionClient;
@@ -104,12 +105,21 @@ export class ImportsService {
     try {
       parsed = parseCsv(text);
     } catch (e) {
-      if (e instanceof CsvError) throw new BadRequestException(e.message);
+      if (e instanceof CsvError)
+        throw appError(BadRequestException, 'IMPORT_CSV_INVALID', e.message, {
+          detail: e.message,
+        });
       throw e;
     }
     const validated =
       kind === 'menu' ? validateMenu(parsed) : validateIngredients(parsed);
-    if (validated.fatal) throw new BadRequestException(validated.fatal);
+    if (validated.fatal)
+      throw appError(
+        BadRequestException,
+        'IMPORT_FILE_PROBLEM',
+        validated.fatal,
+        { detail: validated.fatal },
+      );
 
     if (!opts.commit) {
       return this.plan(
@@ -127,10 +137,13 @@ export class ImportsService {
     // Refuse before opening a transaction when the file has errors and the
     // caller did not explicitly accept skipping them.
     if (validated.errors.length > 0 && !opts.skipInvalid) {
-      throw new UnprocessableEntityException({
-        message: `${validated.errors.length} row${validated.errors.length === 1 ? ' has' : 's have'} errors. Fix the file, or choose to skip the invalid rows.`,
-        errors: validated.errors,
-      });
+      throw appError(
+        UnprocessableEntityException,
+        'IMPORT_ROWS_HAVE_ERRORS',
+        `${validated.errors.length} row${validated.errors.length === 1 ? ' has' : 's have'} errors. Fix the file, or choose to skip the invalid rows.`,
+        { count: validated.errors.length },
+        { errors: validated.errors },
+      );
     }
     const result = await this.prisma.$transaction(
       (tx) =>

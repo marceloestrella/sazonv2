@@ -11,7 +11,6 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTwoFactorActions, useTwoFactorStatus } from "@/hooks/use-two-factor";
-
 import { useI18n } from "@/lib/i18n/context";
 import { apiErrorMessage } from "@/lib/api-error";
 

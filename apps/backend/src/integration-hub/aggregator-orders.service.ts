@@ -14,6 +14,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { decryptSecret } from './secret-box';
 import { getProvider, sourceOf } from './providers/registry';
 
+import { appError } from '../common/errors/app-error';
 /** Deliveries older (or newer) than this are refused, which bounds replays. */
 const MAX_SKEW_SECONDS = 5 * 60;
 
@@ -99,7 +100,12 @@ export class AggregatorOrdersService {
     headers: Record<string, string | string[] | undefined>,
     rawBody: string,
   ) {
-    const deny = () => new UnauthorizedException('Invalid webhook signature');
+    const deny = () =>
+      appError(
+        UnauthorizedException,
+        'HUB_INVALID_WEBHOOK_SIGNATURE',
+        'Invalid webhook signature',
+      );
     const provider = getProvider(providerKey);
     if (!provider || !provider.capabilities.receiveOrders) throw deny();
     const conn = await this.prisma.integrationConnection.findUnique({
@@ -154,7 +160,12 @@ export class AggregatorOrdersService {
               .join('; ')
           : 'Body is not valid JSON';
       await this.log(conn.id, 'WARN', 'webhook_invalid', msg);
-      throw new BadRequestException(`Invalid payload - ${msg}`);
+      throw appError(
+        BadRequestException,
+        'HUB_INVALID_PAYLOAD',
+        `Invalid payload - ${msg}`,
+        { detail: msg },
+      );
     }
 
     const markGood = (event: string, message: string) =>
@@ -215,7 +226,8 @@ export class AggregatorOrdersService {
         branch: { restaurantId },
       },
     });
-    if (!order) throw new NotFoundException('Order not found');
+    if (!order)
+      throw appError(NotFoundException, 'ORDER_NOT_FOUND', 'Order not found');
     if (order.status === 'OPEN' && order.acceptance === 'PENDING') {
       const userId = await this.staffFor(order.branchId);
       await this.orders.rejectOrder(
@@ -244,7 +256,12 @@ export class AggregatorOrdersService {
         orderBy: { userId: 'asc' },
       })
     )?.userId;
-    if (!id) throw new NotFoundException('This location has no staff');
+    if (!id)
+      throw appError(
+        NotFoundException,
+        'HUB_LOCATION_HAS_NO_STAFF',
+        'This location has no staff',
+      );
     return id;
   }
 
@@ -261,13 +278,19 @@ export class AggregatorOrdersService {
     let branchId: string;
     if (ev.branchId) {
       if (!branches.some((b) => b.id === ev.branchId)) {
-        throw new UnprocessableEntityException('Unknown branchId');
+        throw appError(
+          UnprocessableEntityException,
+          'HUB_UNKNOWN_BRANCHID',
+          'Unknown branchId',
+        );
       }
       branchId = ev.branchId;
     } else if (branches.length === 1) {
       branchId = branches[0].id;
     } else {
-      throw new UnprocessableEntityException(
+      throw appError(
+        UnprocessableEntityException,
+        'HUB_BRANCHID_IS_REQUIRED_WHEN_RESTAURANT_HAS',
         'branchId is required when the restaurant has several branches',
       );
     }
@@ -313,12 +336,17 @@ export class AggregatorOrdersService {
       ];
     });
     if (unmatched.length) {
-      throw new UnprocessableEntityException(
+      throw appError(
+        UnprocessableEntityException,
+        'HUB_ITEMS_NOT_FOUND_ON_MENU',
         `Items not found on the menu: ${[...new Set(unmatched)].join(', ')}`,
+        { items: [...new Set(unmatched)].join(', ') },
       );
     }
     if (ev.type === 'DELIVERY' && !ev.delivery) {
-      throw new UnprocessableEntityException(
+      throw appError(
+        UnprocessableEntityException,
+        'HUB_DELIVERY_ADDRESS_IS_REQUIRED_FOR_DELIVERY',
         'delivery.address is required for delivery orders',
       );
     }

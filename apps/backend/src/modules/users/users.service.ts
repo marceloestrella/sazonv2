@@ -15,6 +15,7 @@ import * as bcrypt from 'bcrypt';
 import { AuditService } from '../../audit/audit.service';
 import { PrismaService } from '../../prisma/prisma.service';
 
+import { appError } from '../../common/errors/app-error';
 const SELECT = {
   id: true,
   name: true,
@@ -69,7 +70,9 @@ export class UsersService {
         where: { restaurantId, email: dto.email },
       });
       if (existing) {
-        throw new ConflictException(
+        throw appError(
+          ConflictException,
+          'USER_STAFF_ACCOUNT_WITH_EMAIL_ALREADY_EXISTS',
           'A staff account with this email already exists',
         );
       }
@@ -114,7 +117,11 @@ export class UsersService {
       include: { role: true },
     });
     if (!existing) {
-      throw new NotFoundException('Staff account not found');
+      throw appError(
+        NotFoundException,
+        'USER_STAFF_ACCOUNT_NOT_FOUND',
+        'Staff account not found',
+      );
     }
 
     if (
@@ -130,7 +137,9 @@ export class UsersService {
         },
       });
       if (otherActiveOwners === 0) {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'USER_CANNOT_DISABLE_OR_CHANGE_ROLE_OF',
           'Cannot disable or change the role of the last active owner',
         );
       }
@@ -195,7 +204,11 @@ export class UsersService {
 
   async remove(restaurantId: string, actorId: string, id: string) {
     if (id === actorId) {
-      throw new BadRequestException('You cannot delete your own account');
+      throw appError(
+        BadRequestException,
+        'USER_YOU_CANNOT_DELETE_YOUR_OWN_ACCOUNT',
+        'You cannot delete your own account',
+      );
     }
 
     const existing = await this.prisma.user.findFirst({
@@ -203,7 +216,11 @@ export class UsersService {
       include: { role: true },
     });
     if (!existing) {
-      throw new NotFoundException('Staff account not found');
+      throw appError(
+        NotFoundException,
+        'USER_STAFF_ACCOUNT_NOT_FOUND',
+        'Staff account not found',
+      );
     }
 
     if (existing.role.name === 'OWNER') {
@@ -216,7 +233,11 @@ export class UsersService {
         },
       });
       if (otherActiveOwners === 0) {
-        throw new BadRequestException('Cannot delete the last active owner');
+        throw appError(
+          BadRequestException,
+          'USER_CANNOT_DELETE_LAST_ACTIVE_OWNER',
+          'Cannot delete the last active owner',
+        );
       }
     }
 
@@ -231,7 +252,9 @@ export class UsersService {
         err instanceof Prisma.PrismaClientKnownRequestError &&
         err.code === 'P2003'
       ) {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'USER_STAFF_ACCOUNT_HAS_ORDER_PURCHASE_OR',
           'This staff account has order, purchase, or inventory history and cannot be deleted. Disable it instead.',
         );
       }
@@ -281,7 +304,9 @@ export class UsersService {
         err instanceof Prisma.PrismaClientKnownRequestError &&
         err.code === 'P2002'
       ) {
-        throw new ConflictException(
+        throw appError(
+          ConflictException,
+          'USER_DEPARTMENT_WITH_NAME_ALREADY_EXISTS',
           'A department with this name already exists',
         );
       }
@@ -298,7 +323,12 @@ export class UsersService {
     const existing = await this.prisma.department.findFirst({
       where: { id, restaurantId },
     });
-    if (!existing) throw new NotFoundException('Department not found');
+    if (!existing)
+      throw appError(
+        NotFoundException,
+        'USER_DEPARTMENT_NOT_FOUND',
+        'Department not found',
+      );
     try {
       const dept = await this.prisma.department.update({
         where: { id },
@@ -317,7 +347,9 @@ export class UsersService {
         err instanceof Prisma.PrismaClientKnownRequestError &&
         err.code === 'P2002'
       ) {
-        throw new ConflictException(
+        throw appError(
+          ConflictException,
+          'USER_DEPARTMENT_WITH_NAME_ALREADY_EXISTS',
           'A department with this name already exists',
         );
       }
@@ -329,7 +361,12 @@ export class UsersService {
     const existing = await this.prisma.department.findFirst({
       where: { id, restaurantId },
     });
-    if (!existing) throw new NotFoundException('Department not found');
+    if (!existing)
+      throw appError(
+        NotFoundException,
+        'USER_DEPARTMENT_NOT_FOUND',
+        'Department not found',
+      );
     // users.departmentId is ON DELETE SET NULL: staff are kept, just unassigned.
     await this.prisma.department.delete({ where: { id } });
     await this.audit.record({
@@ -358,7 +395,9 @@ export class UsersService {
     dto: SetPermissionOverridesDto,
   ) {
     if (targetId === actor.id) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'USER_YOU_CANNOT_CHANGE_YOUR_OWN_PERMISSION',
         'You cannot change your own permission overrides',
       );
     }
@@ -366,16 +405,27 @@ export class UsersService {
       where: { id: targetId, restaurantId },
       include: { role: true },
     });
-    if (!target) throw new NotFoundException('Staff account not found');
+    if (!target)
+      throw appError(
+        NotFoundException,
+        'USER_STAFF_ACCOUNT_NOT_FOUND',
+        'Staff account not found',
+      );
     if (target.role.name === 'OWNER') {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'USER_OWNER_ROLE_CANNOT_HAVE_PERMISSION_OVERRIDES',
         'The owner role cannot have permission overrides',
       );
     }
 
     const keys = dto.overrides.map((o) => o.permissionKey);
     if (new Set(keys).size !== keys.length) {
-      throw new BadRequestException('Each permission can appear only once');
+      throw appError(
+        BadRequestException,
+        'USER_EACH_PERMISSION_CAN_APPEAR_ONLY_ONCE',
+        'Each permission can appear only once',
+      );
     }
     const perms = await this.prisma.permission.findMany({
       where: { key: { in: keys } },
@@ -384,18 +434,30 @@ export class UsersService {
     const now = Date.now();
     for (const o of dto.overrides) {
       if (!byKey.has(o.permissionKey)) {
-        throw new BadRequestException(`Unknown permission: ${o.permissionKey}`);
+        throw appError(
+          BadRequestException,
+          'USER_UNKNOWN_PERMISSION',
+          `Unknown permission: ${o.permissionKey}`,
+          { permissionKey: o.permissionKey },
+        );
       }
       if (
         o.effect === 'GRANT' &&
         !actor.permissions.includes(o.permissionKey)
       ) {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'USER_YOU_CANNOT_GRANT_BECAUSE_YOU_DO',
           `You cannot grant "${o.permissionKey}" because you do not hold it yourself`,
+          { permissionKey: o.permissionKey },
         );
       }
       if (o.expiresAt && new Date(o.expiresAt).getTime() <= now) {
-        throw new BadRequestException('Expiry must be in the future');
+        throw appError(
+          BadRequestException,
+          'USER_EXPIRY_MUST_BE_IN_FUTURE',
+          'Expiry must be in the future',
+        );
       }
     }
 
@@ -443,7 +505,11 @@ export class UsersService {
       where: { id: departmentId, restaurantId },
     });
     if (!dept)
-      throw new BadRequestException('Department not found for this restaurant');
+      throw appError(
+        BadRequestException,
+        'USER_DEPARTMENT_NOT_FOUND_FOR_RESTAURANT',
+        'Department not found for this restaurant',
+      );
   }
 
   private async assertRoleInRestaurant(restaurantId: string, roleId: string) {
@@ -451,7 +517,11 @@ export class UsersService {
       where: { id: roleId, restaurantId },
     });
     if (!role) {
-      throw new BadRequestException('Role not found for this restaurant');
+      throw appError(
+        BadRequestException,
+        'USER_ROLE_NOT_FOUND_FOR_RESTAURANT',
+        'Role not found for this restaurant',
+      );
     }
   }
 
@@ -463,7 +533,11 @@ export class UsersService {
       where: { id: { in: branchIds }, restaurantId },
     });
     if (count !== branchIds.length) {
-      throw new BadRequestException('One or more branches are invalid');
+      throw appError(
+        BadRequestException,
+        'USER_ONE_OR_MORE_BRANCHES_ARE_INVALID',
+        'One or more branches are invalid',
+      );
     }
   }
 }

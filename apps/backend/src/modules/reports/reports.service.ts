@@ -10,6 +10,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { AccountingService } from '../accounting/accounting.service';
 import type { CsvValue } from './csv';
 
+import { appError } from '../../common/errors/app-error';
 export interface ReportResult {
   key: string;
   title: string;
@@ -76,7 +77,11 @@ export function assertCanViewReport(
   key: string,
 ): void {
   if (!canViewReport(permissions, key)) {
-    throw new ForbiddenException('Missing permission: dashboard.sales.view');
+    throw appError(
+      ForbiddenException,
+      'REPORT_MISSING_PERMISSION_DASHBOARD_SALES_VIEW',
+      'Missing permission: dashboard.sales.view',
+    );
   }
 }
 
@@ -102,15 +107,33 @@ export class ReportsService {
     to: string,
   ): Promise<ReportResult> {
     const entry = REPORT_CATALOG.find((r) => r.key === key);
-    if (!entry) throw new BadRequestException(`Unknown report "${key}"`);
+    if (!entry)
+      throw appError(
+        BadRequestException,
+        'REPORT_UNKNOWN_REPORT_2',
+        `Unknown report "${key}"`,
+        { key },
+      );
     for (const d of [from, to]) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(Date.parse(d)))
-        throw new BadRequestException('from and to must be YYYY-MM-DD');
+        throw appError(
+          BadRequestException,
+          'REPORT_FROM_AND_TO_MUST_BE_YYYY',
+          'from and to must be YYYY-MM-DD',
+        );
     }
     if (to < from)
-      throw new BadRequestException('"to" cannot be before "from"');
+      throw appError(
+        BadRequestException,
+        'REPORT_TO_CANNOT_BE_BEFORE_FROM',
+        '"to" cannot be before "from"',
+      );
     if (Date.parse(to) - Date.parse(from) > 366 * 86_400_000)
-      throw new BadRequestException('Choose a range of at most one year');
+      throw appError(
+        BadRequestException,
+        'REPORT_CHOOSE_RANGE_OF_AT_MOST_ONE',
+        'Choose a range of at most one year',
+      );
 
     const tz = await this.time.tzForBranch(branchId);
     const range = zonedRange(from, to, tz);

@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { StatusNote, useNoteToast } from "@/components/ui/status-note";
-
 import { useI18n } from "@/lib/i18n/context";
 import {
   templateUrl,

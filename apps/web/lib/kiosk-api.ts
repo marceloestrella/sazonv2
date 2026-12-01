@@ -4,6 +4,7 @@
 // leave a customer staring at a spinner forever.
 
 import type { KioskServiceType } from "@nodedr-restaurant/types";
+import { localizedBackendMessage } from "@/lib/api-error";
 
 export interface KioskModifier {
   id: string;
@@ -94,9 +95,10 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const body = (await res.json().catch(() => ({}))) as {
     message?: string;
     code?: string;
+    params?: Record<string, string | number>;
     unavailableItemIds?: string[];
   };
-  const message = typeof body.message === "string" ? body.message : "Request failed";
+  const message = localizedBackendMessage(body) || "Request failed";
   if (res.status === 404) throw new KioskApiError("notFound", message);
   if (res.status === 429) throw new KioskApiError("rate", message);
   if (res.status === 409 && body.code === "ITEM_UNAVAILABLE") {

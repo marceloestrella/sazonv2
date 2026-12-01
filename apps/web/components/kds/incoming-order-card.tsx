@@ -7,7 +7,6 @@ import { Card } from "@/components/ui/card";
 import { StatusNote, useNoteToast } from "@/components/ui/status-note";
 import { ReasonDialog } from "@/components/orders/reason-dialog";
 import { useAcceptIncoming, useDeclineIncoming, type IncomingOrder } from "@/hooks/use-kds";
-
 import { useI18n } from "@/lib/i18n/context";
 import { apiErrorMessage } from "@/lib/api-error";
 

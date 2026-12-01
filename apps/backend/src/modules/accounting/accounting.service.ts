@@ -9,6 +9,7 @@ import { BranchTimeService } from '../../common/services/branch-time.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { expectedCash, gstSummary, round2 } from './accounting.calc';
 
+import { appError } from '../../common/errors/app-error';
 const dayStart = (d: string) => new Date(`${d}T00:00:00.000Z`);
 const dayAfter = (d: string) => new Date(dayStart(d).getTime() + 86_400_000);
 
@@ -47,14 +48,21 @@ export class AccountingService {
     const expense = await this.prisma.expense.findFirst({
       where: { id, branchId },
     });
-    if (!expense) throw new NotFoundException('Expense not found');
+    if (!expense)
+      throw appError(
+        NotFoundException,
+        'ACCT_EXPENSE_NOT_FOUND',
+        'Expense not found',
+      );
     const closed = await this.prisma.cashClosing.findUnique({
       where: {
         branchId_businessDate: { branchId, businessDate: expense.spentOn },
       },
     });
     if (closed && expense.paidFromCash)
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'ACCT_DAY_IS_ALREADY_CLOSED_CASH_COUNT',
         'That day is already closed — the cash count includes this expense',
       );
     await this.prisma.expense.delete({ where: { id } });
@@ -115,7 +123,12 @@ export class AccountingService {
         },
       },
     });
-    if (existing) throw new BadRequestException('This day is already closed');
+    if (existing)
+      throw appError(
+        BadRequestException,
+        'ACCT_DAY_IS_ALREADY_CLOSED',
+        'This day is already closed',
+      );
     const p = await this.closingPreview(
       branchId,
       dto.businessDate,

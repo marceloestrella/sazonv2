@@ -27,7 +27,6 @@ import {
   useWaitlist,
 } from "@/hooks/use-waitlist";
 import type { RestaurantTable } from "@/hooks/use-tables";
-
 import { useI18n } from "@/lib/i18n/context";
 import { apiErrorMessage } from "@/lib/api-error";
 

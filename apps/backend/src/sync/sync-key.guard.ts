@@ -8,6 +8,7 @@ import { timingSafeEqual } from 'crypto';
 import type { Request } from 'express';
 import { SyncService } from './sync.service';
 
+import { appError } from '../common/errors/app-error';
 /** Machine-to-machine auth for /v1/sync-peer/*: shared SYNC_API_KEY. */
 @Injectable()
 export class SyncKeyGuard implements CanActivate {
@@ -18,11 +19,11 @@ export class SyncKeyGuard implements CanActivate {
     const given = String(req.headers['x-sync-key'] ?? '');
     const s = await this.sync.state();
     if (s.role !== 'server' || !s.apiKey || !given)
-      throw new UnauthorizedException();
+      throw appError(UnauthorizedException, 'SYNC_KEY_INVALID', 'Unauthorized');
     const a = Buffer.from(given);
     const b = Buffer.from(s.apiKey);
     if (a.length !== b.length || !timingSafeEqual(a, b))
-      throw new UnauthorizedException();
+      throw appError(UnauthorizedException, 'SYNC_KEY_INVALID', 'Unauthorized');
     return true;
   }
 }

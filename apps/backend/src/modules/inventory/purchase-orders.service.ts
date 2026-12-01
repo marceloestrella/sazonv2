@@ -10,6 +10,7 @@ import type {
 import { PrismaService } from '../../prisma/prisma.service';
 import { round2 } from '../../common/money';
 
+import { appError } from '../../common/errors/app-error';
 const NEXT_STATUS: Record<PurchaseOrderStatus, PurchaseOrderStatus[]> = {
   DRAFT: ['SENT', 'CANCELLED'],
   SENT: ['CANCELLED'], // PARTIALLY_RECEIVED/RECEIVED are set by GoodsReceiptsService, not manually
@@ -49,7 +50,12 @@ export class PurchaseOrdersService {
         },
       },
     });
-    if (!po) throw new NotFoundException('Purchase order not found');
+    if (!po)
+      throw appError(
+        NotFoundException,
+        'INV_PURCHASE_ORDER_NOT_FOUND',
+        'Purchase order not found',
+      );
     return po;
   }
 
@@ -62,14 +68,20 @@ export class PurchaseOrdersService {
       where: { id: dto.supplierId, branchId },
     });
     if (!supplier)
-      throw new BadRequestException('Supplier not found in this branch');
+      throw appError(
+        BadRequestException,
+        'INV_SUPPLIER_NOT_FOUND_IN_BRANCH',
+        'Supplier not found in this branch',
+      );
 
     const ingredientIds = dto.items.map((i) => i.ingredientId);
     const ingredientCount = await this.prisma.ingredient.count({
       where: { id: { in: ingredientIds }, branchId },
     });
     if (ingredientCount !== new Set(ingredientIds).size) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'INV_ONE_OR_MORE_INGREDIENTS_NOT_FOUND',
         'One or more ingredients not found in this branch',
       );
     }
@@ -108,8 +120,11 @@ export class PurchaseOrdersService {
     const po = await this.getPurchaseOrder(branchId, id);
     const allowed = NEXT_STATUS[po.status];
     if (!allowed.includes(status)) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'INV_CANNOT_MOVE_PURCHASE_ORDER_FROM_TO',
         `Cannot move purchase order from ${po.status} to ${status}`,
+        { from: po.status, to: status },
       );
     }
     return this.prisma.purchaseOrder.update({

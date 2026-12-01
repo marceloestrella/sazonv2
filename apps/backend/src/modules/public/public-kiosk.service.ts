@@ -10,6 +10,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { OrdersService } from '../orders/orders.service';
 import { PublicMenuService } from './public-menu.service';
 
+import { appError } from '../../common/errors/app-error';
 const SERVICE_LABEL = { DINE_IN: 'Dine-in', TAKEAWAY: 'Takeaway' } as const;
 const MAX_ORDER_ATTEMPTS = 3;
 
@@ -31,14 +32,22 @@ export class PublicKioskService {
   private async resolveBranch(kioskToken: string) {
     // A short/garbage token can never match; avoids a pointless query.
     if (!/^[a-f0-9]{32}$/.test(kioskToken)) {
-      throw new NotFoundException('This kiosk is not available');
+      throw appError(
+        NotFoundException,
+        'KIOSK_IS_NOT_AVAILABLE',
+        'This kiosk is not available',
+      );
     }
     const branch = await this.prisma.branch.findUnique({
       where: { kioskToken },
       include: { restaurant: true },
     });
     if (!branch || !branch.isActive) {
-      throw new NotFoundException('This kiosk is not available');
+      throw appError(
+        NotFoundException,
+        'KIOSK_IS_NOT_AVAILABLE',
+        'This kiosk is not available',
+      );
     }
     return branch;
   }
@@ -69,7 +78,11 @@ export class PublicKioskService {
       (dto.serviceType === 'DINE_IN' && !branch.kioskDineInEnabled) ||
       (dto.serviceType === 'TAKEAWAY' && !branch.kioskTakeawayEnabled)
     ) {
-      throw new BadRequestException('That service option is not available');
+      throw appError(
+        BadRequestException,
+        'KIOSK_SERVICE_OPTION_IS_NOT_AVAILABLE',
+        'That service option is not available',
+      );
     }
 
     // Retry of a submit we already completed: hand back the same order.
@@ -143,12 +156,13 @@ export class PublicKioskService {
       return !m || !m.isActive || !m.category.isActive;
     });
     if (unavailable.length > 0) {
-      throw new ConflictException({
-        statusCode: 409,
-        code: 'ITEM_UNAVAILABLE',
-        message: 'Some items are no longer available',
-        unavailableItemIds: unavailable,
-      });
+      throw appError(
+        ConflictException,
+        'ITEM_UNAVAILABLE',
+        'Some items are no longer available',
+        undefined,
+        { unavailableItemIds: unavailable },
+      );
     }
   }
 
@@ -161,7 +175,9 @@ export class PublicKioskService {
       orderBy: { userId: 'asc' },
     });
     if (!link) {
-      throw new NotFoundException(
+      throw appError(
+        NotFoundException,
+        'KIOSK_BRANCH_HAS_NO_STAFF_TO_RECEIVE',
         'This branch has no staff to receive the order',
       );
     }

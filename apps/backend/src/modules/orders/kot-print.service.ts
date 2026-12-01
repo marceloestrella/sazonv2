@@ -178,7 +178,12 @@ export class KotPrintService {
           },
         });
         if (err instanceof PrinterNotFoundError) {
-          throw new ServiceUnavailableException(err.message);
+          throw appError(
+            ServiceUnavailableException,
+            'KOT_PRINTER_NOT_FOUND',
+            err.message,
+            { detail: err.message },
+          );
         }
         throw appError(
           ServiceUnavailableException,

@@ -6,6 +6,7 @@ import {
   Logger,
 } from '@nestjs/common';
 
+import { appError } from '../common/errors/app-error';
 export interface VersionInfo {
   currentVersion: string;
   latestVersion: string | null;
@@ -97,17 +98,27 @@ export class UpdateService {
   // Docker network, only with UPDATER_TOKEN, and only ever swaps the image
   // tag of the two app containers it is told to manage. It answers 202 right
   // away and carries on in the background (restarting this very container).
-  async applyUpdate(): Promise<{ status: string; message: string }> {
+  async applyUpdate(): Promise<{
+    status: string;
+    message: string;
+    code: string;
+  }> {
     const base = (process.env.UPDATER_URL ?? '').trim().replace(/\/$/, '');
     if (!base) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'SYSTEM_INSTALL_HAS_NO_UPDATER_UPDATE_APP',
         'This install has no updater. Update the app the way you installed it.',
       );
     }
     this.cache = null; // force a fresh look at the latest version
     const info = await this.checkForUpdate();
     if (!info.updateAvailable || !info.latestVersion) {
-      throw new ConflictException('You are already on the latest version');
+      throw appError(
+        ConflictException,
+        'SYSTEM_YOU_ARE_ALREADY_ON_LATEST_VERSION',
+        'You are already on the latest version',
+      );
     }
 
     let res: Response;
@@ -124,19 +135,26 @@ export class UpdateService {
         signal: AbortSignal.timeout(10000),
       });
     } catch (err) {
-      throw new InternalServerErrorException(
+      throw appError(
+        InternalServerErrorException,
+        'SYSTEM_COULD_NOT_REACH_UPDATER',
         `could not reach the updater: ${err instanceof Error ? err.message : String(err)}`,
+        { detail: err instanceof Error ? err.message : String(err) },
       );
     }
     if (!res.ok) {
       const body = (await res.json().catch(() => ({}))) as { error?: string };
-      throw new InternalServerErrorException(
+      throw appError(
+        InternalServerErrorException,
+        'SYSTEM_UPDATER_REFUSED',
         `updater refused: ${body.error ?? res.status}`,
+        { detail: body.error ?? res.status },
       );
     }
 
     return {
       status: 'update started',
+      code: 'SYSTEM_UPDATE_STARTED',
       message:
         'The application is updating and will restart shortly. This page will reload when it is back.',
     };

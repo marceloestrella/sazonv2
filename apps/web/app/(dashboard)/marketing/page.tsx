@@ -15,7 +15,6 @@ import {
   useMarketingActions,
   usePromotions,
 } from "@/hooks/use-marketing";
-
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { tGlobal, useI18n } from "@/lib/i18n/context";

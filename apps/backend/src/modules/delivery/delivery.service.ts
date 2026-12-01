@@ -13,6 +13,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { RealtimeGateway } from '../../realtime/realtime.gateway';
 import { WebhooksService } from '../webhooks/webhooks.service';
 
+import { appError } from '../../common/errors/app-error';
 // Forward-only lifecycle; FAILED is reachable from any open state.
 const NEXT: Record<DeliveryStatusDto, DeliveryStatusDto[]> = {
   UNASSIGNED: ['ASSIGNED', 'FAILED'],
@@ -67,7 +68,12 @@ export class DeliveryService {
     const zone = await this.prisma.deliveryZone.findFirst({
       where: { id, branchId },
     });
-    if (!zone) throw new NotFoundException('Delivery zone not found');
+    if (!zone)
+      throw appError(
+        NotFoundException,
+        'DELIVERY_ZONE_NOT_FOUND',
+        'Delivery zone not found',
+      );
     return zone;
   }
 
@@ -87,8 +93,11 @@ export class DeliveryService {
       select: { name: true },
     });
     if (clash)
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'DELIVERY_PINCODE_IS_ALREADY_COVERED_BY_ZONE',
         `A pincode is already covered by the zone "${clash.name}"`,
+        { name: clash.name },
       );
   }
 
@@ -164,7 +173,9 @@ export class DeliveryService {
   async assignDriver(branchId: string, orderId: string, driverId: string) {
     const order = await this.getDelivery(branchId, orderId);
     if (!['UNASSIGNED', 'ASSIGNED'].includes(order.deliveryStatus ?? ''))
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'DELIVERY_CAN_NO_LONGER_BE_REASSIGNED',
         'This delivery can no longer be reassigned',
       );
     const driver = await this.prisma.user.findFirst({
@@ -172,7 +183,11 @@ export class DeliveryService {
       select: { id: true },
     });
     if (!driver)
-      throw new BadRequestException('Driver not found for this branch');
+      throw appError(
+        BadRequestException,
+        'DELIVERY_DRIVER_NOT_FOUND_FOR_BRANCH',
+        'Driver not found for this branch',
+      );
     const saved = await this.save(branchId, orderId, {
       driverId,
       deliveryStatus: 'ASSIGNED',
@@ -201,9 +216,18 @@ export class DeliveryService {
     const order = await this.getDelivery(branchId, orderId);
     const current: DeliveryStatusDto = order.deliveryStatus ?? 'UNASSIGNED';
     if (!NEXT[current].includes(status))
-      throw new BadRequestException(`Cannot move from ${current} to ${status}`);
+      throw appError(
+        BadRequestException,
+        'DELIVERY_CANNOT_MOVE_FROM_TO',
+        `Cannot move from ${current} to ${status}`,
+        { current, to: status },
+      );
     if (status === 'PICKED_UP' && !order.driverId)
-      throw new BadRequestException('Assign a driver first');
+      throw appError(
+        BadRequestException,
+        'DELIVERY_ASSIGN_DRIVER_FIRST',
+        'Assign a driver first',
+      );
     return this.save(branchId, orderId, {
       deliveryStatus: status,
       ...(status === 'UNASSIGNED' ? { driverId: null } : {}),
@@ -219,7 +243,12 @@ export class DeliveryService {
     const order = await this.prisma.order.findFirst({
       where: { id: orderId, branchId, type: 'DELIVERY' },
     });
-    if (!order) throw new NotFoundException('Delivery order not found');
+    if (!order)
+      throw appError(
+        NotFoundException,
+        'DELIVERY_ORDER_NOT_FOUND',
+        'Delivery order not found',
+      );
     return order;
   }
 

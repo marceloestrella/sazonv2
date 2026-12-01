@@ -9,6 +9,7 @@ import type {
 } from '@nodedr-restaurant/types';
 import { PrismaService } from '../../prisma/prisma.service';
 
+import { appError } from '../../common/errors/app-error';
 const NEXT_STATUS: Record<PurchaseRequestStatus, PurchaseRequestStatus[]> = {
   DRAFT: ['PENDING_APPROVAL'],
   PENDING_APPROVAL: ['APPROVED', 'REJECTED'],
@@ -42,7 +43,12 @@ export class PurchaseRequestsService {
         approvedBy: { select: { id: true, name: true } },
       },
     });
-    if (!request) throw new NotFoundException('Purchase request not found');
+    if (!request)
+      throw appError(
+        NotFoundException,
+        'INV_PURCHASE_REQUEST_NOT_FOUND',
+        'Purchase request not found',
+      );
     return request;
   }
 
@@ -56,7 +62,9 @@ export class PurchaseRequestsService {
       where: { id: { in: ingredientIds }, branchId },
     });
     if (ingredientCount !== new Set(ingredientIds).size) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'INV_ONE_OR_MORE_INGREDIENTS_NOT_FOUND',
         'One or more ingredients not found in this branch',
       );
     }
@@ -90,8 +98,11 @@ export class PurchaseRequestsService {
     const request = await this.getPurchaseRequest(branchId, id);
     const allowed = NEXT_STATUS[request.status];
     if (!allowed.includes(status)) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'INV_CANNOT_MOVE_PURCHASE_REQUEST_FROM_TO',
         `Cannot move purchase request from ${request.status} to ${status}`,
+        { from: request.status, to: status },
       );
     }
     return this.prisma.purchaseRequest.update({

@@ -15,7 +15,6 @@ import {
   useRiderMe,
   type RiderCard,
 } from "@/hooks/use-rider";
-
 import { useI18n } from "@/lib/i18n/context";
 import { isNativeApp, plugin } from "@/lib/native";
 import { apiErrorMessage } from "@/lib/api-error";

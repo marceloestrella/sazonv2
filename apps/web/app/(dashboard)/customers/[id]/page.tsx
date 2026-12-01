@@ -15,7 +15,6 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBranch } from "@/hooks/use-branch";
 import { useCustomer, useDeleteCustomer } from "@/hooks/use-customers";
-
 import { formatCurrency } from "@/lib/format";
 import { apiErrorMessage } from "@/lib/api-error";
 

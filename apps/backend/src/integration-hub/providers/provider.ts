@@ -48,6 +48,9 @@ export interface TestResult {
   /** Hub status this result maps to. */
   status: 'CONNECTED' | 'PENDING_CONFIGURATION' | 'AUTH_EXPIRED' | 'SYNC_ERROR';
   message: string;
+  /** Translation code for `message` (clients fall back to the message). */
+  code?: string;
+  params?: Record<string, string | number>;
 }
 
 export interface IntegrationProvider {

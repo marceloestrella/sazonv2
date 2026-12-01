@@ -9,7 +9,6 @@ import {
   useUpdateTableLayout,
   type RestaurantTable,
 } from "@/hooks/use-tables";
-
 import { cn } from "@/lib/utils";
 import { TableShapeIcon } from "./table-shape-icon";
 import { useI18n } from "@/lib/i18n/context";

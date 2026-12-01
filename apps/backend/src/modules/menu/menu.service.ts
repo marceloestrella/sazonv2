@@ -11,6 +11,7 @@ import type {
 import { AuditService } from '../../audit/audit.service';
 import { PrismaService } from '../../prisma/prisma.service';
 
+import { appError } from '../../common/errors/app-error';
 @Injectable()
 export class MenuService {
   constructor(
@@ -51,7 +52,12 @@ export class MenuService {
     const category = await this.prisma.menuCategory.findFirst({
       where: { id, branchId },
     });
-    if (!category) throw new NotFoundException('Category not found');
+    if (!category)
+      throw appError(
+        NotFoundException,
+        'MENU_CATEGORY_NOT_FOUND',
+        'Category not found',
+      );
   }
 
   // --- Kitchen stations -----------------------------------------------------
@@ -91,7 +97,12 @@ export class MenuService {
         },
       },
     });
-    if (!item) throw new NotFoundException('Menu item not found');
+    if (!item)
+      throw appError(
+        NotFoundException,
+        'ORDER_MENU_ITEM_NOT_FOUND',
+        'Menu item not found',
+      );
     return item;
   }
 
@@ -169,7 +180,12 @@ export class MenuService {
   async bulkPriceChange(
     branchId: string,
     userId: string,
-    input: { percent: number; categoryId?: string; roundToWhole: boolean; preview: boolean },
+    input: {
+      percent: number;
+      categoryId?: string;
+      roundToWhole: boolean;
+      preview: boolean;
+    },
   ) {
     const { percent, categoryId, roundToWhole, preview } = input;
     const items = await this.prisma.menuItem.findMany({
@@ -188,13 +204,18 @@ export class MenuService {
       halfBefore: i.halfPrice == null ? null : Number(i.halfPrice),
       halfAfter: i.halfPrice == null ? null : move(Number(i.halfPrice)),
     }));
-    const changed = changes.filter((c) => c.before !== c.after || c.halfBefore !== c.halfAfter);
+    const changed = changes.filter(
+      (c) => c.before !== c.after || c.halfBefore !== c.halfAfter,
+    );
     if (!preview && changed.length > 0) {
       await this.prisma.$transaction(
         changed.map((c) =>
           this.prisma.menuItem.update({
             where: { id: c.id },
-            data: { price: c.after, ...(c.halfAfter != null ? { halfPrice: c.halfAfter } : {}) },
+            data: {
+              price: c.after,
+              ...(c.halfAfter != null ? { halfPrice: c.halfAfter } : {}),
+            },
           }),
         ),
       );
@@ -203,14 +224,21 @@ export class MenuService {
         action: 'menu_item.bulk_price_changed',
         entity: 'MenuItem',
         entityId: branchId,
-        metadata: { percent, categoryId: categoryId ?? null, roundToWhole, count: changed.length },
+        metadata: {
+          percent,
+          categoryId: categoryId ?? null,
+          roundToWhole,
+          count: changed.length,
+        },
       });
     }
     return {
       applied: !preview,
       count: changed.length,
       total: items.length,
-      sample: changed.slice(0, 5).map((c) => ({ name: c.name, before: c.before, after: c.after })),
+      sample: changed
+        .slice(0, 5)
+        .map((c) => ({ name: c.name, before: c.before, after: c.after })),
     };
   }
 
@@ -223,7 +251,9 @@ export class MenuService {
       where: { id: { in: modifierGroupIds }, branchId },
     });
     if (count !== new Set(modifierGroupIds).size) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'MENU_ONE_OR_MORE_MODIFIER_GROUPS_ARE',
         'One or more modifier groups are invalid for this branch',
       );
     }
@@ -285,7 +315,12 @@ export class MenuService {
     const group = await this.prisma.modifierGroup.findFirst({
       where: { id, branchId },
     });
-    if (!group) throw new NotFoundException('Modifier group not found');
+    if (!group)
+      throw appError(
+        NotFoundException,
+        'MENU_MODIFIER_GROUP_NOT_FOUND',
+        'Modifier group not found',
+      );
   }
 
   // --- Combo meals -----------------------------------------------------------
@@ -297,7 +332,9 @@ export class MenuService {
   ) {
     await this.getItem(branchId, comboItemId);
     if (components.some((c) => c.componentItemId === comboItemId)) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'MENU_COMBO_CANNOT_INCLUDE_ITSELF_AS_COMPONENT',
         'A combo cannot include itself as a component',
       );
     }
@@ -307,7 +344,9 @@ export class MenuService {
         where: { id: { in: componentIds }, branchId },
       });
       if (count !== new Set(componentIds).size) {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'MENU_ONE_OR_MORE_COMBO_COMPONENTS_ARE',
           'One or more combo components are invalid for this branch',
         );
       }

@@ -6,6 +6,7 @@ import {
 import { PrismaService } from '../../prisma/prisma.service';
 import { round2 } from '../../common/money';
 
+import { appError } from '../../common/errors/app-error';
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 /** Parses one CSV line honouring double-quoted cells. */
@@ -61,7 +62,11 @@ export function parseStatement(csv: string) {
     .split(/\r?\n/)
     .filter((l) => l.trim());
   if (lines.length < 2)
-    throw new BadRequestException('The statement has no rows');
+    throw appError(
+      BadRequestException,
+      'ACCT_STATEMENT_HAS_NO_ROWS',
+      'The statement has no rows',
+    );
   const head = parseCsvLine(lines[0]).map((h) => h.toLowerCase());
   const find = (...names: string[]) =>
     head.findIndex((h) => names.some((n) => h.includes(n)));
@@ -72,7 +77,9 @@ export function parseStatement(csv: string) {
   const iDebit = find('debit', 'withdrawal');
   const iCredit = find('credit', 'deposit');
   if (iDate < 0 || iDesc < 0 || (iAmount < 0 && iDebit < 0 && iCredit < 0))
-    throw new BadRequestException(
+    throw appError(
+      BadRequestException,
+      'ACCT_STATEMENT_NEEDS_DATE_DESCRIPTION_AND_AMOUNT',
       'Statement needs date, description and amount (or debit/credit) columns',
     );
   const rows: {
@@ -112,9 +119,18 @@ export class LedgerService {
     dto: { month: string; category: string; amount: number },
   ) {
     if (!MONTH.test(dto.month))
-      throw new BadRequestException('Month must look like 2026-10');
+      throw appError(
+        BadRequestException,
+        'ACCT_MONTH_MUST_LOOK_LIKE_2026_10',
+        'Month must look like 2026-10',
+      );
     const category = dto.category.trim();
-    if (!category) throw new BadRequestException('Category is required');
+    if (!category)
+      throw appError(
+        BadRequestException,
+        'ACCT_CATEGORY_IS_REQUIRED',
+        'Category is required',
+      );
     return this.prisma.budget.upsert({
       where: {
         branchId_month_category: { branchId, month: dto.month, category },
@@ -126,7 +142,12 @@ export class LedgerService {
 
   async deleteBudget(branchId: string, id: string) {
     const b = await this.prisma.budget.findFirst({ where: { id, branchId } });
-    if (!b) throw new NotFoundException('Budget not found');
+    if (!b)
+      throw appError(
+        NotFoundException,
+        'ACCT_BUDGET_NOT_FOUND',
+        'Budget not found',
+      );
     await this.prisma.budget.delete({ where: { id } });
     return { ok: true };
   }
@@ -134,7 +155,11 @@ export class LedgerService {
   /** Budget vs actual spend per category for one month. */
   async budgetVsActual(branchId: string, month: string) {
     if (!MONTH.test(month))
-      throw new BadRequestException('Month must look like 2026-10');
+      throw appError(
+        BadRequestException,
+        'ACCT_MONTH_MUST_LOOK_LIKE_2026_10',
+        'Month must look like 2026-10',
+      );
     const [y, m] = month.split('-').map(Number);
     const from = new Date(Date.UTC(y, m - 1, 1));
     const to = new Date(Date.UTC(y, m, 1));
@@ -190,7 +215,11 @@ export class LedgerService {
   async importStatement(branchId: string, csv: string) {
     const { rows, skipped } = parseStatement(csv);
     if (rows.length > 5000)
-      throw new BadRequestException('Import at most 5000 rows at a time');
+      throw appError(
+        BadRequestException,
+        'ACCT_IMPORT_AT_MOST_5000_ROWS_AT',
+        'Import at most 5000 rows at a time',
+      );
     const res = await this.prisma.bankTransaction.createMany({
       data: rows.map((r) => ({
         branchId,
@@ -321,7 +350,12 @@ export class LedgerService {
     const t = await this.prisma.bankTransaction.findFirst({
       where: { id, branchId },
     });
-    if (!t) throw new NotFoundException('Bank transaction not found');
+    if (!t)
+      throw appError(
+        NotFoundException,
+        'ACCT_BANK_TRANSACTION_NOT_FOUND',
+        'Bank transaction not found',
+      );
     return this.prisma.bankTransaction.update({
       where: { id },
       data: { status, expenseId: null },
@@ -333,7 +367,12 @@ export class LedgerService {
     const t = await this.prisma.bankTransaction.findFirst({
       where: { id, branchId },
     });
-    if (!t) throw new NotFoundException('Bank transaction not found');
+    if (!t)
+      throw appError(
+        NotFoundException,
+        'ACCT_BANK_TRANSACTION_NOT_FOUND',
+        'Bank transaction not found',
+      );
     const taken = (
       await this.prisma.bankTransaction.findMany({
         where: { branchId, expenseId: { not: null } },
@@ -361,11 +400,20 @@ export class LedgerService {
       this.prisma.expense.findFirst({ where: { id: expenseId, branchId } }),
     ]);
     if (!t || !e)
-      throw new NotFoundException('Transaction or expense not found');
+      throw appError(
+        NotFoundException,
+        'ACCT_TRANSACTION_OR_EXPENSE_NOT_FOUND',
+        'Transaction or expense not found',
+      );
     const used = await this.prisma.bankTransaction.findFirst({
       where: { branchId, expenseId, NOT: { id } },
     });
-    if (used) throw new BadRequestException('That expense is already matched');
+    if (used)
+      throw appError(
+        BadRequestException,
+        'ACCT_EXPENSE_IS_ALREADY_MATCHED',
+        'That expense is already matched',
+      );
     return this.prisma.bankTransaction.update({
       where: { id },
       data: { status: 'MATCHED', expenseId },

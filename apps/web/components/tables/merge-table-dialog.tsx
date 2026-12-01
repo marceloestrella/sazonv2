@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/dialog";
 import { useMergeOrder, useOpenOrders } from "@/hooks/use-orders";
 import type { RestaurantTable } from "@/hooks/use-tables";
-
 import { formatCurrency } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/context";
 import { apiErrorMessage } from "@/lib/api-error";

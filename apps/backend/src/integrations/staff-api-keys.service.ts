@@ -11,6 +11,7 @@ import type {
 } from '@nodedr-restaurant/types';
 import { PrismaService } from '../prisma/prisma.service';
 
+import { appError } from '../common/errors/app-error';
 const TOKEN_PREFIX = 'ordr_staff_';
 const MAX_ACTIVE_KEYS_PER_USER = 10;
 
@@ -37,8 +38,11 @@ export class StaffApiKeysService {
       where: { userId: actor.id, revokedAt: null },
     });
     if (activeCount >= MAX_ACTIVE_KEYS_PER_USER) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'INTEG_YOU_ALREADY_HAVE_ACTIVE_API_KEYS',
         `You already have ${MAX_ACTIVE_KEYS_PER_USER} active API keys — revoke one before creating another.`,
+        { max: MAX_ACTIVE_KEYS_PER_USER },
       );
     }
 
@@ -75,9 +79,18 @@ export class StaffApiKeysService {
 
   async revoke(actor: SessionUser, id: string) {
     const key = await this.prisma.staffApiKey.findUnique({ where: { id } });
-    if (!key) throw new NotFoundException('API key not found');
+    if (!key)
+      throw appError(
+        NotFoundException,
+        'INTEG_API_KEY_NOT_FOUND',
+        'API key not found',
+      );
     if (key.userId !== actor.id) {
-      throw new ForbiddenException('You can only revoke your own API keys');
+      throw appError(
+        ForbiddenException,
+        'INTEG_YOU_CAN_ONLY_REVOKE_YOUR_OWN',
+        'You can only revoke your own API keys',
+      );
     }
     if (!key.revokedAt) {
       await this.prisma.staffApiKey.update({

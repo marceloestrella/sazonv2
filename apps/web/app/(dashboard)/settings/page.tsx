@@ -39,7 +39,6 @@ import {
   type BranchSettings,
   type RestaurantSettings,
 } from "@/hooks/use-settings";
-
 import { useI18n } from "@/lib/i18n/context";
 import { apiErrorMessage } from "@/lib/api-error";
 

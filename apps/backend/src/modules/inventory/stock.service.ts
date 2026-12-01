@@ -8,6 +8,7 @@ import type { StockAdjustmentDto } from '@nodedr-restaurant/types';
 import { PrismaService } from '../../prisma/prisma.service';
 import { round3 } from '../../common/money';
 
+import { appError } from '../../common/errors/app-error';
 type Tx = Prisma.TransactionClient;
 
 export interface StockConsumptionPortion {
@@ -68,7 +69,12 @@ export class StockService {
     const ingredient = await tx.ingredient.findFirst({
       where: { id: ingredientId, branchId },
     });
-    if (!ingredient) throw new NotFoundException('Ingredient not found');
+    if (!ingredient)
+      throw appError(
+        NotFoundException,
+        'INV_INGREDIENT_NOT_FOUND',
+        'Ingredient not found',
+      );
 
     // Row lock: FIFO batch consumption reads multiple StockBatch rows plus
     // the Ingredient's own currentStock, then writes all of them based on
@@ -98,8 +104,11 @@ export class StockService {
         : Number(ingredient.currentStock);
 
     if (quantity > available && !opts.allowNegative) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'INV_CANNOT_CONSUME_OF_ONLY_IN_STOCK',
         `Cannot consume ${quantity} ${ingredient.unit} of ${ingredient.name} — only ${available} in stock`,
+        { quantity, unit: ingredient.unit, name: ingredient.name, available },
       );
     }
 
@@ -185,7 +194,12 @@ export class StockService {
     const ingredient = await tx.ingredient.findFirst({
       where: { id: ingredientId, branchId },
     });
-    if (!ingredient) throw new NotFoundException('Ingredient not found');
+    if (!ingredient)
+      throw appError(
+        NotFoundException,
+        'INV_INGREDIENT_NOT_FOUND',
+        'Ingredient not found',
+      );
 
     const moves = await tx.stockMovement.findMany({
       where: { orderId: opts.orderId, ingredientId },
@@ -267,11 +281,20 @@ export class StockService {
       const ingredient = await tx.ingredient.findFirst({
         where: { id: ingredientId, branchId },
       });
-      if (!ingredient) throw new NotFoundException('Ingredient not found');
+      if (!ingredient)
+        throw appError(
+          NotFoundException,
+          'INV_INGREDIENT_NOT_FOUND',
+          'Ingredient not found',
+        );
 
       const newStock = round3(Number(ingredient.currentStock) + dto.quantity);
       if (newStock < 0) {
-        throw new BadRequestException('Adjustment would take stock below zero');
+        throw appError(
+          BadRequestException,
+          'INV_ADJUSTMENT_WOULD_TAKE_STOCK_BELOW_ZERO',
+          'Adjustment would take stock below zero',
+        );
       }
 
       await tx.ingredient.update({

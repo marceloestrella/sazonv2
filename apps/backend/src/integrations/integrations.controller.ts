@@ -33,6 +33,7 @@ import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import type { IntegrationKeyContext } from './integrations.service';
 import { IntegrationsService } from './integrations.service';
 
+import { appError } from '../common/errors/app-error';
 // The public REST API an external website's own backend calls as a
 // back end for OrderRestro — list locations, browse a location's menu,
 // place an order, book a table, check status. Authenticated by
@@ -101,7 +102,11 @@ export class IntegrationsController {
     if (idempotencyKey !== undefined) {
       const parsed = integrationIdempotencyKeySchema.safeParse(idempotencyKey);
       if (!parsed.success) {
-        throw new BadRequestException(parsed.error.issues[0].message);
+        throw appError(
+          BadRequestException,
+          'INTEG_IDEMPOTENCY_KEY_INVALID',
+          parsed.error.issues[0].message,
+        );
       }
     }
     return this.integrations.createOrder(
@@ -127,7 +132,11 @@ export class IntegrationsController {
     @Query('include') include?: string,
   ) {
     if (include !== undefined && include !== 'customer') {
-      throw new BadRequestException('include must be "customer"');
+      throw appError(
+        BadRequestException,
+        'INTEG_INCLUDE_MUST_BE_CUSTOMER',
+        'include must be "customer"',
+      );
     }
     return this.integrations.getOrder(
       key,

@@ -12,6 +12,7 @@ import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { AggregatorOrdersService } from './aggregator-orders.service';
 
+import { appError } from '../common/errors/app-error';
 // Deliberately unauthenticated: the caller is an aggregator or a platform's
 // merchant webhook, which has no session. Trust comes from an HMAC signature
 // over the exact bytes received, a 5 minute timestamp window, and per-order
@@ -30,7 +31,8 @@ export class IntegrationHubWebhookController {
     @Headers() headers: Record<string, string>,
     @Req() req: Request & { rawBody?: Buffer },
   ) {
-    if (!req.rawBody) throw new BadRequestException('Empty body');
+    if (!req.rawBody)
+      throw appError(BadRequestException, 'HUB_EMPTY_BODY', 'Empty body');
     return this.svc.receive(
       restaurantId,
       provider,

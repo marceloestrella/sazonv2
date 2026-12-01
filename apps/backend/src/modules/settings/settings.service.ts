@@ -12,6 +12,7 @@ import {
 import { AuditService } from '../../audit/audit.service';
 import { PrismaService } from '../../prisma/prisma.service';
 
+import { appError } from '../../common/errors/app-error';
 @Injectable()
 export class SettingsService {
   constructor(
@@ -58,7 +59,11 @@ export class SettingsService {
       },
     });
     if (!restaurant || !branch) {
-      throw new NotFoundException('Restaurant or branch not found');
+      throw appError(
+        NotFoundException,
+        'SETTINGS_RESTAURANT_OR_BRANCH_NOT_FOUND',
+        'Restaurant or branch not found',
+      );
     }
     return { restaurant, branch };
   }
@@ -71,7 +76,11 @@ export class SettingsService {
       where: { id: branchId, restaurantId },
     });
     if (!restaurant || !branch) {
-      throw new NotFoundException('Restaurant or branch not found');
+      throw appError(
+        NotFoundException,
+        'SETTINGS_RESTAURANT_OR_BRANCH_NOT_FOUND',
+        'Restaurant or branch not found',
+      );
     }
     return { restaurant, branch };
   }
@@ -108,7 +117,9 @@ export class SettingsService {
       const takeaway =
         dto.kioskTakeawayEnabled ?? current?.kioskTakeawayEnabled;
       if (!dineIn && !takeaway) {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'SETTINGS_KIOSK_NEEDS_AT_LEAST_ONE_OF',
           'The kiosk needs at least one of dine-in or takeaway',
         );
       }
@@ -122,7 +133,9 @@ export class SettingsService {
       const host =
         dto.printerHost !== undefined ? dto.printerHost : current?.printerHost;
       if (connection === 'NETWORK' && !host) {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'SETTINGS_ENTER_PRINTER_ADDRESS_IP_OR_HOST',
           'Enter the printer address (IP or host name) for network printing',
         );
       }
@@ -163,7 +176,12 @@ export class SettingsService {
       where: { id: branchId },
       select: { kioskToken: true },
     });
-    if (!branch) throw new NotFoundException('Branch not found');
+    if (!branch)
+      throw appError(
+        NotFoundException,
+        'SETTINGS_BRANCH_NOT_FOUND',
+        'Branch not found',
+      );
     const kioskToken =
       action === 'disable'
         ? null

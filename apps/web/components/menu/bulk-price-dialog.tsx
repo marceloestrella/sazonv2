@@ -7,7 +7,6 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogT
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { StatusNote, useNoteToast } from "@/components/ui/status-note";
-
 import { formatCurrency } from "@/lib/format";
 import { useBulkPrice, type BulkPriceResult, type MenuCategory } from "@/hooks/use-menu";
 import { useI18n } from "@/lib/i18n/context";

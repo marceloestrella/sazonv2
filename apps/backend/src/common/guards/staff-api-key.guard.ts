@@ -13,6 +13,7 @@ import {
 } from '../../auth/effective-permissions';
 import type { AuthenticatedRequest } from '../types/authenticated-request';
 
+import { appError } from '../errors/app-error';
 // Authenticates the MCP server (src/mcp/) via a personal access token
 // (StaffApiKey) instead of the cookie-based Passport JWT session — an AI
 // client has no browser cookie jar. Resolves to the exact same SessionUser
@@ -35,7 +36,9 @@ export class StaffApiKeyGuard implements CanActivate {
       ? header.slice('Bearer '.length).trim()
       : null;
     if (!rawToken) {
-      throw new UnauthorizedException(
+      throw appError(
+        UnauthorizedException,
+        'GUARD_MISSING_AUTHORIZATION_BEARER_API_KEY_HEADER',
         'Missing Authorization: Bearer <api key> header',
       );
     }
@@ -49,10 +52,18 @@ export class StaffApiKeyGuard implements CanActivate {
     });
 
     if (!key || key.revokedAt) {
-      throw new UnauthorizedException('Invalid or revoked API key');
+      throw appError(
+        UnauthorizedException,
+        'GUARD_INVALID_OR_REVOKED_API_KEY',
+        'Invalid or revoked API key',
+      );
     }
     if (!key.user.isActive) {
-      throw new UnauthorizedException('Staff account is not active');
+      throw appError(
+        UnauthorizedException,
+        'GUARD_STAFF_ACCOUNT_IS_NOT_ACTIVE',
+        'Staff account is not active',
+      );
     }
 
     const sessionUser: SessionUser = {

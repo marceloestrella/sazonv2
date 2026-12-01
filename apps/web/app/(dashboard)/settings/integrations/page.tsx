@@ -22,7 +22,8 @@ import {
 } from "@/hooks/use-integration-hub";
 
 import { tGlobal, useI18n } from "@/lib/i18n/context";
-import { apiErrorMessage } from "@/lib/api-error";
+import { apiErrorMessage, localizedBackendMessage } from "@/lib/api-error";
+import { localizeIntegrationLog } from "@/lib/integration-log";
 
 // Status is always words plus an icon, never colour alone.
 const STATUS: Record<IntegrationStatus, { key: string; Icon: typeof CheckCircle2; tone: string }> = {
@@ -168,7 +169,7 @@ function ProviderCard({ p, onConfigure }: { p: IntegrationProviderInfo; onConfig
               disabled={!c.enabled || test.isPending}
               onClick={() =>
                 test.mutate(p.key, {
-                  onSuccess: (r) => (r.ok ? toast.success(r.message) : toast.warning(r.message)),
+                  onSuccess: (r) => (r.ok ? toast.success(localizedBackendMessage(r)) : toast.warning(localizedBackendMessage(r))),
                   onError: fail,
                 })
               }
@@ -202,7 +203,7 @@ function ProviderCard({ p, onConfigure }: { p: IntegrationProviderInfo; onConfig
             <li key={l.id} className="flex gap-2 p-2">
               <span className="shrink-0 text-muted-foreground">{new Date(l.createdAt).toLocaleString()}</span>
               <Badge variant="secondary" className="shrink-0">{l.level}</Badge>
-              <span className="min-w-0 break-words text-foreground">{l.message}</span>
+              <span className="min-w-0 break-words text-foreground">{localizeIntegrationLog(l.message, t)}</span>
             </li>
           ))}
         </ul>

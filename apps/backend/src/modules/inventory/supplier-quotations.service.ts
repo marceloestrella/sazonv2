@@ -9,6 +9,7 @@ import type {
 } from '@nodedr-restaurant/types';
 import { PrismaService } from '../../prisma/prisma.service';
 
+import { appError } from '../../common/errors/app-error';
 const NEXT_STATUS: Record<QuotationStatus, QuotationStatus[]> = {
   DRAFT: ['RECEIVED'],
   RECEIVED: ['ACCEPTED', 'REJECTED'],
@@ -43,7 +44,12 @@ export class SupplierQuotationsService {
         createdBy: { select: { id: true, name: true } },
       },
     });
-    if (!quotation) throw new NotFoundException('Quotation not found');
+    if (!quotation)
+      throw appError(
+        NotFoundException,
+        'INV_QUOTATION_NOT_FOUND',
+        'Quotation not found',
+      );
     return quotation;
   }
 
@@ -83,14 +89,20 @@ export class SupplierQuotationsService {
       where: { id: dto.supplierId, branchId },
     });
     if (!supplier)
-      throw new BadRequestException('Supplier not found in this branch');
+      throw appError(
+        BadRequestException,
+        'INV_SUPPLIER_NOT_FOUND_IN_BRANCH',
+        'Supplier not found in this branch',
+      );
 
     const ingredientIds = dto.items.map((i) => i.ingredientId);
     const ingredientCount = await this.prisma.ingredient.count({
       where: { id: { in: ingredientIds }, branchId },
     });
     if (ingredientCount !== new Set(ingredientIds).size) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'INV_ONE_OR_MORE_INGREDIENTS_NOT_FOUND',
         'One or more ingredients not found in this branch',
       );
     }
@@ -121,8 +133,11 @@ export class SupplierQuotationsService {
     const quotation = await this.getQuotation(branchId, id);
     const allowed = NEXT_STATUS[quotation.status];
     if (!allowed.includes(status)) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'INV_CANNOT_MOVE_QUOTATION_FROM_TO',
         `Cannot move quotation from ${quotation.status} to ${status}`,
+        { from: quotation.status, to: status },
       );
     }
     return this.prisma.supplierQuotation.update({

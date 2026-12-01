@@ -45,6 +45,7 @@ import {
   type VerifactuEnvironment,
 } from './verifactu.domain';
 
+import { appError } from '../../common/errors/app-error';
 type Tx = Prisma.TransactionClient;
 
 const BATCH = 100;
@@ -126,7 +127,12 @@ export class VerifactuService {
       where: { id: branchId, restaurantId },
       include: { restaurant: true },
     });
-    if (!branch) throw new NotFoundException('Branch not found');
+    if (!branch)
+      throw appError(
+        NotFoundException,
+        'VERIFACTU_BRANCH_NOT_FOUND',
+        'Branch not found',
+      );
     return branch;
   }
 
@@ -196,13 +202,21 @@ export class VerifactuService {
     const branch = await this.branchOrThrow(restaurantId, branchId);
     const prefix = dto.seriesPrefix.trim();
     if (!/^[A-Za-z0-9-]{1,12}$/.test(prefix)) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'VERIFACTU_INVOICE_SERIES_MAY_USE_LETTERS_DIGITS',
         'The invoice series may use letters, digits and "-" (at most 12 characters).',
       );
     }
     if (dto.enabled) {
       const problems = this.problems(branch);
-      if (problems.length) throw new BadRequestException(problems.join(' '));
+      if (problems.length)
+        throw appError(
+          BadRequestException,
+          'VERIFACTU_SETTINGS_PROBLEMS',
+          problems.join(' '),
+          { detail: problems.join(' ') },
+        );
     }
     const existing = await this.prisma.verifactuSettings.findUnique({
       where: { branchId },
@@ -212,7 +226,9 @@ export class VerifactuService {
         where: { branchId },
       });
       if (used > 0)
-        throw new ConflictException(
+        throw appError(
+          ConflictException,
+          'VERIFACTU_SERIES_CANNOT_CHANGE_ONCE_RECORDS_EXIST',
           'The series cannot change once records exist; it would restart the numbering.',
         );
     }
@@ -225,8 +241,11 @@ export class VerifactuService {
       },
     });
     if (clash)
-      throw new ConflictException(
+      throw appError(
+        ConflictException,
+        'VERIFACTU_ANOTHER_BRANCH_WITH_SAME_TAX_ID',
         `Another branch with the same tax ID already uses the series "${prefix}".`,
+        { prefix },
       );
     const data = {
       enabled: dto.enabled,
@@ -264,15 +283,28 @@ export class VerifactuService {
   ) {
     await this.branchOrThrow(restaurantId, branchId);
     if (!password)
-      throw new BadRequestException('Enter the certificate password.');
+      throw appError(
+        BadRequestException,
+        'VERIFACTU_ENTER_CERTIFICATE_PASSWORD',
+        'Enter the certificate password.',
+      );
     let info: { subject: string; expiresAt: Date };
     try {
       info = inspectCertificate(file, password);
     } catch (e) {
-      throw new BadRequestException((e as Error).message);
+      throw appError(
+        BadRequestException,
+        'VERIFACTU_CERTIFICATE_INVALID',
+        (e as Error).message,
+        { detail: (e as Error).message },
+      );
     }
     if (info.expiresAt.getTime() < Date.now())
-      throw new BadRequestException('This certificate has expired.');
+      throw appError(
+        BadRequestException,
+        'VERIFACTU_CERTIFICATE_HAS_EXPIRED',
+        'This certificate has expired.',
+      );
     const existing = await this.prisma.verifactuSettings.findUnique({
       where: { branchId },
     });
@@ -378,7 +410,12 @@ export class VerifactuService {
     try {
       validateAlta(rec);
     } catch (e) {
-      throw new BadRequestException((e as Error).message);
+      throw appError(
+        BadRequestException,
+        'VERIFACTU_RECORD_INVALID',
+        (e as Error).message,
+        { detail: (e as Error).message },
+      );
     }
     const hash = altaHash(rec);
     return tx.verifactuRecord.create({
@@ -427,8 +464,11 @@ export class VerifactuService {
     if (!s?.enabled || order.branch.country !== 'ES') return null;
     const problems = this.problems(order.branch);
     if (problems.length)
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'VERIFACTU_VERI_FACTU_IS_ON_BUT_NOT',
         `VERI*FACTU is on but not ready: ${problems.join(' ')}`,
+        { problems: problems.join(' ') },
       );
     const dup = await tx.verifactuRecord.findFirst({
       where: { orderId, type: 'ALTA', invoiceType: 'F2' },

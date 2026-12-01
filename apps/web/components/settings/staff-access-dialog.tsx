@@ -19,7 +19,6 @@ import { Label } from "@/components/ui/label";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { useRoles } from "@/hooks/use-roles";
 import { useSetPermissionOverrides, type StaffMember } from "@/hooks/use-staff";
-
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/context";

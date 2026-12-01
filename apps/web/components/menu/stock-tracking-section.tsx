@@ -14,7 +14,6 @@ import {
   useTracking,
   type InventoryTracking,
 } from "@/hooks/use-inventory";
-
 import { useI18n } from "@/lib/i18n/context";
 import { apiErrorMessage } from "@/lib/api-error";
 

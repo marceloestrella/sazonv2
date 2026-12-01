@@ -4,6 +4,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { PushService } from '../push/push.service';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
 
+import { appError } from '../common/errors/app-error';
 export interface NotifyPayload {
   type: string;
   title: string;
@@ -96,7 +97,12 @@ export class NotificationsService {
     );
     this.push.sendToUsers(
       recipients.map((r) => r.id),
-      { title: payload.title, body: payload.body, path: this.pathFor(payload), data: { type: payload.type } },
+      {
+        title: payload.title,
+        body: payload.body,
+        path: this.pathFor(payload),
+        data: { type: payload.type },
+      },
     );
   }
 
@@ -157,7 +163,12 @@ export class NotificationsService {
       where: { id, recipientUserId: userId },
       select: { id: true, readAt: true },
     });
-    if (!notification) throw new NotFoundException('Notification not found');
+    if (!notification)
+      throw appError(
+        NotFoundException,
+        'NOTIF_NOTIFICATION_NOT_FOUND',
+        'Notification not found',
+      );
     if (notification.readAt) return notification;
 
     return this.prisma.notification.update({

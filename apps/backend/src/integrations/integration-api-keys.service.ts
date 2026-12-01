@@ -11,6 +11,7 @@ import type {
 import { PrismaService } from '../prisma/prisma.service';
 import { BranchAccessService } from '../common/services/branch-access.service';
 
+import { appError } from '../common/errors/app-error';
 const TOKEN_PREFIX = 'ordr_ext_';
 const MAX_ACTIVE_KEYS_PER_RESTAURANT = 20;
 
@@ -44,8 +45,11 @@ export class IntegrationApiKeysService {
       where: { restaurantId: actor.restaurantId, revokedAt: null },
     });
     if (activeCount >= MAX_ACTIVE_KEYS_PER_RESTAURANT) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'INTEG_RESTAURANT_ALREADY_HAS_ACTIVE_INTEGRATION',
         `This restaurant already has ${MAX_ACTIVE_KEYS_PER_RESTAURANT} active integration keys — revoke one before creating another.`,
+        { max: MAX_ACTIVE_KEYS_PER_RESTAURANT },
       );
     }
 
@@ -100,7 +104,12 @@ export class IntegrationApiKeysService {
     const key = await this.prisma.integrationApiKey.findFirst({
       where: { id, restaurantId: actor.restaurantId },
     });
-    if (!key) throw new NotFoundException('API key not found');
+    if (!key)
+      throw appError(
+        NotFoundException,
+        'INTEG_API_KEY_NOT_FOUND',
+        'API key not found',
+      );
     if (!key.revokedAt) {
       await this.prisma.integrationApiKey.update({
         where: { id },
@@ -120,7 +129,12 @@ export class IntegrationApiKeysService {
     const old = await this.prisma.integrationApiKey.findFirst({
       where: { id, restaurantId: actor.restaurantId, revokedAt: null },
     });
-    if (!old) throw new NotFoundException('API key not found');
+    if (!old)
+      throw appError(
+        NotFoundException,
+        'INTEG_API_KEY_NOT_FOUND',
+        'API key not found',
+      );
     const { raw, hash, lastFour } = this.generateToken();
     const created = await this.prisma.$transaction(async (tx) => {
       const next = await tx.integrationApiKey.create({

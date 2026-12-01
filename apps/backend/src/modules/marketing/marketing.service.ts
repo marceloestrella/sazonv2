@@ -24,6 +24,7 @@ import {
   toMinutes,
 } from './discounts';
 
+import { appError } from '../../common/errors/app-error';
 export interface CheckoutDiscount {
   amount: number;
   couponId?: string;
@@ -56,7 +57,12 @@ export class MarketingService {
     const clash = await this.prisma.coupon.findUnique({
       where: { branchId_code: { branchId, code } },
     });
-    if (clash) throw new BadRequestException('That coupon code already exists');
+    if (clash)
+      throw appError(
+        BadRequestException,
+        'MKT_COUPON_CODE_ALREADY_EXISTS',
+        'That coupon code already exists',
+      );
     return this.prisma.coupon.create({
       data: {
         branchId,
@@ -86,7 +92,12 @@ export class MarketingService {
 
   private async getCoupon(branchId: string, id: string) {
     const c = await this.prisma.coupon.findFirst({ where: { id, branchId } });
-    if (!c) throw new NotFoundException('Coupon not found');
+    if (!c)
+      throw appError(
+        NotFoundException,
+        'MKT_COUPON_NOT_FOUND',
+        'Coupon not found',
+      );
     return c;
   }
 
@@ -123,7 +134,12 @@ export class MarketingService {
     const p = await this.prisma.promotion.findFirst({
       where: { id, branchId },
     });
-    if (!p) throw new NotFoundException('Promotion not found');
+    if (!p)
+      throw appError(
+        NotFoundException,
+        'MKT_PROMOTION_NOT_FOUND',
+        'Promotion not found',
+      );
     return this.prisma.promotion.update({ where: { id }, data: { isActive } });
   }
 
@@ -131,7 +147,12 @@ export class MarketingService {
     const p = await this.prisma.promotion.findFirst({
       where: { id, branchId },
     });
-    if (!p) throw new NotFoundException('Promotion not found');
+    if (!p)
+      throw appError(
+        NotFoundException,
+        'MKT_PROMOTION_NOT_FOUND',
+        'Promotion not found',
+      );
     await this.prisma.promotion.delete({ where: { id } });
     return { ok: true };
   }
@@ -170,7 +191,11 @@ export class MarketingService {
         },
       });
       if (!coupon)
-        throw new BadRequestException('That coupon code is not valid');
+        throw appError(
+          BadRequestException,
+          'MKT_COUPON_CODE_IS_NOT_VALID',
+          'That coupon code is not valid',
+        );
       const result = evaluateCoupon(
         {
           kind: coupon.kind,
@@ -187,7 +212,13 @@ export class MarketingService {
         subtotal,
         now,
       );
-      if (!result.ok) throw new BadRequestException(result.reason);
+      if (!result.ok)
+        throw appError(
+          BadRequestException,
+          result.code,
+          result.reason,
+          result.params,
+        );
       if (result.amount >= best.amount) {
         best = {
           amount: result.amount,
@@ -207,7 +238,11 @@ export class MarketingService {
         AND "isActive" = true
         AND ("usageLimit" IS NULL OR "usedCount" < "usageLimit")`;
     if (updated === 0)
-      throw new ConflictException('This coupon has just been fully used');
+      throw appError(
+        ConflictException,
+        'MKT_COUPON_HAS_JUST_BEEN_FULLY_USED',
+        'This coupon has just been fully used',
+      );
   }
 
   // --- Campaigns -----------------------------------------------------------
@@ -225,7 +260,12 @@ export class MarketingService {
 
   async deleteCampaign(branchId: string, id: string) {
     const c = await this.prisma.campaign.findFirst({ where: { id, branchId } });
-    if (!c) throw new NotFoundException('Campaign not found');
+    if (!c)
+      throw appError(
+        NotFoundException,
+        'MKT_CAMPAIGN_NOT_FOUND',
+        'Campaign not found',
+      );
     await this.prisma.campaign.delete({ where: { id } });
     return { ok: true };
   }
@@ -235,7 +275,12 @@ export class MarketingService {
     const c = await this.prisma.campaign.findFirst({
       where: { id: campaignId, branchId },
     });
-    if (!c) throw new NotFoundException('Campaign not found');
+    if (!c)
+      throw appError(
+        NotFoundException,
+        'MKT_CAMPAIGN_NOT_FOUND',
+        'Campaign not found',
+      );
     const tz = await this.time.tzForBranch(branchId);
     const customers = await this.prisma.customer.findMany({
       where: {
@@ -297,13 +342,21 @@ export class MarketingService {
       campaign.lastSentAt &&
       Date.now() - campaign.lastSentAt.getTime() < 3600_000
     )
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'MKT_CAMPAIGN_WAS_SENT_LESS_THAN_HOUR',
         'This campaign was sent less than an hour ago',
       );
     if (recipients.length === 0)
-      throw new BadRequestException('No customers match this campaign yet');
+      throw appError(
+        BadRequestException,
+        'MKT_NO_CUSTOMERS_MATCH_CAMPAIGN_YET',
+        'No customers match this campaign yet',
+      );
     if (recipients.length > 500)
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'MKT_CAMPAIGN_CAN_REACH_AT_MOST_500',
         'A campaign can reach at most 500 customers at once — narrow the audience',
       );
 
@@ -320,14 +373,22 @@ export class MarketingService {
       data: { lastSentAt: new Date(), lastSentCount: 0 },
     });
     if (reserved.count === 0)
-      throw new BadRequestException('This campaign is already being sent');
+      throw appError(
+        BadRequestException,
+        'MKT_CAMPAIGN_IS_ALREADY_BEING_SENT',
+        'This campaign is already being sent',
+      );
 
     let result: { sent: number; failed: number };
     if (campaign.channel === 'EMAIL') {
       if (!this.email.isConfigured())
         throw await this.releaseAndFail(
           campaign.id,
-          'Email is not set up on this server (SMTP_URL / SMTP_FROM)',
+          appError(
+            BadRequestException,
+            'MKT_EMAIL_NOT_SET_UP',
+            'Email is not set up on this server (SMTP_URL / SMTP_FROM)',
+          ),
         );
       const restaurant = await this.prisma.branch.findUnique({
         where: { id: branchId },
@@ -349,7 +410,12 @@ export class MarketingService {
       if (!hasHook)
         throw await this.releaseAndFail(
           campaign.id,
-          `Sending ${campaign.channel === 'SMS' ? 'SMS' : 'WhatsApp'} needs a webhook subscribed to "campaign.message" (Settings > Webhooks) connected to your messaging service`,
+          appError(
+            BadRequestException,
+            'MKT_CAMPAIGN_NEEDS_WEBHOOK',
+            `Sending ${campaign.channel === 'SMS' ? 'SMS' : 'WhatsApp'} needs a webhook subscribed to "campaign.message" (Settings > Webhooks) connected to your messaging service`,
+            { channel: campaign.channel === 'SMS' ? 'SMS' : 'WhatsApp' },
+          ),
         );
       for (const r of recipients) {
         await this.webhooks.emitForBranch(branchId, 'campaign.message', {
@@ -369,11 +435,11 @@ export class MarketingService {
     return result;
   }
 
-  private async releaseAndFail(campaignId: string, message: string) {
+  private async releaseAndFail(campaignId: string, error: BadRequestException) {
     await this.prisma.campaign.update({
       where: { id: campaignId },
       data: { lastSentAt: null, lastSentCount: null },
     });
-    return new BadRequestException(message);
+    return error;
   }
 }

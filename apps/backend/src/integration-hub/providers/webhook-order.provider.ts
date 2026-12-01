@@ -49,6 +49,8 @@ export class WebhookOrderProvider implements IntegrationProvider {
     return Promise.resolve({
       ok: false,
       status: 'PENDING_CONFIGURATION',
+      code: 'HUB_TEST_WAITING_FIRST_DELIVERY',
+      params: { name: this.name },
       message: `Secret saved. Waiting for the first signed delivery from ${this.name}: send a test order or a "ping" event from the aggregator, and this turns Connected when it arrives.`,
     });
   }

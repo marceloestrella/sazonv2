@@ -19,6 +19,7 @@ import {
 } from './net-guard';
 import { BACKOFF_MS, MAX_ATTEMPTS, signPayload } from './signing';
 
+import { appError } from '../../common/errors/app-error';
 export const WEBHOOK_EVENTS = [
   'order.created',
   'order.paid',
@@ -154,11 +155,18 @@ export class WebhooksService {
       (e) => !(WEBHOOK_EVENTS as readonly string[]).includes(e),
     );
     if (events.length === 0 || unknown.length > 0)
-      throw new BadRequestException(
-        unknown.length
-          ? `Unknown event: ${unknown.join(', ')}`
-          : 'Choose at least one event',
-      );
+      throw unknown.length
+        ? appError(
+            BadRequestException,
+            'WEBHOOK_UNKNOWN_EVENT',
+            `Unknown event: ${unknown.join(', ')}`,
+            { events: unknown.join(', ') },
+          )
+        : appError(
+            BadRequestException,
+            'WEBHOOK_CHOOSE_EVENT',
+            'Choose at least one event',
+          );
     return [...new Set(events)];
   }
 
@@ -166,9 +174,11 @@ export class WebhooksService {
     try {
       await resolveWebhookTarget(url, netOptionsFromEnv());
     } catch (err) {
-      throw new BadRequestException(
-        err instanceof Error ? err.message : 'Invalid URL',
-      );
+      throw err instanceof Error
+        ? appError(BadRequestException, 'WEBHOOK_URL_REJECTED', err.message, {
+            detail: err.message,
+          })
+        : appError(BadRequestException, 'WEBHOOK_URL_INVALID', 'Invalid URL');
     }
   }
 
@@ -176,7 +186,12 @@ export class WebhooksService {
     const e = await this.prisma.webhookEndpoint.findFirst({
       where: { id, restaurantId },
     });
-    if (!e) throw new NotFoundException('Webhook not found');
+    if (!e)
+      throw appError(
+        NotFoundException,
+        'WEBHOOK_NOT_FOUND',
+        'Webhook not found',
+      );
     return e;
   }
 
@@ -224,7 +239,7 @@ export class WebhooksService {
         payload: {
           event: 'test',
           createdAt: new Date().toISOString(),
-          data: { message: 'Hello from OrderRestro' },
+          data: { message: 'Hello from Sazón' },
         },
       },
     });

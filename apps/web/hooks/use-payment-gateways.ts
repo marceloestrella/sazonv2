@@ -108,7 +108,7 @@ export function useGatewayActions() {
     }),
     test: useMutation({
       mutationFn: (v: { provider: string; mode?: GatewayMode }) =>
-        api.post<{ ok: boolean; mode: GatewayMode; message: string }>(`/payment-gateways/${v.provider}/test`, { mode: v.mode }),
+        api.post<{ ok: boolean; mode: GatewayMode; message: string; code?: string; params?: Record<string, string | number> }>(`/payment-gateways/${v.provider}/test`, { mode: v.mode }),
       onSuccess: done,
       onError: done,
     }),

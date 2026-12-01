@@ -23,12 +23,11 @@ import {
   type GatewayPaymentRow,
   type GatewayProvider,
 } from "@/hooks/use-payment-gateways";
-
 import { countryOptions } from "@/lib/countries";
 import { formatCurrency } from "@/lib/format";
 import { fromMinorUnits } from "@/lib/money-units";
 import { tGlobal, useI18n } from "@/lib/i18n/context";
-import { apiErrorMessage } from "@/lib/api-error";
+import { apiErrorMessage, localizedBackendMessage } from "@/lib/api-error";
 
 const LIVE_PHRASE = "ENABLE LIVE PAYMENTS";
 const when = (s: string | null) => (s ? new Date(s).toLocaleString() : tGlobal("settings.paymentGateways.never"));
@@ -163,7 +162,7 @@ function CredentialsForm({ p, country, mode }: { p: GatewayProvider; country: st
               onClick={() =>
                 test.mutate(
                   { provider: p.key, mode },
-                  { onSuccess: (r) => (r.ok ? toast.success(r.message) : toast.error(r.message)), onError: fail },
+                  { onSuccess: (r) => (r.ok ? toast.success(localizedBackendMessage(r)) : toast.error(localizedBackendMessage(r))), onError: fail },
                 )
               }
             >

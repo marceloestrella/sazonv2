@@ -1,4 +1,4 @@
-import { BadRequestException, Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import {
   auditLogListQuerySchema,
@@ -8,6 +8,7 @@ import { Auth } from '../common/decorators/auth.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { AuditService } from './audit.service';
 
+import { validationError } from '../common/errors/app-error';
 @ApiTags('audit-logs')
 @Controller('v1/audit-logs')
 export class AuditController {
@@ -21,10 +22,7 @@ export class AuditController {
   ) {
     const result = auditLogListQuerySchema.safeParse(query);
     if (!result.success) {
-      throw new BadRequestException({
-        message: 'Validation failed',
-        issues: result.error.issues,
-      });
+      throw validationError(result.error.issues);
     }
     return this.auditService.list(user.restaurantId, result.data);
   }

@@ -19,7 +19,6 @@ import {
   usePerformance,
   useShifts,
 } from "@/hooks/use-hr";
-
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/context";

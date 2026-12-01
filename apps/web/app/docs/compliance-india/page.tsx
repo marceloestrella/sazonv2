@@ -24,14 +24,14 @@ export default function ComplianceIndiaPage() {
 
       <DocSection heading="Who is the &ldquo;data fiduciary&rdquo;?">
         <p>
-          Sazón is self-hosted software, not a cloud service hosted by Nodedr Infotech Private Limited
-          Infotech operates on your behalf. When a restaurant deploys
+          Sazón is self-hosted software, not a cloud service hosted by us that
+          operates on your behalf. When a restaurant deploys
           Sazón on its own server, <strong className="text-foreground">
           that restaurant is the Data Fiduciary</strong> under the Digital
           Personal Data Protection Act, 2023 (DPDP Act) for the customer and
           staff personal data it collects through the app — the same way a
           restaurant using a paper register or a locally-run spreadsheet
-          would be. Nodedr Infotech Private Limited does not receive, store, or process that
+          would be. The Sazón developers do not receive, store, or process that
           data on its own infrastructure in a self-hosted deployment.
         </p>
         <p>This has a practical upside: because the entire stack (Postgres, API, and web app) runs on hardware the restaurant controls, data residency and cross-border transfer questions under the DPDP Act are largely avoided by construction — the data simply never leaves the deploying operator&rsquo;s own server unless they choose to move it.</p>

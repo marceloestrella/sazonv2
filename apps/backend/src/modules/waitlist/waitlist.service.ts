@@ -7,6 +7,7 @@ import type { CreateWaitlistEntryDto } from '@nodedr-restaurant/types';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RealtimeGateway } from '../../realtime/realtime.gateway';
 
+import { appError } from '../../common/errors/app-error';
 @Injectable()
 export class WaitlistService {
   constructor(
@@ -35,9 +36,18 @@ export class WaitlistService {
     const entry = await this.prisma.waitlistEntry.findFirst({
       where: { id, branchId },
     });
-    if (!entry) throw new NotFoundException('Waitlist entry not found');
+    if (!entry)
+      throw appError(
+        NotFoundException,
+        'WAITLIST_ENTRY_NOT_FOUND',
+        'Waitlist entry not found',
+      );
     if (entry.status !== 'WAITING') {
-      throw new BadRequestException('Entry is not waiting');
+      throw appError(
+        BadRequestException,
+        'WAITLIST_ENTRY_IS_NOT_WAITING',
+        'Entry is not waiting',
+      );
     }
     // A client-supplied tableId from another branch/restaurant must never
     // be trusted directly — without this check, this write would flip a
@@ -47,7 +57,11 @@ export class WaitlistService {
       select: { id: true },
     });
     if (!table) {
-      throw new BadRequestException('Table is invalid for this branch');
+      throw appError(
+        BadRequestException,
+        'ORDER_TABLE_INVALID',
+        'Table is invalid for this branch',
+      );
     }
 
     const updated = await this.prisma.$transaction(async (tx) => {
@@ -73,7 +87,12 @@ export class WaitlistService {
     const entry = await this.prisma.waitlistEntry.findFirst({
       where: { id, branchId },
     });
-    if (!entry) throw new NotFoundException('Waitlist entry not found');
+    if (!entry)
+      throw appError(
+        NotFoundException,
+        'WAITLIST_ENTRY_NOT_FOUND',
+        'Waitlist entry not found',
+      );
 
     const updated = await this.prisma.waitlistEntry.update({
       where: { id },

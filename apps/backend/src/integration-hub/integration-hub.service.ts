@@ -10,6 +10,7 @@ import { getProvider, listProviders } from './providers/registry';
 import type { IntegrationProvider, TestResult } from './providers/provider';
 import { decryptSecret, encryptSecret } from './secret-box';
 
+import { appError } from '../common/errors/app-error';
 export interface ConnectInput {
   externalAccountId?: string;
   /** Only the fields being set or changed; omitted secrets keep their stored value. */
@@ -27,7 +28,12 @@ export class IntegrationHubService {
 
   private provider(key: string): IntegrationProvider {
     const p = getProvider(key);
-    if (!p) throw new NotFoundException('Unknown integration');
+    if (!p)
+      throw appError(
+        NotFoundException,
+        'HUB_UNKNOWN_INTEGRATION',
+        'Unknown integration',
+      );
     return p;
   }
 
@@ -86,7 +92,12 @@ export class IntegrationHubService {
     const c = await this.prisma.integrationConnection.findUnique({
       where: { restaurantId_provider: { restaurantId, provider: providerKey } },
     });
-    if (!c) throw new NotFoundException('This integration is not set up yet');
+    if (!c)
+      throw appError(
+        NotFoundException,
+        'HUB_INTEGRATION_IS_NOT_SET_UP_YET',
+        'This integration is not set up yet',
+      );
     return c;
   }
 
@@ -100,7 +111,12 @@ export class IntegrationHubService {
     const known = new Set(provider.credentialFields.map((f) => f.key));
     for (const k of Object.keys(input.credentials)) {
       if (!known.has(k)) {
-        throw new BadRequestException(`Unknown credential field "${k}"`);
+        throw appError(
+          BadRequestException,
+          'HUB_UNKNOWN_CREDENTIAL_FIELD',
+          `Unknown credential field "${k}"`,
+          { field: k },
+        );
       }
     }
     const existing = await this.prisma.integrationConnection.findUnique({
@@ -126,7 +142,9 @@ export class IntegrationHubService {
       else merged[k] = v.trim();
     }
     if (merged.webhookSecret && merged.webhookSecret.length < 16) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'HUB_WEBHOOK_SIGNING_SECRET_MUST_BE_AT',
         'The webhook signing secret must be at least 16 characters',
       );
     }
@@ -134,12 +152,22 @@ export class IntegrationHubService {
       .filter((f) => f.required && !merged[f.key])
       .map((f) => f.label);
     if (missing.length) {
-      throw new BadRequestException(`Enter: ${missing.join(', ')}`);
+      throw appError(
+        BadRequestException,
+        'HUB_ENTER',
+        `Enter: ${missing.join(', ')}`,
+        { missing: missing.join(', ') },
+      );
     }
     const accountId =
       input.externalAccountId?.trim() || existing?.externalAccountId || null;
     if (provider.accountIdLabel && !provider.accountIdOptional && !accountId) {
-      throw new BadRequestException(`Enter the ${provider.accountIdLabel}`);
+      throw appError(
+        BadRequestException,
+        'HUB_ENTER_2',
+        `Enter the ${provider.accountIdLabel}`,
+        { accountIdLabel: provider.accountIdLabel },
+      );
     }
 
     const data = {
@@ -201,7 +229,9 @@ export class IntegrationHubService {
     const provider = this.provider(providerKey);
     const c = await this.require(restaurantId, providerKey);
     if (!c.enabled) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'HUB_ENABLE_INTEGRATION_BEFORE_TESTING_IT',
         'Enable this integration before testing it',
       );
     }
@@ -225,7 +255,7 @@ export class IntegrationHubService {
         },
       });
       await this.log(c.id, 'ERROR', 'test', msg);
-      throw new BadRequestException(msg);
+      throw appError(BadRequestException, 'HUB_CREDENTIALS_UNREADABLE', msg);
     }
 
     let result: TestResult;
@@ -241,6 +271,7 @@ export class IntegrationHubService {
         ok: false,
         status: 'SYNC_ERROR' as const,
         message: 'The connection test failed unexpectedly.',
+        code: 'HUB_TEST_FAILED_UNEXPECTEDLY',
       };
     }
     const now = new Date();
@@ -258,6 +289,8 @@ export class IntegrationHubService {
     return {
       ok: result.ok,
       message: result.message,
+      code: result.code,
+      params: result.params,
       connection: this.view(row),
     };
   }

@@ -8,6 +8,7 @@ import type { CreateRoleDto, UpdateRoleDto } from '@nodedr-restaurant/types';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
 
+import { appError } from '../common/errors/app-error';
 const SELECT = {
   id: true,
   name: true,
@@ -132,7 +133,9 @@ export class RolesService {
   async remove(restaurantId: string, actorId: string, id: string) {
     const existing = await this.getForRestaurant(restaurantId, id);
     if (existing.isSystem) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'ROLE_SEEDED_SYSTEM_ROLES_CANNOT_BE_DELETED',
         'Seeded system roles cannot be deleted — create a custom role instead',
       );
     }
@@ -141,8 +144,11 @@ export class RolesService {
       where: { roleId: id },
     });
     if (assignedCount > 0) {
-      throw new ConflictException(
+      throw appError(
+        ConflictException,
+        'ROLE_CANNOT_DELETE_ROLE_STAFF_ACCOUNT_S',
         `Cannot delete this role — ${assignedCount} staff account(s) are still assigned to it`,
+        { assignedCount },
       );
     }
 
@@ -164,7 +170,8 @@ export class RolesService {
       where: { id, restaurantId },
       select: SELECT,
     });
-    if (!role) throw new NotFoundException('Role not found');
+    if (!role)
+      throw appError(NotFoundException, 'ROLE_NOT_FOUND', 'Role not found');
     return role;
   }
 
@@ -177,8 +184,11 @@ export class RolesService {
     if (found.length !== new Set(keys).size) {
       const foundKeys = new Set(found.map((p) => p.key));
       const invalid = keys.filter((key) => !foundKeys.has(key));
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'ROLE_UNKNOWN_PERMISSION_KEY_S',
         `Unknown permission key(s): ${invalid.join(', ')}`,
+        { invalid: invalid.join(', ') },
       );
     }
     return found;
