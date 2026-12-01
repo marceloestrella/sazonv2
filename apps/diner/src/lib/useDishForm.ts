@@ -1,3 +1,4 @@
+import { actionErrorMessage } from './realtime'
 import { useState } from 'react'
 import { useSessionStore } from '../store/session.store'
 import { useUiStore } from '../store/ui.store'
@@ -85,8 +86,9 @@ export function useDishForm(dish: Dish | undefined, onDone: () => void) {
       await hubIncrementCartItem(tableId, { ...payload, key }, payload.qty)
       showToast(`${dish.name} agregado`)
       onDone()
-    } catch {
-      showToast('No se pudo guardar el platillo. Revisa tu conexión.')
+    } catch (err) {
+      console.warn('[Mesa] acción falló —', err)
+      showToast(actionErrorMessage(err, 'No se pudo guardar el platillo. Revisa tu conexión.'))
     }
   }
 

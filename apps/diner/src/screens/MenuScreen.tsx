@@ -1,3 +1,4 @@
+import { actionErrorMessage } from '../lib/realtime'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useSessionStore } from '../store/session.store'
 import { useCartStore } from '../store/cart.store'
@@ -249,8 +250,9 @@ export default function MenuScreen() {
     try {
       await hubIncrementCartItem(tableId, { ...payload, key }, payload.qty)
       showToast(`${dish.name} agregado`)
-    } catch {
-      showToast('No se pudo guardar el platillo. Revisa tu conexión.')
+    } catch (err) {
+      console.warn('[Mesa] acción falló —', err)
+      showToast(actionErrorMessage(err, 'No se pudo guardar el platillo. Revisa tu conexión.'))
     }
   }
 

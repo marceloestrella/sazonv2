@@ -162,7 +162,7 @@ export default function WelcomeScreen() {
               if (!claimCandidate) return
               const candidateId = claimCandidate.id
               setClaimCandidate(null)
-              void completeJoin(name.trim(), candidateId)
+              void completeJoin(claimCandidate.name, candidateId)
             }}
           >
             Sí, soy yo

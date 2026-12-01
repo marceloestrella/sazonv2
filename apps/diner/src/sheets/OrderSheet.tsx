@@ -1,3 +1,4 @@
+import { actionErrorMessage } from '../lib/realtime'
 import { useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Sheet } from '../components/ui/Sheet'
@@ -31,7 +32,7 @@ export function OrderSheet() {
   const update = (item: typeof cart[number], qty: number) => {
     const delta = qty - item.qty
     if (delta === 0) return
-    void hubIncrementCartItem(tableId, item, delta).catch(() => showToast('No se pudo actualizar el carrito.'))
+    void hubIncrementCartItem(tableId, item, delta).catch((err) => { console.warn('[Mesa] acción falló —', err); showToast(actionErrorMessage(err, 'No se pudo actualizar el carrito.')) })
   }
   const count = cart.reduce((n, item) => n + item.qty, 0)
   return <Sheet open={open} onClose={close} label="Tu pedido"><div style={{ padding: '0 18px', display: 'flex', flexDirection: 'column', gap: 14 }}>

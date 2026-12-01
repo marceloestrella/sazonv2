@@ -44,14 +44,17 @@ function harness() {
 }
 
 describe('DinerGateway guest cart ownership and sending', () => {
-  it('rejects AddCartItem and IncrementCartItem for another guest', async () => {
-    const { gateway, client } = harness();
+  it('stores AddCartItem and IncrementCartItem under the socket guest name', async () => {
+    const { gateway, live, client } = harness();
     await expect(
-      gateway.addCartItem(client, [item('Beto'), 'k']),
-    ).resolves.toMatchObject({ ok: false, status: 403 });
+      gateway.addCartItem(client, [item('Beto'), 'k1']),
+    ).resolves.toMatchObject({ ok: true });
     await expect(
-      gateway.incrementCartItem(client, [item('Beto'), 'k', 1]),
-    ).resolves.toMatchObject({ ok: false, status: 403 });
+      gateway.incrementCartItem(client, [item('ANA '), 'k2', 1]),
+    ).resolves.toMatchObject({ ok: true });
+    const cart = live.cart(ctx.sessionId, ctx.guestId);
+    expect(cart).toHaveLength(2);
+    expect(cart.every((entry) => entry.who === 'Ana')).toBe(true);
   });
 
   it('sends only present distinct keys and returns null on an identical retry', async () => {

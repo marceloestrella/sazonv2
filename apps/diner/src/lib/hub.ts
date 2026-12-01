@@ -1,4 +1,4 @@
-import { invoke, isConnected } from './realtime'
+import { hasJoinedCurrentConnection, invoke, setJoinParams } from './realtime'
 import { sig } from './sig'
 import type { CartItem, Round, ToneKey } from '../types'
 
@@ -77,10 +77,6 @@ function toServerItems(items: CartItem[]): ServerCartItemDto[] {
   }))
 }
 
-function ensureConnected(): void {
-  if (!isConnected()) throw new Error('Sin conexión con la mesa')
-}
-
 // ── Table actions ────────────────────────────────────────────
 // The socket is bound to its table by hubJoinTableGroup; the tableId kept in
 // the other signatures is the QR token and only documents the call site.
@@ -92,8 +88,12 @@ export async function hubJoinTableGroup(
   _color: string,
   announce = false,
 ): Promise<void> {
-  if (!isConnected()) return
-  await invoke('JoinTableGroup', { qrToken: tableId, guestId, announce })
+  const params = { qrToken: tableId, guestId }
+  setJoinParams(params)
+  // The connection already joined this table without announcing: only an
+  // announcing join (first arrival) still has something to tell the server.
+  if (!announce && hasJoinedCurrentConnection(params)) return
+  await invoke('JoinTableGroup', { ...params, announce })
 }
 
 // One idempotency key per basket: a retry after a dropped connection gets the
@@ -101,7 +101,6 @@ export async function hubJoinTableGroup(
 const sendKeys = new WeakMap<CartItem[], string>()
 
 export async function hubSendOrder(_tableId: string, items: CartItem[], who: string): Promise<boolean> {
-  ensureConnected()
   let requestId = sendKeys.get(items)
   if (!requestId) {
     requestId = crypto.randomUUID()
@@ -112,17 +111,14 @@ export async function hubSendOrder(_tableId: string, items: CartItem[], who: str
 }
 
 export async function hubGetCart(_tableId?: string): Promise<ServerCartItemDto[]> {
-  ensureConnected()
   return invoke('GetCart')
 }
 
 export async function hubCallWaiter(_tableId: string, reason: string, _guestName: string): Promise<void> {
-  if (!isConnected()) return
   await invoke('CallWaiter', reason)
 }
 
 export async function hubRequestBill(_tableId: string, _guestName: string): Promise<void> {
-  if (!isConnected()) return
   await invoke('RequestBill')
 }
 
@@ -133,23 +129,19 @@ export async function hubRequestPayment(
   method: 'cash' | 'card',
   tipPercent: number,
 ): Promise<void> {
-  ensureConnected()
   await invoke('RequestPayment', { guestNames, method, tipPercent })
 }
 
 export async function hubAddCartItem(_tableId: string, item: CartItem): Promise<void> {
-  ensureConnected()
   const [dto] = toServerItems([item])
   await invoke('AddCartItem', dto, item.key)
 }
 
 export async function hubRemoveCartItem(_tableId: string, key: string): Promise<void> {
-  ensureConnected()
   await invoke('RemoveCartItem', key)
 }
 
 export async function hubIncrementCartItem(_tableId: string, item: CartItem, delta: number): Promise<void> {
-  ensureConnected()
   const [dto] = toServerItems([item])
   await invoke('IncrementCartItem', dto, item.key, delta)
 }

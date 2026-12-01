@@ -184,13 +184,10 @@ export class DinerGateway implements OnGatewayInit, OnGatewayDisconnect {
         ? (body as unknown[])
         : [body];
       const [rawItem, rawKey] = args;
-      const item = dinerCartItemSchema.parse(rawItem);
-      if (item.who.trim() !== ctx.guestName)
-        throw appError(
-          ForbiddenException,
-          'DINER_ONLY_OWN_DISHES',
-          'Solo puedes modificar tus platillos',
-        );
+      const item = {
+        ...dinerCartItemSchema.parse(rawItem),
+        who: ctx.guestName,
+      };
       const key = z.string().min(1).max(500).parse(rawKey);
       this.live.putCartItem(ctx.sessionId, ctx.guestId, key, item);
       this.live.emitGuest(
@@ -211,13 +208,10 @@ export class DinerGateway implements OnGatewayInit, OnGatewayDisconnect {
       const ctx = this.requireCtx(state);
       const args: unknown[] = Array.isArray(body) ? body : [body];
       const [rawItem, rawKey, rawDelta] = args;
-      const item = dinerCartItemSchema.parse(rawItem);
-      if (item.who.trim() !== ctx.guestName)
-        throw appError(
-          ForbiddenException,
-          'DINER_ONLY_OWN_DISHES',
-          'Solo puedes modificar tus platillos',
-        );
+      const item = {
+        ...dinerCartItemSchema.parse(rawItem),
+        who: ctx.guestName,
+      };
       const key = z.string().min(1).max(500).parse(rawKey);
       const delta = z
         .number()

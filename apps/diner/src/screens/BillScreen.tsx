@@ -1,3 +1,4 @@
+import { actionErrorMessage } from '../lib/realtime'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCartStore } from '../store/cart.store'
@@ -72,7 +73,8 @@ export default function BillScreen() {
       showToast('Cuenta solicitada · El mesero va en camino')
       setSheetOpen(false)
     } catch (error) {
-      showToast(error instanceof Error ? error.message : 'No se pudo solicitar la cuenta')
+      console.warn('[Mesa] acción falló —', error)
+      showToast(actionErrorMessage(error, 'No se pudo solicitar la cuenta. Revisa tu conexión.'))
     }
   }
 

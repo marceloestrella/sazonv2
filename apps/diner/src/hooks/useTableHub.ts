@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { getConnection, setReconnectedHandler, startConnection, stopConnection } from '../lib/realtime'
+import { getConnection, setJoinParams, setReconnectedHandler, startConnection, stopConnection } from '../lib/realtime'
 import { hubGetCart, hubJoinTableGroup, serverRoundToLocal } from '../lib/hub'
 import type { ServerCartItemDto } from '../lib/hub'
 import {
@@ -286,6 +286,8 @@ export function useTableHub(enabled = true) {
       const ensured = await ensureGuestId(tableId, myName, MY_COLOR, guestId)
       if (!alive) return
 
+      // Register first: a late connection joins the table by itself.
+      setJoinParams({ qrToken: tableId, guestId: ensured.guestId })
       await startConnection()
       if (!alive) return
 
