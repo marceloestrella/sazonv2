@@ -15,7 +15,8 @@
     "android": {
       "package": "com.sazon.runner",
       "adaptiveIcon": {
-        "backgroundColor": "#17140F"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#6D4AFF"
       }
     },
     "extra": {
@@ -29,6 +30,7 @@
       "expo-font",
       "expo-secure-store",
       "expo-status-bar"
-    ]
+    ],
+    "icon": "./assets/icon.png"
   }
 }

@@ -110,7 +110,7 @@ export default function BillScreen() {
           {MODES.map(([id, label]) => (
             <button key={id} role="tab" type="button" className="tap" aria-selected={mode === id}
               onClick={() => { if (id === 'custom') setPicked(chosenOthers); setMode(id) }}
-              style={{ flex: 1, padding: '10px 4px', border: 'none', borderRadius: 12, cursor: 'pointer', fontFamily: 'inherit', fontWeight: mode === id ? 700 : 600, fontSize: 13, background: mode === id ? 'white' : 'transparent', color: mode === id ? 'var(--ink)' : 'var(--ink-soft)', boxShadow: mode === id ? '0 1px 4px rgb(18 50 37 / 12%)' : 'none' }}>
+              style={{ flex: 1, padding: '10px 4px', border: 'none', borderRadius: 12, cursor: 'pointer', fontFamily: 'inherit', fontWeight: mode === id ? 700 : 600, fontSize: 13, background: mode === id ? 'white' : 'transparent', color: mode === id ? 'var(--ink)' : 'var(--ink-soft)', boxShadow: mode === id ? '0 1px 4px rgb(24 24 27 / 12%)' : 'none' }}>
               {label}
             </button>
           ))}

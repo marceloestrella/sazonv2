@@ -150,7 +150,7 @@ export default function WelcomeScreen() {
 
       <Sheet open={claimCandidate !== null} onClose={() => setClaimCandidate(null)} label="¿Ya estabas en la mesa?">
         <div style={{ padding: '0 22px 6px' }}>
-          <h2 style={{ fontFamily: "'Archivo', sans-serif", fontSize: 24, fontWeight: 800, color: 'var(--ink)', margin: '0 0 4px' }}>
+          <h2 style={{ fontFamily: "'Fredoka', sans-serif", fontSize: 24, fontWeight: 700, color: 'var(--ink)', margin: '0 0 4px' }}>
             Ya hay alguien llamado {claimCandidate?.name} en esta mesa
           </h2>
           <div style={{ fontSize: 14, color: 'var(--ink-soft)' }}>¿Eres tú volviendo a entrar, o son dos personas distintas?</div>

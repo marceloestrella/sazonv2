@@ -29,7 +29,7 @@ export function TableSheet({ open, onClose }: Props) {
     <Sheet open={open} onClose={onClose} label="En la mesa">
       <div style={{ padding: '0 20px 4px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <h2 style={{ fontFamily: "'Archivo', sans-serif", fontSize: 26, fontWeight: 800, color: 'var(--ink)', margin: '0 0 2px' }}>En la Mesa {tableNumber}</h2>
+          <h2 style={{ fontFamily: "'Fredoka', sans-serif", fontSize: 26, fontWeight: 700, color: 'var(--ink)', margin: '0 0 2px' }}>En la Mesa {tableNumber}</h2>
           <div style={{ fontSize: 13.5, color: 'var(--ink-soft)' }}>{table.length} {table.length === 1 ? 'persona' : 'personas'} ordenando</div>
         </div>
         <button
@@ -51,13 +51,13 @@ export function TableSheet({ open, onClose }: Props) {
           return (
             <div key={g.id} style={{ display: 'flex', gap: 12, padding: '12px 0', borderBottom: '1px solid var(--line)' }}>
               {/* avatar con ring dorado para el usuario */}
-              <div style={{ width: 40, height: 40, borderRadius: 999, background: g.color, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: 16, flexShrink: 0, border: isMe ? '2px solid var(--gold)' : '2px solid transparent', boxSizing: 'border-box' }}>
+              <div style={{ width: 40, height: 40, borderRadius: 999, background: g.color, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: 16, flexShrink: 0, border: isMe ? '2px solid var(--gold)' : '2px solid transparent', boxSizing: 'border-box' }}>
                 {g.name.charAt(0).toUpperCase()}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 3 }}>
-                  <span style={{ fontWeight: 800, fontSize: 15.5, color: 'var(--ink)' }}>{isMe ? `${g.name} (tú)` : g.name}</span>
-                  <span style={{ fontWeight: 800, fontSize: 14.5, color: 'var(--ink)' }}>{peso(effectiveTotal)}</span>
+                  <span style={{ fontWeight: 700, fontSize: 15.5, color: 'var(--ink)' }}>{isMe ? `${g.name} (tú)` : g.name}</span>
+                  <span style={{ fontWeight: 700, fontSize: 14.5, color: 'var(--ink)' }}>{peso(effectiveTotal)}</span>
                 </div>
                 {g.items.length === 0 && !isMe ? (
                   <div style={{ fontSize: 12.5, color: 'var(--ink-soft)', fontStyle: 'italic' }}>Aún no ordena</div>

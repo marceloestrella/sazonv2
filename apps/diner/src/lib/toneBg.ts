@@ -1,16 +1,16 @@
 import type { ToneKey } from '../types'
 
 const TONES: Record<ToneKey, [string, string, string, string]> = {
-  rojo:   ['#123225', '#00583F', '#0A794E', '#8DFDCF'],
-  ambar:  ['#125D3E', '#0A794E', '#8DFDCF', '#FEF9E3'],
-  verde:  ['#123225', '#00583F', '#125D3E', '#8DFDCF'],
-  crema:  ['#125D3E', '#0A794E', '#EEF8F7', '#FEF9E3'],
-  chile:  ['#123225', '#00583F', '#0A794E', '#8DFDCF'],
-  mole:   ['#123225', '#125D3E', '#00583F', '#EEF8F7'],
-  fresco: ['#00583F', '#0A794E', '#8DFDCF', '#EEF8F7'],
-  morado: ['#123225', '#125D3E', '#8DFDCF', '#FEF9E3'],
-  dorado: ['#125D3E', '#0A794E', '#8DFDCF', '#FEF9E3'],
-  cacao:  ['#123225', '#00583F', '#125D3E', '#EEF8F7'],
+  rojo:   ['#1E1446', '#6D4AFF', '#FF6B35', '#F0EBFF'],
+  ambar:  ['#2A1B6B', '#6D4AFF', '#FF9A5C', '#FFF0E8'],
+  verde:  ['#20164F', '#5140B8', '#8B78FF', '#E8E2FF'],
+  crema:  ['#2A1B6B', '#6D4AFF', '#F0EBFF', '#FAFAFD'],
+  chile:  ['#3A1741', '#B94348', '#FF6B35', '#FFE5D9'],
+  mole:   ['#1E1446', '#35216A', '#6D4AFF', '#E7DFFF'],
+  fresco: ['#251B5A', '#5140B8', '#A99AFF', '#F0EBFF'],
+  morado: ['#1E1446', '#2A1B6B', '#8B78FF', '#E7DFFF'],
+  dorado: ['#3A2040', '#9B3D40', '#FF8A4C', '#FFF0E8'],
+  cacao:  ['#21173E', '#49326D', '#9A72A8', '#F0E8F2'],
 }
 
 export function toneBg(tone: ToneKey, seed = 0): string {
