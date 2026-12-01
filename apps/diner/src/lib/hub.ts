@@ -98,12 +98,23 @@ export async function hubJoinTableGroup(
 
 // One idempotency key per basket: a retry after a dropped connection gets the
 // same round back instead of sending it to the kitchen twice.
+// crypto.randomUUID only exists in secure contexts (HTTPS/localhost); over a
+// LAN http:// origin it is undefined, so fall back to getRandomValues.
+function newRequestId(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
+  const b = crypto.getRandomValues(new Uint8Array(16))
+  b[6] = (b[6] & 0x0f) | 0x40
+  b[8] = (b[8] & 0x3f) | 0x80
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
+}
+
 const sendKeys = new WeakMap<CartItem[], string>()
 
 export async function hubSendOrder(_tableId: string, items: CartItem[], who: string): Promise<boolean> {
   let requestId = sendKeys.get(items)
   if (!requestId) {
-    requestId = crypto.randomUUID()
+    requestId = newRequestId()
     sendKeys.set(items, requestId)
   }
   const data = await invoke('SendOrder', { items: toServerItems(items), who, requestId, keys: items.map((item) => item.key) })
