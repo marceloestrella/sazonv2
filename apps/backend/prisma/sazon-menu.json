@@ -4069,63 +4069,63 @@
             "id": "kids_drinks",
             "emoji": "🧃",
             "label": "Kid's drinks",
-            "menuGroup": "comida",
+            "menuGroup": "bebida",
             "sortOrder": 10
         },
         {
             "id": "cafe",
             "emoji": "☕",
             "label": "Café",
-            "menuGroup": "comida",
+            "menuGroup": "bebida",
             "sortOrder": 11
         },
         {
             "id": "bebidas",
             "emoji": "🥤",
             "label": "Bebidas",
-            "menuGroup": "comida",
+            "menuGroup": "bebida",
             "sortOrder": 12
         },
         {
             "id": "litros",
             "emoji": "🍹",
             "label": "Litros",
-            "menuGroup": "comida",
+            "menuGroup": "bebida",
             "sortOrder": 13
         },
         {
             "id": "cerveza",
             "emoji": "🍺",
             "label": "Cerveza",
-            "menuGroup": "comida",
+            "menuGroup": "bebida",
             "sortOrder": 14
         },
         {
             "id": "coctel",
             "emoji": "🍸",
             "label": "Coctel",
-            "menuGroup": "comida",
+            "menuGroup": "bebida",
             "sortOrder": 15
         },
         {
             "id": "digestivo",
             "emoji": "🥃",
             "label": "Digestivo",
-            "menuGroup": "comida",
+            "menuGroup": "bebida",
             "sortOrder": 16
         },
         {
             "id": "destilados",
             "emoji": "🥃",
             "label": "Destilados",
-            "menuGroup": "comida",
+            "menuGroup": "bebida",
             "sortOrder": 17
         },
         {
             "id": "vino",
             "emoji": "🍷",
             "label": "Vino",
-            "menuGroup": "comida",
+            "menuGroup": "bebida",
             "sortOrder": 18
         }
     ],
