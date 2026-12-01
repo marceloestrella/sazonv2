@@ -1,7 +1,6 @@
 {
   "layout.appShell.navigation": "Navegación",
   "layout.appShell.openNavigation": "Abrir navegación",
-  "layout.brandFooter.contactSupport": "Contactar a soporte",
   "layout.deleteAccount.cancel": "Cancelar",
   "layout.deleteAccount.connectionError": "No se pudo eliminar la cuenta. Revisa tu conexión e inténtalo de nuevo.",
   "layout.deleteAccount.description": "Se eliminarán tu nombre, teléfono, correo y datos de acceso, y se cerrará tu sesión en todos lados. Las Órdenes y cuentas que atendiste permanecerán en los registros del restaurante, sin tu nombre. Esta acción no se puede deshacer.",

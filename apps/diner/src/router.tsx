@@ -72,7 +72,7 @@ function TableRedirect() {
         setTarget(myName && !switchingTables ? '/menu' : '/welcome')
       })
       .catch(() => {
-        if (active) setTarget('/scan')
+        if (active) setTarget('/scan?invalid=1')
       })
 
     return () => { active = false }

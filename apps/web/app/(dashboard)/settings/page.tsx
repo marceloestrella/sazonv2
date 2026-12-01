@@ -722,16 +722,7 @@ function GeneralSettingsForm({
       </Card>
 
       <p className="text-xs text-muted-foreground">
-        {t("settings.general.openSourceNotice")}{" "}
-        <a
-          className="underline"
-          href="https://github.com/Raktim94/nodedr-restaurant-pos"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          github.com/Raktim94/nodedr-restaurant-pos
-        </a>
-        .
+        {t("settings.general.openSourceNotice")}
       </p>
     </div>
   );

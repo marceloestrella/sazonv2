@@ -12,3 +12,5 @@ dist
 .env.local
 apps/backend/data
 apps/web/public/mesa
+# Bind-mounted runtime data of docker-compose.yml (database, uploads)
+data

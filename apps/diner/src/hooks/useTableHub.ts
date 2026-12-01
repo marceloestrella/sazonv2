@@ -52,7 +52,7 @@ async function ensureGuestId(
 
 export function useTableHub(enabled = true) {
   const myName = useSessionStore((s) => s.myName)
-  const tableId = useSessionStore((s) => s.tableId) || '12'
+  const tableId = useSessionStore((s) => s.tableId)
   const storedGuestId = useSessionStore((s) => s.guestId)
   const guestId = typeof storedGuestId === 'number' ? storedGuestId : null
   const setGuestId = useSessionStore((s) => s.setGuestId)
@@ -96,7 +96,7 @@ export function useTableHub(enabled = true) {
   }, [clearCart, showToast])
 
   useEffect(() => {
-    if (!enabled) return
+    if (!enabled || !tableId) return
     const conn = getConnection()
 
     const onGuestJoined = (guest: Guest) => {

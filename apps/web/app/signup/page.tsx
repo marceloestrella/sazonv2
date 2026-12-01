@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
+import { useEffect } from "react";
 import { StatusNote, useNoteToast } from "@/components/ui/status-note";
 import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
@@ -13,15 +14,22 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { useRegister } from "@/hooks/use-auth";
+import { useSetupStatus } from "@/hooks/use-setup-status";
 import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
 
 export default function SignupPage() {
   const { t } = useI18n();
   const router = useRouter();
+  const { data: setup, isLoading: setupLoading } = useSetupStatus();
   const register = useRegister();
   const { note, clear, toast } = useNoteToast();
   const prefersReducedMotion = useReducedMotion();
+  useEffect(() => {
+    if (!setupLoading && setup?.isSetup && !register.isSuccess && !register.isPending) {
+      router.replace("/login");
+    }
+  }, [register.isPending, register.isSuccess, router, setup?.isSetup, setupLoading]);
   const {
     register: field,
     handleSubmit,
@@ -36,6 +44,8 @@ export default function SignupPage() {
       },
     });
   };
+
+  if (setupLoading || (setup?.isSetup && !register.isSuccess && !register.isPending)) return null;
 
   return (
     <main className="relative flex flex-1 items-center justify-center overflow-hidden bg-background px-4 py-10">

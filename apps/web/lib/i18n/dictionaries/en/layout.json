@@ -1,7 +1,6 @@
 {
   "layout.appShell.navigation": "Navigation",
   "layout.appShell.openNavigation": "Open navigation",
-  "layout.brandFooter.contactSupport": "Contact support",
   "layout.deleteAccount.cancel": "Cancel",
   "layout.deleteAccount.connectionError": "Could not delete the account. Check your connection and try again.",
   "layout.deleteAccount.description": "Your name, phone number, email and login are erased and you are signed out everywhere. Orders and bills you handled stay in the restaurant's records, without your name. This cannot be undone.",

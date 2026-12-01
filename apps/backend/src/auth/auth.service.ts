@@ -198,6 +198,17 @@ export class AuthService {
     const passwordHash = await bcrypt.hash(dto.password, 12);
 
     const owner = await this.prisma.$transaction(async (tx) => {
+      if (process.env.ALLOW_PUBLIC_SIGNUP !== 'true') {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(731942105)`;
+        const restaurantExists = await tx.restaurant.findFirst({
+          select: { id: true },
+        });
+        if (restaurantExists) {
+          throw new ForbiddenException(
+            'Sign-up is closed on this server. Ask the restaurant owner to create your account.',
+          );
+        }
+      }
       const restaurant = await tx.restaurant.create({
         data: { name: dto.restaurantName },
       });
