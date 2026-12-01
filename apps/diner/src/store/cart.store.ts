@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { CartItem } from '../types'
 import { sig } from '../lib/sig'
 import { hubSendOrder } from '../lib/hub'
+import { actionErrorMessage } from '../lib/realtime'
 import { useUiStore } from './ui.store'
 
 let sendTimer: ReturnType<typeof setTimeout> | undefined
@@ -39,9 +40,10 @@ export const useCartStore = create<CartState>()(
       void hubSendOrder(pending.tableId, remaining, pending.who).then((sent) => {
         if (!sent) useUiStore.getState().showToast('Tu pedido ya fue enviado')
         set({ pendingSend: null })
-      }).catch(() => {
+      }).catch((err) => {
+        console.warn('[Mesa] no se pudo enviar el pedido —', err)
         set({ pendingSend: null })
-        useUiStore.getState().showToast('No se pudo enviar el pedido. Tu carrito sigue intacto.')
+        useUiStore.getState().showToast(actionErrorMessage(err, 'No se pudo enviar el pedido. Tu carrito sigue intacto.'))
       })
     }
     return {

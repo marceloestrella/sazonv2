@@ -256,6 +256,7 @@ export function useTableHub(enabled = true) {
     }
   }, [
     enabled,
+    tableId,
     endSession,
     seedRounds,
     showToast,
