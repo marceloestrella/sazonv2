@@ -22,3 +22,9 @@ windows/msix/Launcher/obj/
 
 # Guest table app build, copied in by apps/web/scripts/copy-diner.mjs
 apps/web/public/mesa/
+
+# CodeGraph local index
+.codegraph/
+
+# Playwright output
+apps/diner/test-results/

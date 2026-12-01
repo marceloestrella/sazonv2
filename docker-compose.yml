@@ -1,14 +1,35 @@
+# Sazón — production deploy. This file only PULLS and RUNS pre-built images;
+# it never builds. Images are built separately:
+#
+#   - CI: .github/workflows/docker-publish.yml publishes
+#       ghcr.io/marceloestrella/sazon-{backend,web}
+#     :edge + :sha-<commit> on every push to master, :<version> + :latest on a vX.Y.Z tag.
+#   - By hand, from the repo root (the Dockerfiles need the monorepo context):
+#       docker build -f apps/backend/Dockerfile -t ghcr.io/marceloestrella/sazon-backend:<tag> .
+#       docker build -f apps/web/Dockerfile --build-arg BACKEND_URL=http://backend:4000 \
+#         -t ghcr.io/marceloestrella/sazon-web:<tag> .
+#
+# Pick the tag with APP_VERSION in .env (default: latest; use `edge` until the
+# first version tag exists). GHCR packages are private by default: run
+# `docker login ghcr.io` on the server (a token with read:packages) or make the
+# packages public.
+#
+# Only the web container is published on the host (HOST_PORT). It proxies
+# /api and /socket.io to the backend over the internal network and serves the
+# guest table app (apps/diner) under /mesa. The staff app (apps/runner) is a
+# mobile app and is not part of this stack.
+name: sazon
+
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: nodedr-restaurant-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: nodedr
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nodedr_dev_pw}
-      POSTGRES_DB: nodedr_restaurant
-    # Not published to the host — only the backend needs it, over the
-    # internal Docker network. Uncomment `ports` below for local psql access.
+      POSTGRES_USER: sazon
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sazon_dev_pw}
+      POSTGRES_DB: sazon
+    # Not published to the host — only the backend needs it. Uncomment
+    # `ports` for local psql access.
     expose:
       - "5432"
     # ports:
@@ -16,25 +37,16 @@ services:
     volumes:
       - pg_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U nodedr"]
+      test: ["CMD-SHELL", "pg_isready -U sazon"]
       interval: 5s
       timeout: 5s
       retries: 10
 
   backend:
-    build:
-      context: .
-      dockerfile: apps/backend/Dockerfile
-      args:
-        APP_VERSION: "${APP_VERSION:-dev}"
-    # Same name CI publishes. `up --build` tags the local build with it, and
-    # the in-app "Update now" button (see the `updater` service below) pulls
-    # the published image of a newer version under it.
-    image: ghcr.io/raktim94/nodedr-restaurant-pos-backend:${APP_VERSION:-dev}
-    container_name: nodedr-restaurant-backend
+    image: ghcr.io/marceloestrella/sazon-backend:${APP_VERSION:-latest}
     restart: unless-stopped
     environment:
-      DATABASE_URL: "postgresql://nodedr:${POSTGRES_PASSWORD:-nodedr_dev_pw}@postgres:5432/nodedr_restaurant"
+      DATABASE_URL: "postgresql://sazon:${POSTGRES_PASSWORD:-sazon_dev_pw}@postgres:5432/sazon"
       JWT_SECRET: ${JWT_SECRET:?set a real JWT_SECRET in .env for anything beyond local dev}
       JWT_EXPIRES_IN: "12h"
       PORT: "4000"
@@ -48,31 +60,28 @@ services:
       INTEGRATION_READ_LIMIT_PER_MIN: "${INTEGRATION_READ_LIMIT_PER_MIN:-300}"
       UPLOADS_DIR: "/data/uploads"
       # Online payment gateways (Settings > Payments). Provider API keys are stored encrypted in the
-      # database; this key is what decrypts them, so it must NOT live in the database or the image.
+      # database; this key decrypts them, so it must NOT live in the database or the image.
       # Either set INTEGRATION_SECRET_KEY, or mount a file and point INTEGRATION_SECRET_KEY_FILE at it
       # (e.g. a Docker secret at /run/secrets/integration_key). Unset = derived from JWT_SECRET.
       # PUBLIC_BASE_URL is the https address customers and the gateway reach (payment return page + webhooks).
       INTEGRATION_SECRET_KEY: "${INTEGRATION_SECRET_KEY:-}"
       INTEGRATION_SECRET_KEY_FILE: "${INTEGRATION_SECRET_KEY_FILE:-}"
       PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:-}"
-      # Spain VERI*FACTU (Settings > VERI*FACTU). The producer identifier is a legal fact only the software
-      # producer can supply; leave it unset and the branch reports exactly what is missing. See docs/verifactu.md.
+      # Spain VERI*FACTU (Settings > VERI*FACTU). See docs/verifactu.md.
       VERIFACTU_PRODUCER_ID: "${VERIFACTU_PRODUCER_ID:-}"
       VERIFACTU_PRODUCER_NAME: "${VERIFACTU_PRODUCER_NAME:-}"
       VERIFACTU_PRODUCER_COUNTRY: "${VERIFACTU_PRODUCER_COUNTRY:-}"
       VERIFACTU_SYSTEM_ID: "${VERIFACTU_SYSTEM_ID:-}"
       SYNC_API_KEY: "${SYNC_API_KEY:-}"
-      # In-app updates (Settings > Updates): the backend asks the `updater`
-      # container below to pull the latest published images. Unset these two
-      # and the Update button simply says this install can't update itself.
-      UPDATER_URL: "http://updater:8080"
-      UPDATER_TOKEN: "${UPDATER_TOKEN:-nodedr-restaurant-updater}"
+      # No in-app updater in this stack: UPDATER_URL/UPDATER_TOKEN are left
+      # unset, so Settings > Updates reports that this install can't update
+      # itself. Update by changing APP_VERSION and running
+      # `docker compose pull && docker compose up -d`.
+      #
       # Optional: S3 backup config can also be set from Settings > Backup
-      # (persisted to the `backup_config` DB row, which takes priority over
-      # these). Uncomment for a headless/CasaOS-style deployment that
-      # configures backups purely from env vars instead.
+      # (the `backup_config` DB row takes priority over these).
       # S3_BACKUP_ENDPOINT: "https://s3.example.com"
-      # S3_BACKUP_BUCKET: "orderrestro-backups"
+      # S3_BACKUP_BUCKET: "sazon-backups"
       # S3_BACKUP_ACCESS_KEY_ID: ""
       # S3_BACKUP_SECRET_ACCESS_KEY: ""
       # S3_BACKUP_REGION: "auto"
@@ -81,73 +90,35 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    # Not published to the host — reachable only via the web service's
-    # server-side /api proxy, same reasoning as nodedr-pos (keeps the API
-    # off the LAN, shrinks attack surface).
+    # Not published to the host — reachable only through the web service's
+    # /api and /socket.io proxy.
     expose:
       - "4000"
     volumes:
       - uploads_data:/data/uploads
-      # Direct-USB thermal printing (see apps/backend/src/modules/orders/
-      # escpos-usb.ts, ported from nodedr-pos's real hardware-verified
-      # transport) needs the backend to see the host's USB device nodes.
-      # Bind-mounting the whole /dev/bus/usb tree (not `devices:` with a
-      # literal path, which only handles nodes that exist at container
-      # start — USB bus/device numbers are dynamic and can renumber on
-      # reconnect) keeps this working across printer unplug/replug without
-      # a restart.
+      # Direct-USB thermal printing (apps/backend/src/modules/orders/escpos-usb.ts)
+      # needs the host's USB device nodes. The whole /dev/bus/usb tree is
+      # bind-mounted (not `devices:`) because bus/device numbers change on
+      # reconnect.
       - /dev/bus/usb:/dev/bus/usb
-    # Grants read/write/mknod WITHOUT full `privileged: true` on the two
-    # device majors the printer needs, so the backend still can't see or
-    # touch anything else on the host:
+    # Read/write/mknod on just the two device majors the printer needs,
+    # instead of `privileged: true`:
     #   189 — usbfs (/dev/bus/usb/BBB/DDD), used by the libusb transport.
-    #   180 — usblp, the kernel printer driver behind /dev/usb/lp0 — the
-    #         PRIMARY transport (see escpos-usb.ts): the same node a
-    #         working `echo > /dev/usb/lp0` writes to, and the one generic
-    #         vendor-class 80mm printers only expose through the kernel.
-    #         The 'm' (mknod) grant lets the backend create the lp node
-    #         inside the container on demand and write straight through to
-    #         the host kernel's already-bound printer — no host bind mount,
-    #         so nothing fails at `compose up` when no printer is attached.
+    #   180 — usblp (/dev/usb/lp0), the primary transport.
     device_cgroup_rules:
       - 'c 189:* rmw'
       - 'c 180:* rmw'
 
   web:
-    build:
-      context: .
-      dockerfile: apps/web/Dockerfile
-      args:
-        # Next bakes rewrite destinations at BUILD time — this must be a
-        # build ARG, not a runtime env (see apps/web/Dockerfile comment).
-        BACKEND_URL: "http://backend:4000"
-    image: ghcr.io/raktim94/nodedr-restaurant-pos-web:${APP_VERSION:-dev}
-    container_name: nodedr-restaurant-web
+    # Built with BACKEND_URL=http://backend:4000 (a build arg: Next.js bakes
+    # rewrite destinations at build time), so it expects the `backend`
+    # service name above.
+    image: ghcr.io/marceloestrella/sazon-web:${APP_VERSION:-latest}
     restart: unless-stopped
     ports:
       - "${HOST_PORT:-1995}:3000"
     depends_on:
       - backend
-
-  # One-click updates. A tiny sidecar (see updater/server.js) that does
-  # NOTHING on its own — no polling, no auto-update. When an admin presses
-  # Settings > Updates > "Update now", the backend tells it which published
-  # version to move to; it pulls that exact version of the backend and web
-  # images and recreates those two containers with the same settings (data
-  # volumes untouched, rolled back if it fails). It needs the Docker socket,
-  # which is why it is its own container on the internal network (no
-  # published port) instead of privilege handed to the app backend.
-  updater:
-    build:
-      context: ./updater
-    image: ghcr.io/raktim94/nodedr-restaurant-pos-updater:latest
-    container_name: nodedr-restaurant-updater
-    restart: unless-stopped
-    environment:
-      UPDATER_TOKEN: "${UPDATER_TOKEN:-nodedr-restaurant-updater}"
-      TARGET_CONTAINERS: "nodedr-restaurant-backend,nodedr-restaurant-web"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
 
 volumes:
   pg_data:
