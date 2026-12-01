@@ -92,5 +92,7 @@
   "delivery.myDeliveries.reason.wrongAddress": "Wrong or incomplete address",
   "delivery.myDeliveries.reason.refused": "Customer refused the order",
   "delivery.myDeliveries.reason.notFound": "Could not find the place",
-  "delivery.myDeliveries.failed": "Failed"
+  "delivery.myDeliveries.failed": "Failed",
+  "delivery.outbox.deliveryStatus": "Delivery: {status}",
+  "delivery.zones.minAbbr": "min"
 }

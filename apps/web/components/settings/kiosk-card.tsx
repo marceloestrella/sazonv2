@@ -14,6 +14,7 @@ import {
   useUpdateBranchSettings,
   type BranchSettings,
 } from "@/hooks/use-settings";
+import { apiErrorMessage } from "@/lib/api-error";
 
 // Settings > {t("settings.kiosk.title")}. The URL's token is the only credential the public
 // kiosk screen has: it can read the menu and place orders, nothing else.
@@ -39,12 +40,12 @@ export function KioskCard({
         toast.success(done);
         setConfirmRotate(false);
       },
-      onError: (e) => toast.error(e instanceof Error ? e.message : t("settings.kiosk.couldNotUpdate")),
+      onError: (e) => toast.error(apiErrorMessage(e, "settings.kiosk.couldNotUpdate")),
     });
   const save = (dto: { kioskDineInEnabled?: boolean; kioskTakeawayEnabled?: boolean }) =>
     update.mutate(dto, {
       onSuccess: () => toast.success(t("settings.kiosk.saved")),
-      onError: (e) => toast.error(e instanceof Error ? e.message : t("settings.kiosk.couldNotSave")),
+      onError: (e) => toast.error(apiErrorMessage(e, "settings.kiosk.couldNotSave")),
     });
 
   return (

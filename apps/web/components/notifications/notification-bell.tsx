@@ -24,6 +24,7 @@ import { openEntity } from "@/lib/entity-events";
 import { playNotificationFeedback } from "@/lib/notification-feedback";
 import { resolveWsUrl } from "@/lib/ws-url";
 import { useI18n } from "@/lib/i18n/context";
+import { localizeNotification } from "@/lib/notification-text";
 
 // How many alerts the live socket already rang for but the refresh has not
 // listed yet (module-level: only one bell is ever mounted).
@@ -48,7 +49,7 @@ function timeAgo(iso: string, t: (key: string, vars?: Record<string, string | nu
 // this component never needs to filter events client-side; anything it
 // receives is genuinely meant for the logged-in user.
 export function NotificationBell() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { branchId } = useBranch();
   const queryClient = useQueryClient();
   const { data } = useNotifications();
@@ -216,14 +217,14 @@ export function NotificationBell() {
                     />
                   )}
                   <span className="truncate text-sm font-medium text-foreground">
-                    {notification.title}
+                    {localizeNotification(locale, notification).title}
                   </span>
                   <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">
                     {timeAgo(notification.createdAt, t)}
                   </span>
                 </div>
                 <p className="pl-0 text-xs text-muted-foreground">
-                  {notification.body}
+                  {localizeNotification(locale, notification).body}
                 </p>
               </DropdownMenuItem>
             ))}

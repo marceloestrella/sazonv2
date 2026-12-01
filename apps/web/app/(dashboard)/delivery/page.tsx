@@ -16,10 +16,10 @@ import {
   type DeliveryOrder,
   type DeliveryStatus,
 } from "@/hooks/use-delivery";
-import { ApiError } from "@/lib/api";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
@@ -30,7 +30,7 @@ function DeliveryCard({ order, branchId }: { order: DeliveryOrder; branchId: str
   const { assign, setStatus } = useDeliveryActions(branchId);
   const status = order.deliveryStatus ?? "UNASSIGNED";
   const move = (next: DeliveryStatus) =>
-    setStatus.mutate({ orderId: order.id, status: next }, { onError: (e) => toast.error(e instanceof ApiError ? e.message : t("delivery.page.somethingWentWrong")) });
+    setStatus.mutate({ orderId: order.id, status: next }, { onError: (e) => toast.error(apiErrorMessage(e, "delivery.page.somethingWentWrong")) });
 
   return (
     <Card className="flex flex-col gap-3 p-4">
@@ -81,7 +81,7 @@ function DeliveryCard({ order, branchId }: { order: DeliveryOrder; branchId: str
               e.target.value &&
               assign.mutate(
                 { orderId: order.id, driverId: e.target.value },
-                { onError: (err) => toast.error(err instanceof ApiError ? err.message : t("delivery.page.somethingWentWrong")) },
+                { onError: (err) => toast.error(apiErrorMessage(err, "delivery.page.somethingWentWrong")) },
               )
             }
             className="rounded-lg border border-border bg-background px-2 py-1.5 text-sm"
@@ -133,7 +133,7 @@ function ZonesTab({ branchId }: { branchId: string | null }) {
           toast.success(t("delivery.zones.zoneAdded"));
           setForm({ ...form, name: "", pincodes: "" });
         },
-        onError: (e) => toast.error(e instanceof ApiError ? e.message : t("delivery.page.somethingWentWrong")),
+        onError: (e) => toast.error(apiErrorMessage(e, "delivery.page.somethingWentWrong")),
       },
     );
   };
@@ -162,7 +162,7 @@ function ZonesTab({ branchId }: { branchId: string | null }) {
               <div>
                 <p className={cn("font-medium", !z.isActive && "text-muted-foreground line-through")}>{z.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {formatCurrency(z.fee)} {t("delivery.zones.fee")} · {t("delivery.zones.minimum")} {formatCurrency(z.minOrderAmount)} · {z.etaMinutes} min ·{" "}
+                  {formatCurrency(z.fee)} {t("delivery.zones.fee")} · {t("delivery.zones.minimum")} {formatCurrency(z.minOrderAmount)} · {z.etaMinutes} {t("delivery.zones.minAbbr")} ·{" "}
                   {z.pincodes.join(", ")}
                 </p>
               </div>
@@ -170,7 +170,7 @@ function ZonesTab({ branchId }: { branchId: string | null }) {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => update.mutate({ id: z.id, dto: { isActive: !z.isActive } }, { onError: (e) => toast.error(e instanceof ApiError ? e.message : t("delivery.page.somethingWentWrong")) })}
+                  onClick={() => update.mutate({ id: z.id, dto: { isActive: !z.isActive } }, { onError: (e) => toast.error(apiErrorMessage(e, "delivery.page.somethingWentWrong")) })}
                 >
                   {z.isActive ? t("delivery.zones.disable") : t("delivery.zones.enable")}
                 </Button>

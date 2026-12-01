@@ -73,5 +73,11 @@
   "kds.ticket.reprintTicket": "Reimprimir ticket",
   "kds.ticket.reprintSent": "Reimpresión enviada a la impresora de cocina",
   "kds.ticket.printSent": "Ticket enviado a la impresora de cocina",
-  "kds.ticket.printError": "No se pudo conectar con el servidor; necesitas conexión para imprimir"
+  "kds.ticket.printError": "No se pudo conectar con el servidor; necesitas conexión para imprimir",
+  "kds.performance.avgTimeToReady": "Tiempo promedio a listo hoy",
+  "kds.outbox.ticketStatus": "Ticket {status}",
+  "kds.outbox.ticketStarred": "Ticket destacado",
+  "kds.outbox.ticketUnstarred": "Ticket sin destacar",
+  "kds.page.refusedOne": "El servidor no aceptó un cambio guardado:",
+  "kds.page.refusedMany": "El servidor no aceptó algunos cambios guardados:"
 }

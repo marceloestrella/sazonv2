@@ -21,8 +21,8 @@ import {
   type IntegrationApiKey,
   type StaffApiKey,
 } from "@/hooks/use-api-keys";
-import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export default function ApiKeysPage() {
   const { t } = useI18n();
@@ -56,7 +56,7 @@ function StaffApiKeysCard() {
     if (!confirm(t("settings.apiKeys.confirmRevokePersonal", { name: key.name }))) return;
     revokeKey.mutate(key.id, {
       onSuccess: () => toast.success(t("settings.apiKeys.keyRevoked")),
-      onError: (err) => toast.error(err instanceof ApiError ? err.message : t("settings.apiKeys.couldNotRevoke")),
+      onError: (err) => toast.error(apiErrorMessage(err, "settings.apiKeys.couldNotRevoke")),
     });
   };
 
@@ -80,8 +80,8 @@ function StaffApiKeysCard() {
           {typeof window !== "undefined" ? window.location.origin : ""}/api/v1/mcp
         </code>
         <p className="mt-2">
-          Point your MCP client at that URL with header <code className="font-mono">Authorization: Bearer &lt;key&gt;</code>.
-          {t("settings.apiKeys.pointMcpClient")} <a href="/docs/api" className="underline">{t("settings.apiKeys.apiDocs")}</a> {t("settings.apiKeys.fullToolList")}
+          {t("settings.apiKeys.pointMcpClient")} <code className="font-mono">Authorization: Bearer &lt;key&gt;</code>.{" "}
+          <a href="/docs/api" className="underline">{t("settings.apiKeys.apiDocs")}</a> {t("settings.apiKeys.fullToolList")}
         </p>
       </div>
 
@@ -148,7 +148,7 @@ function IntegrationApiKeysCard() {
     if (!confirm(t("settings.apiKeys.confirmRotate", { name: key.name }))) return;
     rotateKey.mutate(key.id, {
       onSuccess: (created) => setNewToken(created.token),
-      onError: (err) => toast.error(err instanceof ApiError ? err.message : t("settings.apiKeys.couldNotRotate")),
+      onError: (err) => toast.error(apiErrorMessage(err, "settings.apiKeys.couldNotRotate")),
     });
   };
 
@@ -156,7 +156,7 @@ function IntegrationApiKeysCard() {
     if (!confirm(t("settings.apiKeys.confirmRevokeIntegration", { name: key.name }))) return;
     revokeKey.mutate(key.id, {
       onSuccess: () => toast.success(t("settings.apiKeys.keyRevoked")),
-      onError: (err) => toast.error(err instanceof ApiError ? err.message : t("settings.apiKeys.couldNotRevoke")),
+      onError: (err) => toast.error(apiErrorMessage(err, "settings.apiKeys.couldNotRevoke")),
     });
   };
 

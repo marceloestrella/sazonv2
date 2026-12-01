@@ -2,7 +2,6 @@ import {
   CanActivate,
   ExecutionContext,
   ForbiddenException,
-  HttpException,
   HttpStatus,
   Injectable,
   UnauthorizedException,
@@ -14,6 +13,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { INTEGRATION_SCOPES_KEY } from '../decorators/require-scope.decorator';
 import { envLimit, KeyRateLimiter } from './key-rate-limiter';
 
+import { appError, appHttpError } from '../errors/app-error';
 // Authenticates every route on IntegrationsController — the public REST API
 // external websites use as a backend (see docs/integrations-api.md). A
 // deliberately separate credential from staff sessions/StaffApiKey: this
@@ -40,7 +40,9 @@ export class IntegrationApiKeyGuard implements CanActivate {
       ? header.slice('Bearer '.length).trim()
       : null;
     if (!rawToken) {
-      throw new UnauthorizedException(
+      throw appError(
+        UnauthorizedException,
+        'GUARD_MISSING_AUTHORIZATION_BEARER_API_KEY_HEADER',
         'Missing Authorization: Bearer <api key> header',
       );
     }
@@ -54,7 +56,11 @@ export class IntegrationApiKeyGuard implements CanActivate {
       key.revokedAt ||
       (key.expiresAt && key.expiresAt.getTime() <= Date.now())
     ) {
-      throw new UnauthorizedException('Invalid, expired or revoked API key');
+      throw appError(
+        UnauthorizedException,
+        'GUARD_INVALID_EXPIRED_OR_REVOKED_API_KEY',
+        'Invalid, expired or revoked API key',
+      );
     }
 
     const required = this.reflector.getAllAndOverride<string[]>(
@@ -64,8 +70,11 @@ export class IntegrationApiKeyGuard implements CanActivate {
     if (required?.length) {
       const missing = required.filter((scope) => !key.scopes.includes(scope));
       if (missing.length > 0) {
-        throw new ForbiddenException(
+        throw appError(
+          ForbiddenException,
+          'GUARD_API_KEY_IS_MISSING_REQUIRED_SCOPE',
           `This API key is missing required scope(s): ${missing.join(', ')}`,
+          { missing: missing.join(', ') },
         );
       }
     }
@@ -80,9 +89,10 @@ export class IntegrationApiKeyGuard implements CanActivate {
         .switchToHttp()
         .getResponse<Response>()
         .setHeader('Retry-After', String(retryAfter));
-      throw new HttpException(
-        'Too many requests for this API key — slow down and retry later',
+      throw appHttpError(
         HttpStatus.TOO_MANY_REQUESTS,
+        'GUARD_API_KEY_RATE_LIMITED',
+        'Too many requests for this API key — slow down and retry later',
       );
     }
 

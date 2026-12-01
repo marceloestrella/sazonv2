@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { QueryError } from "@/components/ui/query-error";
 import { OnlinePayment } from "@/components/pos/online-payment";
-import { PaymentMethodButtons } from "@/components/pos/payment-method-buttons";
+import { PaymentMethodButtons, paymentMethodLabel } from "@/components/pos/payment-method-buttons";
 import { CustomerPicker } from "@/components/pos/customer-picker";
 import type { Customer } from "@/hooks/use-customers";
 import { lookupGiftCard } from "@/hooks/use-gift-cards";
@@ -39,6 +39,7 @@ import { canPrintOnDevice } from "@/lib/device-print";
 import { openKotPrint, openReceiptPrint } from "@/lib/print";
 import { round2 } from "@/lib/pricing-preview";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 const METHODS: PaymentMethodDto[] = ["CASH", "CARD", "UPI", "OTHER"];
 
@@ -107,7 +108,7 @@ export function CheckoutPanel({
   const printKot = usePrintKot(branchId);
   const onPrinted = (r: PrintJobResult) =>
     r.unsupportedChars?.length
-      ? toast.warning(`Sent, but ${r.unsupportedChars.join(" ")} cannot be printed by this printer's code page. Use browser print for the full text.`)
+      ? toast.warning(t("pos.checkout.unsupportedChars", { chars: r.unsupportedChars.join(" ") }))
       : toast.success(t("pos.checkout.sentToPrinter"));
   // First print sends only tickets not yet printed. If they already went out
   // (e.g. a double tap or retry) the server refuses to print a duplicate and we
@@ -127,7 +128,7 @@ export function CheckoutPanel({
             });
             return;
           }
-          toast.error(err instanceof Error ? err.message : t("pos.checkout.printKitchenError"));
+          toast.error(apiErrorMessage(err, "pos.checkout.printKitchenError"));
         },
       },
     );
@@ -174,7 +175,7 @@ export function CheckoutPanel({
       await api.post(`/orders/${order.id}/bill-preview?branchId=${branchId}`, { couponCode: code });
       setAppliedCoupon(code);
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : t("pos.checkout.applyCouponError"));
+      toast.error(apiErrorMessage(err, "pos.checkout.applyCouponError"));
     }
   };
 
@@ -212,7 +213,7 @@ export function CheckoutPanel({
           vpa: upiVpa,
           name: upiName,
           amount: upiAmount,
-          note: `Order ${order.id.slice(-6).toUpperCase()}`,
+          note: t("pos.checkout.upiNote", { id: order.id.slice(-6).toUpperCase() }),
           ref: order.id,
         });
 
@@ -279,7 +280,7 @@ export function CheckoutPanel({
           }
         },
         onError: (err) =>
-          toast.error(err instanceof ApiError ? err.message : t("pos.checkout.checkoutFailed")),
+          toast.error(apiErrorMessage(err, "pos.checkout.checkoutFailed")),
       },
     );
   };
@@ -291,7 +292,7 @@ export function CheckoutPanel({
       {
         onSuccess: onPrinted,
         onError: (err) =>
-          toast.error(err instanceof Error ? err.message : t("pos.checkout.printThermalFailed")),
+          toast.error(apiErrorMessage(err, "pos.checkout.printThermalFailed")),
       },
     );
 
@@ -333,7 +334,7 @@ export function CheckoutPanel({
               printUsb.mutate({ orderId: completed.id, drawer: completed.payments?.some((p) => p.method === "CASH") }, {
                 onSuccess: onPrinted,
                 onError: (err) =>
-                  toast.error(err instanceof Error ? err.message : t("pos.checkout.printThermalFailed")),
+                  toast.error(apiErrorMessage(err, "pos.checkout.printThermalFailed")),
               })
             }
           >
@@ -430,7 +431,7 @@ export function CheckoutPanel({
             onClick={() => branchId && openKotPrint(order.id, branchId)}
           >
             <Printer className="h-4 w-4" />
-            {phone ? "KOT / PDF" : "KOT (browser)"}
+            {phone ? t("pos.checkout.kotPdf") : t("pos.checkout.kotBrowser")}
           </Button>
           <Button
             type="button"
@@ -441,7 +442,7 @@ export function CheckoutPanel({
             onClick={() => printKotNow(false)}
           >
             <Printer className="h-4 w-4" />
-            {printKot.isPending ? t("pos.checkout.printing") : phone ? "KOT (Bluetooth)" : "KOT (thermal)"}
+            {printKot.isPending ? t("pos.checkout.printing") : phone ? t("pos.checkout.kotBluetooth") : t("pos.checkout.kotThermal")}
           </Button>
           </div>
         </div>
@@ -459,7 +460,7 @@ export function CheckoutPanel({
           <ul className="mt-1 flex flex-col gap-0.5 text-sm">
             {paidSoFar.map((p) => (
               <li key={p.id} className="flex justify-between tabular-nums">
-                <span>{p.method}</span>
+                <span>{paymentMethodLabel(t, p.method)}</span>
                 <span>{formatCurrency(p.amount)}</span>
               </li>
             ))}

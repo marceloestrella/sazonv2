@@ -2,6 +2,7 @@
 // picked up or delivered) wait here and are sent, in order, when the server is
 // reachable again. Money actions are never queued.
 import { ApiError, api } from "@/lib/api";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export interface OutboxItem {
   key: string;
@@ -78,7 +79,7 @@ export async function flushOutbox(): Promise<{ sent: number; refused: string[] }
         if (isNetworkError(e)) break;
         // 401: signed out, keep it for after sign-in. Any other refusal is final.
         if (e instanceof ApiError && e.status === 401) break;
-        refused.push(`${item.label}: ${e instanceof Error ? e.message : "refused"}`);
+        refused.push(`${item.label}: ${apiErrorMessage(e, "ui.outbox.refused")}`);
       }
       write(read().filter((x) => x.key !== item.key));
     }

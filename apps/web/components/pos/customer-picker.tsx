@@ -26,7 +26,7 @@ export function CustomerPicker({
         <div className="flex items-center gap-2 text-sm">
           <UserRound className="h-4 w-4 text-muted-foreground" />
           <span className="font-medium text-foreground">{customer.name ?? customer.phone}</span>
-          <span className="text-xs text-muted-foreground">{customer.loyaltyPoints} pts</span>
+          <span className="text-xs text-muted-foreground">{customer.loyaltyPoints} {t("customers.list.pointsAbbr")}</span>
         </div>
         <button
           type="button"
@@ -60,7 +60,7 @@ export function CustomerPicker({
                 setSearch("");
               }}
             >
-              <span className="font-medium text-foreground">{m.name ?? "Unnamed"}</span>
+              <span className="font-medium text-foreground">{m.name ?? t("customers.list.unnamed")}</span>
               <span className="text-xs text-muted-foreground">{m.phone}</span>
             </button>
           ))}

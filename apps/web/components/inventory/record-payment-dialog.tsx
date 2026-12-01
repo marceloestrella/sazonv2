@@ -15,9 +15,9 @@ import { Input } from "@/components/ui/input";
 import { PaymentMethodButtons } from "@/components/pos/payment-method-buttons";
 import { Label } from "@/components/ui/label";
 import { useRecordSupplierPayment, type SupplierInvoice } from "@/hooks/use-inventory";
-import { ApiError } from "@/lib/api";
 import { formatCurrency } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 const METHODS = ["CASH", "CARD", "UPI", "BANK_TRANSFER", "WALLET", "OTHER"] as const;
 
@@ -53,7 +53,7 @@ export function RecordPaymentDialog({
           setReference("");
         },
         onError: (err) =>
-          toast.error(err instanceof ApiError ? err.message : t("inventory.recordPayment.error")),
+          toast.error(apiErrorMessage(err, "inventory.recordPayment.error")),
       },
     );
   };

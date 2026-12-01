@@ -15,16 +15,17 @@ import {
   useMarketingActions,
   usePromotions,
 } from "@/hooks/use-marketing";
-import { ApiError } from "@/lib/api";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { tGlobal, useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
-const errMsg = (e: unknown) => (e instanceof ApiError ? e.message : tGlobal("marketing.common.error"));
-const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const errMsg = (e: unknown) => (apiErrorMessage(e, "marketing.common.error"));
+const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 const TABS = ["coupons", "happy hour", "campaigns"] as const;
 type Tab = (typeof TABS)[number];
-const discountText = (kind: string, value: string) => (kind === "PERCENT" ? `${Number(value)}% off` : `${formatCurrency(value)} off`);
+const discountText = (kind: string, value: string) =>
+  tGlobal("marketing.common.discountOff", { amount: kind === "PERCENT" ? `${Number(value)}%` : formatCurrency(value) });
 
 function Coupons({ branchId }: { branchId: string | null }) {
   const { t } = useI18n();
@@ -74,8 +75,8 @@ function Coupons({ branchId }: { branchId: string | null }) {
                 <p className={cn("font-mono font-medium", !c.isActive && "text-muted-foreground line-through")}>{c.code}</p>
                 <p className="text-xs text-muted-foreground">
                   {discountText(c.kind, c.value)}
-                  {Number(c.minOrderAmount) > 0 && ` · min ${formatCurrency(c.minOrderAmount)}`}
-                  {` · used ${c.usedCount}${c.usageLimit ? ` / ${c.usageLimit}` : ""}`}
+                  {Number(c.minOrderAmount) > 0 && ` · ${t("marketing.coupons.minShort", { amount: formatCurrency(c.minOrderAmount) })}`}
+                  {` · ${t("marketing.coupons.used", { count: `${c.usedCount}${c.usageLimit ? ` / ${c.usageLimit}` : ""}` })}`}
                 </p>
               </div>
               <div className="flex gap-2">
@@ -128,9 +129,9 @@ function HappyHour({ branchId }: { branchId: string | null }) {
           <Input type="time" value={f.end} onChange={(e) => setF({ ...f, end: e.target.value })} />
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          {DAY_NAMES.map((n, d) => (
-            <button key={n} type="button" onClick={() => toggleDay(d)} className={cn("rounded-full border px-3 py-1 text-xs", f.days.includes(d) ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground")}>
-              {n}
+          {DAY_KEYS.map((k, d) => (
+            <button key={k} type="button" onClick={() => toggleDay(d)} className={cn("rounded-full border px-3 py-1 text-xs", f.days.includes(d) ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground")}>
+              {t(`marketing.days.${k}`)}
             </button>
           ))}
           <Button className="ml-auto" onClick={submit} disabled={createPromotion.isPending}>{t("marketing.common.create")}</Button>
@@ -145,7 +146,7 @@ function HappyHour({ branchId }: { branchId: string | null }) {
               <div>
                 <p className={cn("font-medium", !p.isActive && "text-muted-foreground line-through")}>{p.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {discountText(p.kind, p.value)} · {p.daysOfWeek.map((d) => DAY_NAMES[d]).join(", ")} · {p.startTime}–{p.endTime}
+                  {discountText(p.kind, p.value)} · {p.daysOfWeek.map((d) => t(`marketing.days.${DAY_KEYS[d]}`)).join(", ")} · {p.startTime}–{p.endTime}
                 </p>
               </div>
               <div className="flex gap-2">
@@ -255,9 +256,7 @@ function Campaigns({ branchId }: { branchId: string | null }) {
         )}
       </Card>
       <p className="text-xs text-muted-foreground">
-        {t("marketing.campaigns.deliveryNote")} (set <code>SMTP_URL</code> and <code>SMTP_FROM</code> on the server).
-        SMS and WhatsApp are handed to a webhook subscribed to <code>campaign.message</code> (Settings &gt; Webhooks) for
-        your messaging service to deliver. Customers marked &ldquo;do not send marketing&rdquo; are always excluded.
+        {t("marketing.campaigns.deliveryNote")} {t("marketing.campaigns.smtpHint")} {t("marketing.campaigns.smsNote")}
       </p>
     </div>
   );

@@ -4,6 +4,7 @@ import { MessageCircle, Phone, User } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/context";
 
 export function ContactDetailsDialog({
   open,
@@ -22,6 +23,7 @@ export function ContactDetailsDialog({
   phone: string | null;
   waMessage: string;
 }) {
+  const { t } = useI18n();
   const waHref = phone
     ? `https://wa.me/${phone.replace(/[^\d]/g, "")}?text=${encodeURIComponent(waMessage)}`
     : null;
@@ -35,7 +37,7 @@ export function ContactDetailsDialog({
         <div className="flex flex-col gap-3 text-sm">
           <div className="flex items-center gap-2">
             <User className="h-4 w-4 text-muted-foreground" />
-            <span className="font-medium text-foreground">{name ?? "Guest"}</span>
+            <span className="font-medium text-foreground">{name ?? t("delivery.card.guest")}</span>
           </div>
           <div className="text-muted-foreground">{subtitle}</div>
           {phone ? (
@@ -43,12 +45,12 @@ export function ContactDetailsDialog({
               <Phone className="h-4 w-4" /> {phone}
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground">No phone number on file.</p>
+            <p className="text-xs text-muted-foreground">{t("customers.contact.noPhone")}</p>
           )}
           {phone && (
             <div className="mt-1 flex gap-2">
               <a href={`tel:${phone}`} className={cn(buttonVariants({ size: "sm" }), "flex-1")}>
-                <Phone className="mr-1.5 h-4 w-4" /> Call
+                <Phone className="mr-1.5 h-4 w-4" /> {t("customers.contact.call")}
               </a>
               <a
                 href={waHref ?? "#"}

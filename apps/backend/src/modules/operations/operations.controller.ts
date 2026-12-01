@@ -33,6 +33,7 @@ import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { BranchAccessService } from '../../common/services/branch-access.service';
 import { ATTACHMENT_MAX_BYTES, OperationsService } from './operations.service';
 
+import { appError } from '../../common/errors/app-error';
 @ApiTags('operations')
 @Controller('v1/operations')
 export class OperationsController {
@@ -175,7 +176,12 @@ export class OperationsController {
     @UploadedFile() file?: Express.Multer.File,
   ) {
     await this.access(u, branchId);
-    if (!file) throw new BadRequestException('Choose a file (max 5 MB)');
+    if (!file)
+      throw appError(
+        BadRequestException,
+        'OPS_CHOOSE_FILE_MAX_5_MB',
+        'Choose a file (max 5 MB)',
+      );
     return this.ops.addDocumentFile(branchId, id, file);
   }
 

@@ -20,8 +20,10 @@ import {
   type IntegrationProviderInfo,
   type IntegrationStatus,
 } from "@/hooks/use-integration-hub";
-import { ApiError } from "@/lib/api";
-import { useI18n } from "@/lib/i18n/context";
+
+import { tGlobal, useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage, localizedBackendMessage } from "@/lib/api-error";
+import { localizeIntegrationLog } from "@/lib/integration-log";
 
 // Status is always words plus an icon, never colour alone.
 const STATUS: Record<IntegrationStatus, { key: string; Icon: typeof CheckCircle2; tone: string }> = {
@@ -33,7 +35,7 @@ const STATUS: Record<IntegrationStatus, { key: string; Icon: typeof CheckCircle2
   DISABLED: { key: "disabled", Icon: PauseCircle, tone: "text-muted-foreground" },
 };
 
-const when = (s: string | null) => (s ? new Date(s).toLocaleString() : "Never");
+const when = (s: string | null) => (s ? new Date(s).toLocaleString() : tGlobal("settings.integrations.never"));
 
 function StatusBadge({ status }: { status: IntegrationStatus }) {
   const { t } = useI18n();
@@ -90,13 +92,10 @@ function WebhookDetails({ p }: { p: IntegrationProviderInfo }) {
         </p>
         <div className="flex items-center gap-2">
           <code className="min-w-0 flex-1 break-all rounded bg-background px-2 py-1 text-foreground">{url}</code>
-          <CopyButton text={url} label="webhook URL" />
+          <CopyButton text={url} label={t("settings.paymentGateways.webhookUrl")} />
         </div>
         <p>
-          Send <code>POST</code> JSON with headers <code>X-OrderRestro-Timestamp</code> (unix seconds) and{" "}
-          <code>X-OrderRestro-Signature: sha256=HMAC_SHA256(secret, timestamp + &quot;.&quot; + body)</code>. Items are matched by
-          menu item name or id; prices always come from your menu. Send <code>{`{"event":"ping"}`}</code> to test —
-          this card turns Connected only when a correctly signed event arrives.
+          {t("settings.integrations.webhookSignatureNote")}
         </p>
         <pre className="overflow-x-auto rounded bg-background p-2 text-foreground">{SAMPLE_PAYLOAD}</pre>
         <p>{t("settings.integrations.webhookOrderNote")} <code>order.cancelled</code>. {t("settings.integrations.webhookReference")}</p>
@@ -112,7 +111,7 @@ function ProviderCard({ p, onConfigure }: { p: IntegrationProviderInfo; onConfig
   const [showLog, setShowLog] = useState(false);
   const logs = useIntegrationLogs(showLog ? p.key : null);
   const c = p.connection;
-  const fail = (e: unknown) => toast.error(e instanceof ApiError ? e.message : t("settings.integrations.somethingWentWrong"));
+  const fail = (e: unknown) => toast.error(apiErrorMessage(e, "settings.integrations.somethingWentWrong"));
   const unsupported = !p.capabilities.receiveOrders && !p.capabilities.webhooks;
 
   return (
@@ -149,7 +148,7 @@ function ProviderCard({ p, onConfigure }: { p: IntegrationProviderInfo; onConfig
 
       {c && (
         <dl className="grid grid-cols-1 gap-x-4 gap-y-1 text-xs sm:grid-cols-2">
-          <div className="flex gap-1.5"><dt className="text-muted-foreground">{p.accountIdLabel ?? "Account"}:</dt><dd className="min-w-0 break-words text-foreground">{c.externalAccountId ?? "—"}</dd></div>
+          <div className="flex gap-1.5"><dt className="text-muted-foreground">{p.accountIdLabel ?? t("settings.integrations.account")}:</dt><dd className="min-w-0 break-words text-foreground">{c.externalAccountId ?? "—"}</dd></div>
           <div className="flex gap-1.5"><dt className="text-muted-foreground">{t("settings.integrations.lastChecked")}</dt><dd className="text-foreground">{when(c.lastSyncAt)}</dd></div>
           <div className="flex gap-1.5"><dt className="text-muted-foreground">{t("settings.integrations.lastSuccess")}</dt><dd className="text-foreground">{when(c.lastSuccessAt)}</dd></div>
           {c.lastError && (
@@ -170,7 +169,7 @@ function ProviderCard({ p, onConfigure }: { p: IntegrationProviderInfo; onConfig
               disabled={!c.enabled || test.isPending}
               onClick={() =>
                 test.mutate(p.key, {
-                  onSuccess: (r) => (r.ok ? toast.success(r.message) : toast.warning(r.message)),
+                  onSuccess: (r) => (r.ok ? toast.success(localizedBackendMessage(r)) : toast.warning(localizedBackendMessage(r))),
                   onError: fail,
                 })
               }
@@ -204,7 +203,7 @@ function ProviderCard({ p, onConfigure }: { p: IntegrationProviderInfo; onConfig
             <li key={l.id} className="flex gap-2 p-2">
               <span className="shrink-0 text-muted-foreground">{new Date(l.createdAt).toLocaleString()}</span>
               <Badge variant="secondary" className="shrink-0">{l.level}</Badge>
-              <span className="min-w-0 break-words text-foreground">{l.message}</span>
+              <span className="min-w-0 break-words text-foreground">{localizeIntegrationLog(l.message, t)}</span>
             </li>
           ))}
         </ul>
@@ -225,7 +224,7 @@ function ConfigureDialog({ p, onClose }: { p: IntegrationProviderInfo; onClose: 
     const credentials = Object.fromEntries(Object.entries(values).filter(([, v]) => v.trim() !== ""));
     save.mutate(
       { provider: p.key, externalAccountId: account || undefined, credentials },
-      { onSuccess: onClose, onError: (err) => toast.error(err instanceof ApiError ? err.message : t("settings.integrations.couldNotSave")) },
+      { onSuccess: onClose, onError: (err) => toast.error(apiErrorMessage(err, "settings.integrations.couldNotSave")) },
     );
   };
   return (
@@ -268,7 +267,7 @@ function ConfigureDialog({ p, onClose }: { p: IntegrationProviderInfo; onClose: 
                     >
                       {t("settings.integrations.generateSecret")}
                     </Button>
-                    {values[f.key] && <CopyButton text={values[f.key]} label="secret" />}
+                    {values[f.key] && <CopyButton text={values[f.key]} label={t("settings.integrations.secretLabel")} />}
                   </div>
                 )}
                 <Input
@@ -335,7 +334,7 @@ export default function IntegrationsPage() {
           <Skeleton className="h-40 rounded-2xl" />
         ) : isError ? (
           <p role="alert" className="text-sm text-destructive">
-            {error instanceof ApiError ? error.message : t("settings.integrations.couldNotLoad")}
+            {apiErrorMessage(error, "settings.integrations.couldNotLoad")}
           </p>
         ) : (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

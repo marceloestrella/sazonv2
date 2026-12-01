@@ -10,9 +10,9 @@ import {
 } from "@/components/ui/dialog";
 import { useMergeOrder, useOpenOrders } from "@/hooks/use-orders";
 import type { RestaurantTable } from "@/hooks/use-tables";
-import { ApiError } from "@/lib/api";
 import { formatCurrency } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export function MergeTableDialog({
   branchId,
@@ -47,7 +47,7 @@ export function MergeTableDialog({
           onOpenChange(false);
         },
         onError: (err) =>
-          toast.error(err instanceof ApiError ? err.message : t("tables.merge.error")),
+          toast.error(apiErrorMessage(err, "tables.merge.error")),
       },
     );
   };

@@ -1,8 +1,12 @@
+"use client";
+
 import { Badge } from "@/components/ui/badge";
+import { useI18n } from "@/lib/i18n/context";
 import { cn } from "@/lib/utils";
 
 // Online = guest ordered via website/QR; Offline = entered by staff.
 export function ChannelBadge({ channel }: { channel: "STAFF" | "ONLINE" }) {
+  const { t } = useI18n();
   const online = channel === "ONLINE";
   return (
     <Badge
@@ -12,25 +16,23 @@ export function ChannelBadge({ channel }: { channel: "STAFF" | "ONLINE" }) {
         online ? "bg-primary/10 text-primary" : "bg-secondary text-muted-foreground",
       )}
     >
-      {online ? "Online" : "Offline"}
+      {online ? t("ui.channel.online") : t("ui.channel.offline")}
     </Badge>
   );
 }
 
-export const ORDER_TYPE_LABEL: Record<string, string> = {
-  DINE_IN: "Dine-in",
-  TAKEAWAY: "Takeaway",
-  DELIVERY: "Delivery",
-  DRIVE_THRU: "Drive-thru",
-  QR_ORDER: "QR order",
-  KIOSK: "Kiosk",
-  PHONE: "Phone",
-};
+const ORDER_TYPES = new Set(["DINE_IN", "TAKEAWAY", "DELIVERY", "DRIVE_THRU", "QR_ORDER", "KIOSK", "PHONE"]);
+
+/** Localized label for an OrderType enum value; unknown values are shown readably as given. */
+export function orderTypeLabel(t: (key: string) => string, type: string): string {
+  return ORDER_TYPES.has(type) ? t(`ui.orderType.${type}`) : type.replace("_", " ");
+}
 
 export function TypeBadge({ type }: { type: string }) {
+  const { t } = useI18n();
   return (
     <Badge variant="secondary" className="font-normal">
-      {ORDER_TYPE_LABEL[type] ?? type.replace("_", " ")}
+      {orderTypeLabel(t, type)}
     </Badge>
   );
 }

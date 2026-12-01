@@ -7,10 +7,10 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogT
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { StatusNote, useNoteToast } from "@/components/ui/status-note";
-import { ApiError } from "@/lib/api";
 import { formatCurrency } from "@/lib/format";
 import { useBulkPrice, type BulkPriceResult, type MenuCategory } from "@/hooks/use-menu";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 /** Change every dish price by a percentage in one go: positive raises, negative lowers. */
 export function BulkPriceDialog({ branchId, categories }: { branchId: string | null; categories: MenuCategory[] }) {
@@ -31,7 +31,7 @@ export function BulkPriceDialog({ branchId, categories }: { branchId: string | n
     preview: previewOnly,
     ...(categoryId ? { categoryId } : {}),
   });
-  const fail = (e: unknown) => toast.error(e instanceof ApiError ? e.message : t("menu.bulkPrice.error"));
+  const fail = (e: unknown) => toast.error(apiErrorMessage(e, "menu.bulkPrice.error"));
   const reset = () => {
     setPreview(null);
     clear();

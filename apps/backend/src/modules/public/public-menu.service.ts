@@ -5,6 +5,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { RealtimeGateway } from '../../realtime/realtime.gateway';
 import { OrdersService } from '../orders/orders.service';
 
+import { appError } from '../../common/errors/app-error';
 @Injectable()
 export class PublicMenuService {
   constructor(
@@ -19,7 +20,12 @@ export class PublicMenuService {
       where: { qrToken },
       include: { floor: { include: { branch: true } } },
     });
-    if (!table) throw new NotFoundException('This QR code is not recognized');
+    if (!table)
+      throw appError(
+        NotFoundException,
+        'KIOSK_QR_CODE_IS_NOT_RECOGNIZED',
+        'This QR code is not recognized',
+      );
     return table;
   }
 
@@ -115,7 +121,9 @@ export class PublicMenuService {
         })
       )?.userId;
     if (!createdById) {
-      throw new NotFoundException(
+      throw appError(
+        NotFoundException,
+        'KIOSK_BRANCH_HAS_NO_STAFF_TO_RECEIVE',
         'This branch has no staff to receive the order',
       );
     }

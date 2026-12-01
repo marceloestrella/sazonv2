@@ -13,8 +13,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useRestoreBackup, type BackupEntry } from "@/hooks/use-backups";
-import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 const CONFIRM_WORD = "RESTORE";
 
@@ -46,7 +46,7 @@ export function RestoreBackupDialog({
           onClose();
         },
         onError: (err) =>
-          toast.error(err instanceof ApiError ? err.message : t("settings.restoreBackup.failed")),
+          toast.error(apiErrorMessage(err, "settings.restoreBackup.failed")),
       },
     );
   };

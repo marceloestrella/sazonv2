@@ -14,7 +14,7 @@ const UNASSIGNED = 'Sin nombre'
 interface PersonLine {
   item: CartItem
   time: string
-  status: 'open' | 'acknowledged' | 'on_the_way' | 'resolved' | undefined
+  status: 'open' | 'acknowledged' | 'on_the_way' | 'resolved' | 'cancelled' | undefined
 }
 
 export default function MesaScreen() {

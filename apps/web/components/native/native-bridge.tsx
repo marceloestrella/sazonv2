@@ -8,6 +8,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { api } from "@/lib/api";
 import { haptic, isNativeApp, nativePlatform, plugin, savePushToken } from "@/lib/native";
 import { flushOutbox, outbox } from "@/lib/outbox";
+import { useI18n } from "@/lib/i18n/context";
 
 interface PushApi {
   requestPermissions: () => Promise<{ receive: string }>;
@@ -23,6 +24,7 @@ interface PushApi {
  * when a notification is tapped.
  */
 export function NativeBridge() {
+  const { t } = useI18n();
   const router = useRouter();
   const qc = useQueryClient();
   const { resolvedTheme } = useTheme();
@@ -136,8 +138,8 @@ export function NativeBridge() {
     >
       <WifiOff className="h-4 w-4 shrink-0" aria-hidden />
       <span>
-        {!online ? "No connection to the restaurant server." : "Sending saved updates…"}
-        {waiting > 0 ? ` ${waiting} update${waiting === 1 ? "" : "s"} saved on this phone.` : ""}
+        {!online ? t("ui.nativeBridge.offline") : t("ui.nativeBridge.sending")}
+        {waiting > 0 ? ` ${t(waiting === 1 ? "ui.nativeBridge.saved.one" : "ui.nativeBridge.saved.other", { count: waiting })}` : ""}
       </span>
     </div>
   );

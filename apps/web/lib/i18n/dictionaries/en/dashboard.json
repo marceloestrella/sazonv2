@@ -69,5 +69,6 @@
   "dashboard.home.pendingOrder.other": "{count} online orders waiting for you",
   "dashboard.home.acceptOrReject": "Accept or reject so the kitchen can start.",
   "dashboard.home.reviewOrder": "Review #{number}",
-  "dashboard.home.allOrders": "All orders"
+  "dashboard.home.allOrders": "All orders",
+  "dashboard.home.channelsHint": "Today, self-serve vs staff-entered"
 }

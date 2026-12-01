@@ -15,8 +15,8 @@ import {
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { useDeleteOrders } from "@/hooks/use-orders";
-import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 // Admin-only, password-gated permanent delete of finished transactions.
 export function DeleteOrdersDialog({
@@ -59,7 +59,7 @@ export function DeleteOrdersDialog({
         },
         onError: (err) => {
           setPassword("");
-          setError(err instanceof ApiError ? err.message : t("orders.delete.error"));
+          setError(apiErrorMessage(err, "orders.delete.error"));
         },
       },
     );

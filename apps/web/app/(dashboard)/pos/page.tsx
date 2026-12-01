@@ -25,10 +25,10 @@ import {
   type OpenOrder,
 } from "@/hooks/use-orders";
 import { useFloors, type RestaurantTable } from "@/hooks/use-tables";
-import { ApiError } from "@/lib/api";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export default function PosPage() {
   return (
@@ -151,7 +151,7 @@ function PosPageInner() {
       (portion?.kind === "HALF" ? Number(pickerItem.halfPrice) : Number(pickerItem.price));
     addLine(
       pickerItem.id,
-      portion ? `${pickerItem.name} (${portionText(portion)})` : pickerItem.name,
+      portion ? `${pickerItem.name} (${portionText(portion, t)})` : pickerItem.name,
       base + modifierTotal,
       modifierIds,
       modifierLabel,
@@ -195,7 +195,7 @@ function PosPageInner() {
             setActiveOrder(order);
           toast.success(t("pos.screen.addedToOrder", { number: order.orderNumber }));
           },
-          onError: (err) => toast.error(err instanceof ApiError ? err.message : t("pos.screen.couldNotAddItems")),
+          onError: (err) => toast.error(apiErrorMessage(err, "pos.screen.couldNotAddItems")),
         },
       );
       return;
@@ -219,7 +219,7 @@ function PosPageInner() {
           setCartOpen(true);
           toast.success(t("pos.screen.orderSent", { number: order.orderNumber }));
         },
-        onError: (err) => toast.error(err instanceof ApiError ? err.message : t("pos.screen.couldNotCreateOrder")),
+        onError: (err) => toast.error(apiErrorMessage(err, "pos.screen.couldNotCreateOrder")),
       },
     );
   };

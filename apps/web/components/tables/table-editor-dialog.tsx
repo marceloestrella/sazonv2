@@ -26,8 +26,8 @@ import {
   useUpdateTable,
   type RestaurantTable,
 } from "@/hooks/use-tables";
-import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export function TableEditorDialog({
   branchId,
@@ -89,7 +89,7 @@ export function TableEditorDialog({
             onOpenChange(false);
           },
           onError: (err) =>
-            toast.error(err instanceof ApiError ? err.message : t("tables.editor.addTablesError")),
+            toast.error(apiErrorMessage(err, "tables.editor.addTablesError")),
         },
       );
       return;
@@ -110,7 +110,7 @@ export function TableEditorDialog({
             toast.success(t("tables.editor.updated"));
             onOpenChange(false);
           },
-          onError: (err) => toast.error(err instanceof ApiError ? err.message : t("tables.editor.updateError")),
+          onError: (err) => toast.error(apiErrorMessage(err, "tables.editor.updateError")),
         },
       );
       return;
@@ -123,7 +123,7 @@ export function TableEditorDialog({
           toast.success(t("tables.editor.added", { number }));
           onOpenChange(false);
         },
-        onError: (err) => toast.error(err instanceof ApiError ? err.message : t("tables.editor.addError")),
+        onError: (err) => toast.error(apiErrorMessage(err, "tables.editor.addError")),
       },
     );
   };

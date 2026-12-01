@@ -66,7 +66,7 @@ export function useStatusBanner(): BannerData | null {
   for (let i = myRounds.length - 1; i >= 0; i--) {
     const round = myRounds[i]
     const status = tracking[round.id]?.status
-    if (status === 'resolved') continue
+    if (status === 'resolved' || status === 'cancelled' || round.items.length === 0) continue
     const count = round.items.reduce((n, item) => n + item.qty, 0)
     return {
       variant: 'kitchen',

@@ -11,9 +11,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/context";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { playSuccessChime, vibrateSuccess } from "@/lib/celebrate";
 import { formatCurrency } from "@/lib/format";
+import { apiErrorMessage } from "@/lib/api-error";
 
 interface PublicMenuItem {
   id: string;
@@ -54,13 +55,13 @@ interface PublicStatus {
   openRequests: ("WAITER" | "BILL")[];
 }
 
-const ITEM_STATUS_LABEL: Record<string, string> = {
-  NEW: "Received",
-  ACCEPTED: "Received",
-  PREPARING: "Being prepared",
-  READY: "Ready",
-  SERVED: "Served",
-  CANCELLED: "Cancelled",
+const ITEM_STATUS_KEY: Record<string, string> = {
+  NEW: "received",
+  ACCEPTED: "received",
+  PREPARING: "preparing",
+  READY: "ready",
+  SERVED: "served",
+  CANCELLED: "cancelled",
 };
 
 interface PublicMenuCategory {
@@ -191,7 +192,7 @@ export default function PublicMenuPage({
         <UtensilsCrossed className="h-10 w-10 text-muted-foreground" />
         <p className="text-lg font-medium text-foreground">{t("order.qrNotRecognized")}</p>
         <p className="text-sm text-muted-foreground">
-          {error instanceof ApiError ? error.message : t("order.askStaffForHelp")}
+          {apiErrorMessage(error, "order.askStaffForHelp")}
         </p>
       </div>
     );
@@ -361,8 +362,8 @@ export default function PublicMenuPage({
           {status.order && (
             <div className="mb-4 rounded-2xl border border-border p-4">
               <p className="text-sm font-medium text-foreground">
-                Your order #{status.order.orderNumber}
-                {status.order.acceptance === "PENDING" && " — waiting for the restaurant to confirm"}
+                {t("order.status.yourOrder", { number: status.order.orderNumber })}
+                {status.order.acceptance === "PENDING" && ` — ${t("order.status.waitingConfirm")}`}
               </p>
               <ul className="mt-2 flex flex-col gap-1 text-sm text-muted-foreground">
                 {status.order.items.map((i) => (
@@ -370,7 +371,7 @@ export default function PublicMenuPage({
                     <span>
                       {i.quantity} × {i.nameSnapshot}
                     </span>
-                    <span>{ITEM_STATUS_LABEL[i.status] ?? i.status}</span>
+                    <span>{ITEM_STATUS_KEY[i.status] ? t(`order.itemStatus.${ITEM_STATUS_KEY[i.status]}`) : i.status}</span>
                   </li>
                 ))}
               </ul>
@@ -384,7 +385,7 @@ export default function PublicMenuPage({
               onClick={() => requestService.mutate("WAITER")}
             >
               <BellRing className="mr-2 h-4 w-4" />
-              {status.openRequests.includes("WAITER") ? "Waiter is coming" : "Call waiter"}
+              {status.openRequests.includes("WAITER") ? t("order.status.waiterComing") : t("order.status.callWaiter")}
             </Button>
             {status.order && (
               <Button
@@ -394,7 +395,7 @@ export default function PublicMenuPage({
                 onClick={() => requestService.mutate("BILL")}
               >
                 <Receipt className="mr-2 h-4 w-4" />
-                {status.openRequests.includes("BILL") ? "Bill requested" : "Request bill"}
+                {status.openRequests.includes("BILL") ? t("order.status.billRequested") : t("order.status.requestBill")}
               </Button>
             )}
           </div>
@@ -434,9 +435,7 @@ export default function PublicMenuPage({
           </div>
           {placeOrder.isError && (
             <p className="mx-auto mt-2 max-w-lg text-center text-xs text-destructive">
-              {placeOrder.error instanceof ApiError
-                ? placeOrder.error.message
-                : t("order.couldNotPlace")}
+              {apiErrorMessage(placeOrder.error, "order.couldNotPlace")}
             </p>
           )}
         </div>

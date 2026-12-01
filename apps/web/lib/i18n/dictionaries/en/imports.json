@@ -27,7 +27,7 @@
   "imports.csv.menuRequired": "name, category, price",
   "imports.csv.finished": "Import finished.",
   "imports.csv.ingredientsRequired": "name, unit",
-  "imports.csv.importGoodRows": "Import the {count} good row{plural} anyway and skip the ones with problems",
+  "imports.csv.importGoodRows": "Import the {count} good row(s) anyway and skip the ones with problems",
   "imports.csv.downloadExample": "Download example file",
   "imports.csv.cancel": "Cancel",
   "imports.csv.rowsCaption": "Rows that will be imported",
@@ -53,5 +53,10 @@
   "imports.csv.importNoun": "Import {count} {noun}",
   "imports.csv.rowProblem": "row with a problem",
   "imports.csv.menuExplanation": "Items are matched by SKU, or by name and category, so importing the same file again updates them instead of adding copies.",
-  "imports.csv.moreErrors": "…and {count} more. Download the full list."
+  "imports.csv.moreErrors": "…and {count} more. Download the full list.",
+  "imports.csv.summaryNew": "{count} new",
+  "imports.csv.summaryUpdate": "{count} to update",
+  "imports.csv.summaryUnchanged": "{count} unchanged",
+  "imports.csv.summarySkipped": "{count} skipped",
+  "imports.csv.nameHeader": "Name"
 }

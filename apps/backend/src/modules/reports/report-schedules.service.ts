@@ -12,6 +12,7 @@ import { EmailService } from '../email/email.service';
 import { EXPORT_TYPES, isExportFormat, renderReport } from './export';
 import { REPORT_CATALOG, ReportsService } from './reports.service';
 
+import { appError } from '../../common/errors/app-error';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const addDays = (iso_: string, n: number) => {
@@ -79,14 +80,26 @@ export class ReportSchedulesService {
     },
   ) {
     if (!REPORT_CATALOG.some((r) => r.key === dto.reportKey))
-      throw new BadRequestException('Unknown report');
+      throw appError(
+        BadRequestException,
+        'REPORT_UNKNOWN_REPORT',
+        'Unknown report',
+      );
     if (!isExportFormat(dto.format))
-      throw new BadRequestException('Format must be csv, xlsx or pdf');
+      throw appError(
+        BadRequestException,
+        'REPORT_FORMAT_MUST_BE_CSV_XLSX_OR',
+        'Format must be csv, xlsx or pdf',
+      );
     const recipients = [
       ...new Set(dto.recipients.map((r) => r.trim().toLowerCase())),
     ];
     if (!recipients.length || recipients.some((r) => !EMAIL.test(r)))
-      throw new BadRequestException('Enter valid recipient email addresses');
+      throw appError(
+        BadRequestException,
+        'REPORT_ENTER_VALID_RECIPIENT_EMAIL_ADDRESSES',
+        'Enter valid recipient email addresses',
+      );
     return this.prisma.reportSchedule.create({
       data: { branchId, ...dto, recipients },
     });
@@ -110,14 +123,21 @@ export class ReportSchedulesService {
     const s = await this.prisma.reportSchedule.findFirst({
       where: { id, branchId },
     });
-    if (!s) throw new NotFoundException('Schedule not found');
+    if (!s)
+      throw appError(
+        NotFoundException,
+        'REPORT_SCHEDULE_NOT_FOUND',
+        'Schedule not found',
+      );
     return s;
   }
 
   /** Send one schedule now (used by the cron tick and the "Send now" button). */
   async deliver(s: ReportSchedule, today: string) {
     if (!this.email.isConfigured())
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'REPORT_EMAIL_IS_NOT_SET_UP_SET',
         'Email is not set up: set SMTP_URL and SMTP_FROM on the server',
       );
     const { from, to } = periodFor(s.frequency, today);
@@ -130,7 +150,7 @@ export class ReportSchedulesService {
       s.recipients.map((to_) => ({
         to: to_,
         subject,
-        text: `Your scheduled ${result.title} report for ${from} to ${to} is attached.\n\nSent by NodeDR OrderRestro.`,
+        text: `Your scheduled ${result.title} report for ${from} to ${to} is attached.\n\nSent by Sazón.`,
         attachments: [
           {
             filename: `${s.reportKey}_${from}_${to}.${t.ext}`,
@@ -140,7 +160,12 @@ export class ReportSchedulesService {
         ],
       })),
     );
-    if (!out.sent) throw new BadRequestException('No email could be delivered');
+    if (!out.sent)
+      throw appError(
+        BadRequestException,
+        'REPORT_NO_EMAIL_COULD_BE_DELIVERED',
+        'No email could be delivered',
+      );
     await this.prisma.reportSchedule.update({
       where: { id: s.id },
       data: {

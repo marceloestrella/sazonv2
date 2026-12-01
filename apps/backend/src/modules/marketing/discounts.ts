@@ -41,19 +41,44 @@ export function evaluateCoupon(
   coupon: CouponRule,
   subtotal: number,
   now: Date,
-): { ok: true; amount: number } | { ok: false; reason: string } {
+):
+  | { ok: true; amount: number }
+  | {
+      ok: false;
+      reason: string;
+      code: string;
+      params?: Record<string, string | number>;
+    } {
   if (!coupon.isActive)
-    return { ok: false, reason: 'This coupon is not active' };
+    return {
+      ok: false,
+      code: 'MKT_COUPON_NOT_ACTIVE',
+      reason: 'This coupon is not active',
+    };
   if (coupon.validFrom && now < coupon.validFrom)
-    return { ok: false, reason: 'This coupon is not valid yet' };
+    return {
+      ok: false,
+      code: 'MKT_COUPON_NOT_VALID_YET',
+      reason: 'This coupon is not valid yet',
+    };
   if (coupon.validUntil && now > coupon.validUntil)
-    return { ok: false, reason: 'This coupon has expired' };
+    return {
+      ok: false,
+      code: 'MKT_COUPON_EXPIRED',
+      reason: 'This coupon has expired',
+    };
   if (coupon.usageLimit != null && coupon.usedCount >= coupon.usageLimit)
-    return { ok: false, reason: 'This coupon has been fully used' };
+    return {
+      ok: false,
+      code: 'MKT_COUPON_FULLY_USED',
+      reason: 'This coupon has been fully used',
+    };
   if (subtotal < coupon.minOrderAmount)
     return {
       ok: false,
+      code: 'MKT_COUPON_MIN_ORDER',
       reason: `Minimum order for this coupon is ${coupon.minOrderAmount}`,
+      params: { amount: coupon.minOrderAmount },
     };
   const amount = discountAmount(
     coupon.kind,
@@ -63,7 +88,11 @@ export function evaluateCoupon(
   );
   return amount > 0
     ? { ok: true, amount }
-    : { ok: false, reason: 'This coupon gives no discount on this order' };
+    : {
+        ok: false,
+        code: 'MKT_COUPON_NO_DISCOUNT',
+        reason: 'This coupon gives no discount on this order',
+      };
 }
 
 /** Is a happy-hour window open at this local day (0=Sun) and minute? */

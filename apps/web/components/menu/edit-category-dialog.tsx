@@ -14,8 +14,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useUpdateCategory, type MenuCategory } from "@/hooks/use-menu";
-import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 // Mounted only while a specific category is being edited (see MenuPage),
 // keyed by category.id — same pattern as EditRoleDialog.
@@ -43,7 +43,7 @@ export function EditCategoryDialog({
           onClose();
         },
         onError: (err) =>
-          toast.error(err instanceof ApiError ? err.message : t("menu.editCategory.error")),
+          toast.error(apiErrorMessage(err, "menu.editCategory.error")),
       },
     );
   };

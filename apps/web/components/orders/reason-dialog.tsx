@@ -12,8 +12,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 // A deliberate "are you sure, and why" step for refusing something. Used for
 // declining an incoming order and for the kitchen rejecting a ticket. It is a
@@ -65,7 +65,7 @@ export function ReasonDialog({
       setReason("");
       onOpenChange(false);
     } catch (err) {
-      setError(err instanceof ApiError || err instanceof Error ? err.message : t("orders.reason.error"));
+      setError(apiErrorMessage(err, "orders.reason.error"));
     } finally {
       setPending(false);
     }

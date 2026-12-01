@@ -14,8 +14,8 @@ import {
   useTracking,
   type InventoryTracking,
 } from "@/hooks/use-inventory";
-import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 interface Line {
   ingredientId: string;
@@ -102,7 +102,7 @@ function TrackingForm({
       }
       toast.success(t("menu.stockTracking.saved"));
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : t("menu.stockTracking.saveError"));
+      toast.error(apiErrorMessage(err, "menu.stockTracking.saveError"));
     }
   };
 

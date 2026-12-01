@@ -25,6 +25,7 @@ import en_operations from "./en/operations.json";
 import en_imports from "./en/imports.json";
 import en_ui from "./en/ui.json";
 import en_errors from "./en/errors.json";
+import en_notifications from "./en/notifications.json";
 import es_common from "./es/common.json";
 import es_nav from "./es/nav.json";
 import es_kiosk from "./es/kiosk.json";
@@ -51,12 +52,13 @@ import es_operations from "./es/operations.json";
 import es_imports from "./es/imports.json";
 import es_ui from "./es/ui.json";
 import es_errors from "./es/errors.json";
+import es_notifications from "./es/notifications.json";
 import fr_common from "./fr/common.json";
 import fr_nav from "./fr/nav.json";
 import fr_order from "./fr/order.json";
 
 export const DICTIONARIES: Record<Locale, Record<string, string>> = {
-  en: { ...en_common, ...en_nav, ...en_kiosk, ...en_order, ...en_dashboard, ...en_pos, ...en_auth, ...en_layout, ...en_orders, ...en_tables, ...en_kds, ...en_reservations, ...en_menu, ...en_inventory, ...en_customers, ...en_settings, ...en_accounting, ...en_team, ...en_attendance, ...en_delivery, ...en_marketing, ...en_reports, ...en_operations, ...en_imports, ...en_ui, ...en_errors },
-  es: { ...es_common, ...es_nav, ...es_kiosk, ...es_order, ...es_dashboard, ...es_pos, ...es_auth, ...es_layout, ...es_orders, ...es_tables, ...es_kds, ...es_reservations, ...es_menu, ...es_inventory, ...es_customers, ...es_settings, ...es_accounting, ...es_team, ...es_attendance, ...es_delivery, ...es_marketing, ...es_reports, ...es_operations, ...es_imports, ...es_ui, ...es_errors },
+  en: { ...en_common, ...en_nav, ...en_kiosk, ...en_order, ...en_dashboard, ...en_pos, ...en_auth, ...en_layout, ...en_orders, ...en_tables, ...en_kds, ...en_reservations, ...en_menu, ...en_inventory, ...en_customers, ...en_settings, ...en_accounting, ...en_team, ...en_attendance, ...en_delivery, ...en_marketing, ...en_reports, ...en_operations, ...en_imports, ...en_ui, ...en_errors, ...en_notifications },
+  es: { ...es_common, ...es_nav, ...es_kiosk, ...es_order, ...es_dashboard, ...es_pos, ...es_auth, ...es_layout, ...es_orders, ...es_tables, ...es_kds, ...es_reservations, ...es_menu, ...es_inventory, ...es_customers, ...es_settings, ...es_accounting, ...es_team, ...es_attendance, ...es_delivery, ...es_marketing, ...es_reports, ...es_operations, ...es_imports, ...es_ui, ...es_errors, ...es_notifications },
   fr: { ...fr_common, ...fr_nav, ...fr_order },
 };

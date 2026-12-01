@@ -5,22 +5,31 @@ import { loginSchema, type LoginDto } from "@nodedr-restaurant/types";
 import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { AlertCircle } from "lucide-react";
-import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
-import { useLogin } from "@/hooks/use-auth";
+import { useCurrentUser, useLogin } from "@/hooks/use-auth";
+import { useSetupStatus } from "@/hooks/use-setup-status";
 import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export default function LoginPage() {
   const router = useRouter();
   const { t } = useI18n();
   const login = useLogin();
+  const { data: session } = useCurrentUser();
+  const { data: setup } = useSetupStatus();
+  useEffect(() => {
+    const user = session?.user;
+    if (!user) return;
+    const rider = user.roleName === "DELIVERY_STAFF" && user.permissions?.includes("delivery.rider");
+    router.replace(rider ? "/my-deliveries" : "/dashboard");
+  }, [router, session]);
   // Set once the server says this account uses two-factor authentication.
   const [needsCode, setNeedsCode] = useState(false);
   // Shown inline under the form (a toast vanishes before it can be read).
@@ -49,7 +58,7 @@ export default function LoginPage() {
         if (err instanceof ApiError && err.status >= 500) {
           setError(t("auth.login.serverError"));
         } else if (err instanceof ApiError) {
-          setError(err.message);
+          setError(apiErrorMessage(err, "auth.login.connectionError"));
         } else {
           setError(t("auth.login.connectionError"));
         }
@@ -70,11 +79,13 @@ export default function LoginPage() {
         className="w-full max-w-sm"
       >
         <div className="mb-10 flex flex-col items-center gap-2 text-center">
-          <Link href="/">
-            <Logo size={44} />
-          </Link>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            Sazón
+          <h1>
+            <Link href="/" className="block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/sazon-wordmark.svg" alt="Sazón" width={125} height={48} className="h-12 w-auto dark:hidden" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/sazon-wordmark-white.svg" alt="Sazón" width={125} height={48} className="hidden h-12 w-auto dark:block" />
+            </Link>
           </h1>
           <p className="text-sm text-muted-foreground">{t("auth.login.subtitle")}</p>
         </div>
@@ -150,12 +161,12 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        <p className="mt-8 text-center text-xs text-muted-foreground">
+        {!setup?.isSetup && <p className="mt-8 text-center text-xs text-muted-foreground">
           {t("auth.login.newRestaurant")} {" "}
           <Link href="/signup" className="font-medium text-foreground hover:underline">
             {t("auth.login.createAccount")}
           </Link>
-        </p>
+        </p>}
       </motion.div>
     </main>
   );

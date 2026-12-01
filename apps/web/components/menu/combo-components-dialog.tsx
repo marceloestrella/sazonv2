@@ -20,9 +20,9 @@ import {
 } from "@/components/ui/select";
 import { useComboComponents, useSetComboComponents, type ComboComponent } from "@/hooks/use-combos";
 import type { MenuItem } from "@/hooks/use-menu";
-import { ApiError } from "@/lib/api";
 import { formatCurrency } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 interface Row {
   componentItemId: string;
@@ -75,7 +75,7 @@ function ComboRowsEditor({
           onSaved();
         },
         onError: (err) =>
-          toast.error(err instanceof ApiError ? err.message : t("menu.comboComponents.saveError")),
+          toast.error(apiErrorMessage(err, "menu.comboComponents.saveError")),
       },
     );
   };

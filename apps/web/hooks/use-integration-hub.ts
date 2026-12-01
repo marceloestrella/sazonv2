@@ -70,7 +70,7 @@ export function useIntegrationActions() {
     }),
     test: useMutation({
       mutationFn: (provider: string) =>
-        api.post<{ ok: boolean; message: string }>(`/integration-hub/${provider}/test`),
+        api.post<{ ok: boolean; message: string; code?: string; params?: Record<string, string | number> }>(`/integration-hub/${provider}/test`),
       onSuccess: done,
       onError: done,
     }),

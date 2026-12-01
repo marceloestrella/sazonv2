@@ -7,7 +7,8 @@ import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
+import { apiErrorMessage } from "@/lib/api-error";
 
 interface Schedule {
   id: string;
@@ -40,7 +41,7 @@ export function SchedulesPanel({
     enabled: !!branchId,
   });
   const refresh = () => qc.invalidateQueries({ queryKey: ["report-schedules"] });
-  const msg = (e: unknown) => (e instanceof ApiError ? e.message : t("reports.schedules.genericError"));
+  const msg = (e: unknown) => (apiErrorMessage(e, "reports.schedules.genericError"));
 
   const create = useMutation({
     mutationFn: () =>

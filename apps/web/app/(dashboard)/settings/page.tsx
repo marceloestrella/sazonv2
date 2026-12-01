@@ -39,8 +39,8 @@ import {
   type BranchSettings,
   type RestaurantSettings,
 } from "@/hooks/use-settings";
-import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export default function SettingsPage() {
   const { t } = useI18n();
@@ -92,7 +92,7 @@ function WifiCard({ branchId, branch }: { branchId: string | null; branch: Branc
   const [password, setPassword] = useState(branch.wifiPassword ?? "");
   const save = () => update.mutate({ wifiSsid: ssid.trim(), wifiPassword: password.trim() }, {
     onSuccess: () => toast.success(t("settings.general.saved")),
-    onError: (err) => toast.error(err instanceof Error ? err.message : t("settings.general.couldNotSave")),
+    onError: (err) => toast.error(apiErrorMessage(err, "settings.general.couldNotSave")),
   });
 
   return (
@@ -128,7 +128,7 @@ function OnlineOrdersCard({
   const save = (dto: { autoConfirmOrders?: boolean; autoConfirmReservations?: boolean }) =>
     update.mutate(dto, {
       onSuccess: () => toast.success(t("settings.general.saved")),
-      onError: (err) => toast.error(err instanceof Error ? err.message : t("settings.general.couldNotSave")),
+      onError: (err) => toast.error(apiErrorMessage(err, "settings.general.couldNotSave")),
     });
 
   return (
@@ -276,7 +276,7 @@ function GeneralSettingsForm({
       },
       {
         onSuccess: () => saveToast.success(t("settings.general.restaurantSaved")),
-        onError: (err) => saveToast.error(err instanceof ApiError ? err.message : t("settings.general.couldNotSave")),
+        onError: (err) => saveToast.error(apiErrorMessage(err, "settings.general.couldNotSave")),
       },
     );
   };
@@ -297,7 +297,7 @@ function GeneralSettingsForm({
       },
       {
         onSuccess: () => toast.success(t("settings.general.branchSaved")),
-        onError: (err) => toast.error(err instanceof ApiError ? err.message : t("settings.general.couldNotSave")),
+        onError: (err) => toast.error(apiErrorMessage(err, "settings.general.couldNotSave")),
       },
     );
   };
@@ -331,7 +331,7 @@ function GeneralSettingsForm({
                   uploadLogo.mutate(file, {
                     onSuccess: (res) => setLogoUrl(res.url),
                     onError: (err) =>
-                      toast.error(err instanceof ApiError ? err.message : t("settings.general.couldNotUploadLogo")),
+                      toast.error(apiErrorMessage(err, "settings.general.couldNotUploadLogo")),
                   });
                 }}
               />
@@ -722,16 +722,7 @@ function GeneralSettingsForm({
       </Card>
 
       <p className="text-xs text-muted-foreground">
-        {t("settings.general.openSourceNotice")}{" "}
-        <a
-          className="underline"
-          href="https://github.com/Raktim94/nodedr-restaurant-pos"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          github.com/Raktim94/nodedr-restaurant-pos
-        </a>
-        .
+        {t("settings.general.openSourceNotice")}
       </p>
     </div>
   );

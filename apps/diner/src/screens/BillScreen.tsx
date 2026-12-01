@@ -1,3 +1,4 @@
+import { actionErrorMessage } from '../lib/realtime'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCartStore } from '../store/cart.store'
@@ -72,7 +73,8 @@ export default function BillScreen() {
       showToast('Cuenta solicitada · El mesero va en camino')
       setSheetOpen(false)
     } catch (error) {
-      showToast(error instanceof Error ? error.message : 'No se pudo solicitar la cuenta')
+      console.warn('[Mesa] acción falló —', error)
+      showToast(actionErrorMessage(error, 'No se pudo solicitar la cuenta. Revisa tu conexión.'))
     }
   }
 
@@ -110,7 +112,7 @@ export default function BillScreen() {
           {MODES.map(([id, label]) => (
             <button key={id} role="tab" type="button" className="tap" aria-selected={mode === id}
               onClick={() => { if (id === 'custom') setPicked(chosenOthers); setMode(id) }}
-              style={{ flex: 1, padding: '10px 4px', border: 'none', borderRadius: 12, cursor: 'pointer', fontFamily: 'inherit', fontWeight: mode === id ? 700 : 600, fontSize: 13, background: mode === id ? 'white' : 'transparent', color: mode === id ? 'var(--ink)' : 'var(--ink-soft)', boxShadow: mode === id ? '0 1px 4px rgb(18 50 37 / 12%)' : 'none' }}>
+              style={{ flex: 1, padding: '10px 4px', border: 'none', borderRadius: 12, cursor: 'pointer', fontFamily: 'inherit', fontWeight: mode === id ? 700 : 600, fontSize: 13, background: mode === id ? 'white' : 'transparent', color: mode === id ? 'var(--ink)' : 'var(--ink-soft)', boxShadow: mode === id ? '0 1px 4px rgb(24 24 27 / 12%)' : 'none' }}>
               {label}
             </button>
           ))}

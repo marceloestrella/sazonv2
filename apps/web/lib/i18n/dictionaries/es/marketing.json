@@ -97,5 +97,17 @@
   "marketing.campaigns.failedSuffix": ", {count} fallidos",
   "marketing.campaigns.sendNow": "Enviar ahora",
   "marketing.campaigns.empty": "Aún no hay campañas.",
-  "marketing.campaigns.deliveryNote": "El correo se envía a través de su servidor SMTP"
+  "marketing.campaigns.deliveryNote": "El correo se envía a través de su servidor SMTP",
+  "marketing.campaigns.smtpHint": "(configura SMTP_URL y SMTP_FROM en el servidor).",
+  "marketing.campaigns.smsNote": "Los SMS y WhatsApp se entregan a un webhook suscrito a campaign.message (Configuración > Webhooks) para que tu servicio de mensajería los envíe. Los clientes marcados como “no enviar publicidad” siempre se excluyen.",
+  "marketing.common.discountOff": "{amount} de descuento",
+  "marketing.coupons.minShort": "mín. {amount}",
+  "marketing.coupons.used": "usado {count}",
+  "marketing.days.sun": "Dom",
+  "marketing.days.mon": "Lun",
+  "marketing.days.tue": "Mar",
+  "marketing.days.wed": "Mié",
+  "marketing.days.thu": "Jue",
+  "marketing.days.fri": "Vie",
+  "marketing.days.sat": "Sáb"
 }

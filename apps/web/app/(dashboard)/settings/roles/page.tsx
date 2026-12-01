@@ -19,8 +19,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useDeleteRole, useRoles, type RoleWithPermissions } from "@/hooks/use-roles";
-import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export default function RolesPage() {
   const { t } = useI18n();
@@ -34,7 +34,7 @@ export default function RolesPage() {
     deleteRole.mutate(role.id, {
       onSuccess: () => toast.success(t("settings.roles.deleted", { label: role.label })),
       onError: (err) =>
-        toast.error(err instanceof ApiError ? err.message : t("settings.roles.couldNotDelete")),
+        toast.error(apiErrorMessage(err, "settings.roles.couldNotDelete")),
     });
   };
 

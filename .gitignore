@@ -9,6 +9,7 @@ build/
 .env.*.local
 !.env.example
 data/
+!apps/diner/src/data/
 *.log
 .DS_Store
 coverage/

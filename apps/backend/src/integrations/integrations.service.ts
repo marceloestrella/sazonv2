@@ -18,6 +18,7 @@ import { OrdersService } from '../modules/orders/orders.service';
 import { ReferralsService } from '../modules/referrals/referrals.service';
 import { ReservationsService } from '../modules/reservations/reservations.service';
 
+import { appError } from '../common/errors/app-error';
 /** Extra scope that unlocks customer contact and delivery address on reads. */
 export const PERSONAL_DATA_SCOPE = 'orders:read_customer';
 
@@ -58,7 +59,9 @@ export class IntegrationsService {
 
   private async assertBranch(ctx: IntegrationKeyContext, branchId: string) {
     if (ctx.branchId && ctx.branchId !== branchId) {
-      throw new ForbiddenException(
+      throw appError(
+        ForbiddenException,
+        'INTEG_API_KEY_IS_SCOPED_TO_DIFFERENT',
         'This API key is scoped to a different location',
       );
     }
@@ -66,7 +69,11 @@ export class IntegrationsService {
       where: { id: branchId, restaurantId: ctx.restaurantId, isActive: true },
     });
     if (!branch) {
-      throw new NotFoundException('Location not found');
+      throw appError(
+        NotFoundException,
+        'INTEG_LOCATION_NOT_FOUND',
+        'Location not found',
+      );
     }
     return branch;
   }
@@ -177,7 +184,9 @@ export class IntegrationsService {
       .digest('hex');
     const replayOf = (order: OwnOrder) => {
       if (order.clientRequestHash !== clientRequestHash) {
-        throw new UnprocessableEntityException(
+        throw appError(
+          UnprocessableEntityException,
+          'INTEG_IDEMPOTENCY_KEY_WAS_ALREADY_USED_WITH',
           'This Idempotency-Key was already used with a different request',
         );
       }
@@ -210,7 +219,9 @@ export class IntegrationsService {
       })
     )?.userId;
     if (!createdById) {
-      throw new NotFoundException(
+      throw appError(
+        NotFoundException,
+        'INTEG_LOCATION_HAS_NO_STAFF_TO_RECEIVE',
         'This location has no staff to receive the order',
       );
     }
@@ -435,14 +446,18 @@ export class IntegrationsService {
     includeCustomer = false,
   ) {
     if (includeCustomer && !ctx.scopes.includes(PERSONAL_DATA_SCOPE)) {
-      throw new ForbiddenException(
+      throw appError(
+        ForbiddenException,
+        'INTEG_READING_CUSTOMER_DETAILS_NEEDS_SCOPE',
         `Reading customer details needs the ${PERSONAL_DATA_SCOPE} scope`,
+        { scope: PERSONAL_DATA_SCOPE },
       );
     }
     await this.assertBranch(ctx, branchId);
     const order = await this.findOwnOrder(ctx, branchId, { id: orderId });
     // Same 404 whether the order doesn't exist or belongs to someone else.
-    if (!order) throw new NotFoundException('Order not found');
+    if (!order)
+      throw appError(NotFoundException, 'ORDER_NOT_FOUND', 'Order not found');
     return this.present(ctx, order, includeCustomer);
   }
 
@@ -553,7 +568,12 @@ export class IntegrationsService {
     const reservation = await this.prisma.reservation.findFirst({
       where: { id: reservationId, branchId },
     });
-    if (!reservation) throw new NotFoundException('Reservation not found');
+    if (!reservation)
+      throw appError(
+        NotFoundException,
+        'INTEG_RESERVATION_NOT_FOUND',
+        'Reservation not found',
+      );
     return reservation;
   }
 }

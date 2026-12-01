@@ -15,8 +15,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useCreateFloor } from "@/hooks/use-tables";
-import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export function AddFloorDialog({ branchId }: { branchId: string | null }) {
   const { t } = useI18n();
@@ -32,7 +32,7 @@ export function AddFloorDialog({ branchId }: { branchId: string | null }) {
         setOpen(false);
         setName("");
       },
-      onError: (err) => toast.error(err instanceof ApiError ? err.message : t("tables.addFloor.error")),
+      onError: (err) => toast.error(apiErrorMessage(err, "tables.addFloor.error")),
     });
   };
 

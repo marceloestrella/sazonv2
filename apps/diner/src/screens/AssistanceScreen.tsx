@@ -1,3 +1,4 @@
+import { actionErrorMessage } from '../lib/realtime'
 import { useState } from 'react'
 import { WifiSheet } from '../sheets/WifiSheet'
 import { useSessionStore } from '../store/session.store'
@@ -46,8 +47,9 @@ export default function AssistanceScreen() {
       showToast('Tu mesero va en camino')
       const revision = beginServiceRequestsRefresh()
       setServiceRequests(await fetchServiceRequests(tableId), revision)
-    } catch {
-      showToast('No se pudo enviar la solicitud. Revisa tu conexión.')
+    } catch (err) {
+      console.warn('[Mesa] acción falló —', err)
+      showToast(actionErrorMessage(err, 'No se pudo enviar la solicitud. Revisa tu conexión.'))
     } finally {
       setBusy(null)
     }

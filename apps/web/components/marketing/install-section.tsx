@@ -9,7 +9,7 @@ import { useDownloadStats } from "@/hooks/use-download-stats";
 import { useI18n } from "@/lib/i18n/context";
 
 const INSTALL_COMMAND =
-  "git clone https://github.com/Raktim94/nodedr-restaurant-pos.git && cd nodedr-restaurant-pos && ./install.sh";
+  "docker compose up -d";
 
 const channels = [
   {

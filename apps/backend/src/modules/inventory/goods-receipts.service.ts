@@ -8,6 +8,7 @@ import type { GoodsReceiptDto } from '@nodedr-restaurant/types';
 import { PrismaService } from '../../prisma/prisma.service';
 import { round3, round4 } from '../../common/money';
 
+import { appError } from '../../common/errors/app-error';
 type PurchaseOrderWithItems = Prisma.PurchaseOrderGetPayload<{
   include: { items: true };
 }>;
@@ -38,7 +39,12 @@ export class GoodsReceiptsService {
         items: { include: { ingredient: true, stockBatch: true } },
       },
     });
-    if (!grn) throw new NotFoundException('Goods receipt not found');
+    if (!grn)
+      throw appError(
+        NotFoundException,
+        'INV_GOODS_RECEIPT_NOT_FOUND',
+        'Goods receipt not found',
+      );
     return grn;
   }
 
@@ -57,7 +63,11 @@ export class GoodsReceiptsService {
       where: { id: dto.supplierId, branchId },
     });
     if (!supplier)
-      throw new BadRequestException('Supplier not found in this branch');
+      throw appError(
+        BadRequestException,
+        'INV_SUPPLIER_NOT_FOUND_IN_BRANCH',
+        'Supplier not found in this branch',
+      );
 
     let purchaseOrder: PurchaseOrderWithItems | null = null;
     if (dto.purchaseOrderId) {
@@ -66,15 +76,20 @@ export class GoodsReceiptsService {
         include: { items: true },
       });
       if (!purchaseOrder)
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'INV_PURCHASE_ORDER_NOT_FOUND_IN_BRANCH',
           'Purchase order not found in this branch',
         );
       if (
         purchaseOrder.status === 'CANCELLED' ||
         purchaseOrder.status === 'RECEIVED'
       ) {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'INV_CANNOT_RECEIVE_AGAINST_PURCHASE_ORDER_IS',
           `Cannot receive against a purchase order that is already ${purchaseOrder.status}`,
+          { status: purchaseOrder.status },
         );
       }
     }
@@ -84,7 +99,9 @@ export class GoodsReceiptsService {
       where: { id: { in: ingredientIds }, branchId },
     });
     if (ingredients.length !== new Set(ingredientIds).size) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'INV_ONE_OR_MORE_INGREDIENTS_NOT_FOUND',
         'One or more ingredients not found in this branch',
       );
     }
@@ -97,7 +114,9 @@ export class GoodsReceiptsService {
           (pi) => pi.id === item.purchaseOrderItemId,
         );
         if (!poItem || poItem.ingredientId !== item.ingredientId) {
-          throw new BadRequestException(
+          throw appError(
+            BadRequestException,
+            'INV_PURCHASEORDERITEMID_DOES_NOT_MATCH_PURCHASE',
             'purchaseOrderItemId does not match this purchase order / ingredient',
           );
         }

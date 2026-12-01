@@ -12,6 +12,7 @@ import type { GatewayContext, PaymentGatewayAdapter } from './adapters/adapter';
 import { getAdapter, listAdapters } from './adapters/registry';
 import { BUILTIN_CATALOG, COUNTRY_NAMES, RESEARCHED_AT } from './catalog-data';
 
+import { appError } from '../common/errors/app-error';
 const LIVE_PHRASE = 'ENABLE LIVE PAYMENTS';
 const MAX_SHOWN = 5;
 
@@ -111,7 +112,11 @@ export class PaymentGatewaysService implements OnModuleInit {
   async catalog(restaurantId: string, country: string) {
     const code = country.toUpperCase();
     if (!/^[A-Z]{2}$/.test(code))
-      throw new BadRequestException('Invalid country');
+      throw appError(
+        BadRequestException,
+        'PAYGW_INVALID_COUNTRY',
+        'Invalid country',
+      );
     const rows = await this.prisma.paymentGatewayCatalogEntry.findMany({
       where: {
         active: true,
@@ -168,7 +173,11 @@ export class PaymentGatewaysService implements OnModuleInit {
   ) {
     const adapter = input.adapter ?? null;
     if (adapter && !getAdapter(adapter)) {
-      throw new BadRequestException('Unknown adapter');
+      throw appError(
+        BadRequestException,
+        'PAYGW_UNKNOWN_ADAPTER',
+        'Unknown adapter',
+      );
     }
     const key = input.key.toLowerCase();
     const data = {
@@ -198,7 +207,12 @@ export class PaymentGatewaysService implements OnModuleInit {
     const r = await this.prisma.paymentGatewayCatalogEntry.deleteMany({
       where: { restaurantId, key },
     });
-    if (!r.count) throw new NotFoundException('Custom provider not found');
+    if (!r.count)
+      throw appError(
+        NotFoundException,
+        'PAYGW_CUSTOM_PROVIDER_NOT_FOUND',
+        'Custom provider not found',
+      );
     return { ok: true };
   }
 
@@ -207,8 +221,11 @@ export class PaymentGatewaysService implements OnModuleInit {
   private adapterFor(entry: { adapter: string | null; name: string }) {
     const a = getAdapter(entry.adapter);
     if (!a) {
-      throw new BadRequestException(
-        `${entry.name} is not integrated with OrderRestro yet, so credentials cannot be saved for it.`,
+      throw appError(
+        BadRequestException,
+        'PAYGW_IS_NOT_INTEGRATED_WITH_ORDERRESTRO_YET',
+        `${entry.name} is not integrated with Sazón yet, so credentials cannot be saved for it.`,
+        { name: entry.name },
       );
     }
     return a;
@@ -223,7 +240,12 @@ export class PaymentGatewaysService implements OnModuleInit {
       },
       orderBy: { restaurantId: 'desc' }, // the restaurant's own row wins
     });
-    if (!e) throw new NotFoundException('Unknown payment provider');
+    if (!e)
+      throw appError(
+        NotFoundException,
+        'PAYGW_UNKNOWN_PAYMENT_PROVIDER',
+        'Unknown payment provider',
+      );
     return e;
   }
 
@@ -281,7 +303,9 @@ export class PaymentGatewaysService implements OnModuleInit {
         decryptSecret(enc, credCtx(restaurantId, c.provider, mode)),
       ) as Record<string, string>;
     } catch {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'PAYGW_STORED_PAYMENT_CREDENTIALS_COULD_NOT_BE',
         'Stored payment credentials could not be read (was the encryption key changed?). Re-enter them.',
       );
     }
@@ -310,12 +334,24 @@ export class PaymentGatewaysService implements OnModuleInit {
     const errors: string[] = [];
     for (const [k, v] of Object.entries(input.credentials)) {
       const f = known.get(k);
-      if (!f) throw new BadRequestException(`Unknown field "${k}"`);
+      if (!f)
+        throw appError(
+          BadRequestException,
+          'PAYGW_UNKNOWN_FIELD',
+          `Unknown field "${k}"`,
+          { field: k },
+        );
       if (!v.trim()) continue;
       const msg = f.validate?.(v.trim(), input.mode);
       if (msg) errors.push(`${f.label}: ${msg}`);
     }
-    if (errors.length) throw new BadRequestException(errors.join(' '));
+    if (errors.length)
+      throw appError(
+        BadRequestException,
+        'PAYGW_CREDENTIALS_INVALID',
+        errors.join(' '),
+        { detail: errors.join(' ') },
+      );
 
     const existing = await this.prisma.paymentGatewayConnection.findUnique({
       where: { restaurantId_provider: { restaurantId, provider: providerKey } },
@@ -389,7 +425,12 @@ export class PaymentGatewaysService implements OnModuleInit {
     const c = await this.prisma.paymentGatewayConnection.findUnique({
       where: { restaurantId_provider: { restaurantId, provider: providerKey } },
     });
-    if (!c) throw new NotFoundException('This gateway is not set up yet');
+    if (!c)
+      throw appError(
+        NotFoundException,
+        'PAYGW_GATEWAY_IS_NOT_SET_UP_YET',
+        'This gateway is not set up yet',
+      );
     return c;
   }
 
@@ -399,8 +440,11 @@ export class PaymentGatewaysService implements OnModuleInit {
     const c = await this.require(restaurantId, providerKey);
     const m = mode ?? c.mode;
     if (!this.complete(adapter, m === 'TEST' ? c.testKeys : c.liveKeys)) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'PAYGW_ENTER_ALL_REQUIRED_CREDENTIALS_FIRST',
         `Enter all required ${m === 'TEST' ? 'Test' : 'Live'} credentials first`,
+        { mode: m === 'TEST' ? 'Test' : 'Live' },
       );
     }
     const out = await adapter.testConnection(this.context(restaurantId, c, m));
@@ -412,7 +456,13 @@ export class PaymentGatewaysService implements OnModuleInit {
         lastError: out.ok ? null : out.message.slice(0, 300),
       },
     });
-    return { ok: out.ok, mode: m, message: out.message };
+    return {
+      ok: out.ok,
+      mode: m,
+      message: out.message,
+      code: out.ok ? 'PAYGW_TEST_OK' : 'PAYGW_TEST_FAILED',
+      params: out.ok ? { name: adapter.name } : { detail: out.message },
+    };
   }
 
   /** TEST is always allowed; LIVE needs complete live keys, a passing check and a typed phrase. */
@@ -428,21 +478,29 @@ export class PaymentGatewaysService implements OnModuleInit {
     const c = await this.require(restaurantId, providerKey);
     if (mode === 'LIVE') {
       if (!this.complete(adapter, c.liveKeys)) {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'PAYGW_ENTER_ALL_LIVE_CREDENTIALS_BEFORE_SWITCHING',
           'Enter all Live credentials before switching to Live mode',
         );
       }
       if (confirm !== LIVE_PHRASE) {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'PAYGW_TYPE_TO_CONFIRM_LIVE_MODE_CHARGES',
           `Type "${LIVE_PHRASE}" to confirm. Live mode charges real money.`,
+          { phrase: LIVE_PHRASE },
         );
       }
       const out = await adapter.testConnection(
         this.context(restaurantId, c, 'LIVE'),
       );
       if (!out.ok) {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'PAYGW_LIVE_CREDENTIALS_WERE_NOT_ACCEPTED',
           `Live credentials were not accepted: ${out.message}`,
+          { detail: out.message },
         );
       }
     }
@@ -468,8 +526,11 @@ export class PaymentGatewaysService implements OnModuleInit {
     if (enabled) {
       const keys = c.mode === 'TEST' ? c.testKeys : c.liveKeys;
       if (!this.complete(adapter, keys)) {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'PAYGW_ENTER_ALL_REQUIRED_CREDENTIALS_FIRST',
           `Enter all required ${c.mode === 'TEST' ? 'Test' : 'Live'} credentials first`,
+          { mode: c.mode === 'TEST' ? 'Test' : 'Live' },
         );
       }
       await this.prisma.paymentGatewayConnection.updateMany({

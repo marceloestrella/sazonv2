@@ -20,6 +20,7 @@ import { fromMinor, toMinor } from './money';
 import type { RefundDto } from '@nodedr-restaurant/types';
 import { PaymentGatewaysService } from './payment-gateways.service';
 
+import { appError } from '../common/errors/app-error';
 // A link already made for this exact bill is reused for this long, so a
 // double-tap or a second cashier never creates a second chargeable link.
 const REUSE_WINDOW_MS = 30 * 60_000;
@@ -66,11 +67,18 @@ export class GatewayPaymentsService {
       where: { id: branchId, restaurantId },
       select: { id: true },
     });
-    if (!branch) throw new NotFoundException('Branch not found');
+    if (!branch)
+      throw appError(
+        NotFoundException,
+        'PAYGW_BRANCH_NOT_FOUND',
+        'Branch not found',
+      );
 
     const active = await this.gateways.active(restaurantId);
     if (!active) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'PAYGW_NO_ONLINE_PAYMENT_GATEWAY_IS_SWITCHED',
         'No online payment gateway is switched on. Set one up in Settings → Payment gateways.',
       );
     }
@@ -82,8 +90,11 @@ export class GatewayPaymentsService {
         .filter((f) => f.required)
         .every((f) => keys.includes(f.key))
     ) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'PAYGW_CREDENTIALS_ARE_INCOMPLETE',
         `The ${mode === 'TEST' ? 'Test' : 'Live'} credentials are incomplete`,
+        { mode: mode === 'TEST' ? 'Test' : 'Live' },
       );
     }
 
@@ -91,19 +102,32 @@ export class GatewayPaymentsService {
       where: { id: orderId, branchId },
       select: { id: true, status: true, acceptance: true, orderNumber: true },
     });
-    if (!order) throw new NotFoundException('Order not found');
+    if (!order)
+      throw appError(NotFoundException, 'ORDER_NOT_FOUND', 'Order not found');
     if (order.status !== 'OPEN') {
-      throw new BadRequestException('Order is not open for payment');
+      throw appError(
+        BadRequestException,
+        'PAYGW_ORDER_IS_NOT_OPEN_FOR_PAYMENT',
+        'Order is not open for payment',
+      );
     }
     if (order.acceptance === 'PENDING') {
-      throw new ConflictException('Accept this order before taking payment');
+      throw appError(
+        ConflictException,
+        'PAYGW_ACCEPT_ORDER_BEFORE_TAKING_PAYMENT',
+        'Accept this order before taking payment',
+      );
     }
 
     // The amount is ours, from the server-side bill. The client never supplies it.
     const bill = await this.orders.previewBill(branchId, orderId, {});
     const balance = Number(bill.balanceDue);
     if (!(balance > 0))
-      throw new BadRequestException('Nothing is due on this order');
+      throw appError(
+        BadRequestException,
+        'PAYGW_NOTHING_IS_DUE_ON_ORDER',
+        'Nothing is due on this order',
+      );
     const restaurant = await this.prisma.restaurant.findUniqueOrThrow({
       where: { id: restaurantId },
       select: { currency: true, name: true },
@@ -111,11 +135,18 @@ export class GatewayPaymentsService {
     const currency = restaurant.currency.toUpperCase();
     const amountMinor = toMinor(balance, currency);
     if (amountMinor <= 0)
-      throw new BadRequestException('Nothing is due on this order');
+      throw appError(
+        BadRequestException,
+        'PAYGW_NOTHING_IS_DUE_ON_ORDER',
+        'Nothing is due on this order',
+      );
 
     if (adapter.requiresCustomerPhone && !input.customerPhone) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'PAYGW_NEEDS_CUSTOMER_S_PHONE_NUMBER',
         `${adapter.name} needs the customer's phone number`,
+        { name: adapter.name },
       );
     }
 
@@ -176,7 +207,15 @@ export class GatewayPaymentsService {
       this.logger.warn(
         `Payment link failed (${connection.provider}/${mode}): ${msg}`,
       );
-      throw new BadRequestException(msg);
+      throw e instanceof GatewayError
+        ? appError(BadRequestException, 'PAYGW_PAYMENT_LINK_FAILED', msg, {
+            detail: msg,
+          })
+        : appError(
+            BadRequestException,
+            'PAYGW_PAYMENT_LINK_CREATE_FAILED',
+            msg,
+          );
     }
   }
 
@@ -197,7 +236,12 @@ export class GatewayPaymentsService {
         ...(scope?.branchId ? { branchId: scope.branchId } : {}),
       },
     });
-    if (!p) throw new NotFoundException('Payment not found');
+    if (!p)
+      throw appError(
+        NotFoundException,
+        'PAYGW_PAYMENT_NOT_FOUND',
+        'Payment not found',
+      );
     if (
       !p.providerRef ||
       (p.status !== 'CREATED' && p.status !== 'NEEDS_REVIEW')
@@ -419,14 +463,23 @@ export class GatewayPaymentsService {
     const p = await this.prisma.gatewayPayment.findFirst({
       where: { id: gatewayPaymentId, restaurantId, branchId },
     });
-    if (!p) throw new NotFoundException('Payment not found');
+    if (!p)
+      throw appError(
+        NotFoundException,
+        'PAYGW_PAYMENT_NOT_FOUND',
+        'Payment not found',
+      );
     if (p.mode === 'TEST') {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'PAYGW_TEST_PAYMENT_MOVED_NO_MONEY_SO',
         'A test payment moved no money, so there is nothing to refund',
       );
     }
     if (p.status !== 'SUCCEEDED' || !p.appliedAt || !p.providerPaymentId) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'PAYGW_ONLY_CONFIRMED_SETTLED_ONLINE_PAYMENT_CAN',
         'Only a confirmed, settled online payment can be refunded this way',
       );
     }
@@ -442,13 +495,20 @@ export class GatewayPaymentsService {
     });
     const adapter = getAdapter(entry?.adapter);
     if (!conn || !adapter?.refund) {
-      throw new BadRequestException(
-        `${adapter?.name ?? 'This gateway'} refunds cannot be sent from OrderRestro. Refund it in the provider dashboard and record it as an Other refund.`,
+      throw appError(
+        BadRequestException,
+        'PAYGW_REFUNDS_CANNOT_BE_SENT_FROM_ORDERRESTRO',
+        `${adapter?.name ?? 'This gateway'} refunds cannot be sent from Sazón. Refund it in the provider dashboard and record it as an Other refund.`,
+        { provider: adapter?.name ?? 'This gateway' },
       );
     }
     const amountMinor = toMinor(input.amount, p.currency);
     if (amountMinor <= 0)
-      throw new BadRequestException('Enter an amount to refund');
+      throw appError(
+        BadRequestException,
+        'PAYGW_ENTER_AMOUNT_TO_REFUND',
+        'Enter an amount to refund',
+      );
 
     // Local limits first, so we never refund at the provider what the books would reject.
     const order = await this.prisma.order.findFirst({
@@ -456,7 +516,11 @@ export class GatewayPaymentsService {
       select: { totalAmount: true, status: true },
     });
     if (!order || order.status !== 'PAID') {
-      throw new BadRequestException('Only a paid order can be refunded');
+      throw appError(
+        BadRequestException,
+        'ORDER_REFUND_NOT_PAID',
+        'Only a paid order can be refunded',
+      );
     }
     const prior = await this.prisma.refund.aggregate({
       where: { orderId: p.orderId },
@@ -466,8 +530,11 @@ export class GatewayPaymentsService {
       Number(order.totalAmount) - Number(prior._sum.amount ?? 0),
     );
     if (input.amount > localLeft) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'PAYGW_ONLY_REMAINS_REFUNDABLE_ON_ORDER',
         `Only ${localLeft} remains refundable on this order`,
+        { amount: localLeft },
       );
     }
 
@@ -486,8 +553,11 @@ export class GatewayPaymentsService {
       });
       const left = p.amountMinor - (held._sum.amountMinor ?? 0);
       if (amountMinor > left) {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'PAYGW_ONLY_OF_PAYMENT_CAN_STILL_BE',
           `Only ${fromMinor(left, p.currency)} ${p.currency} of this payment can still be refunded`,
+          { amount: fromMinor(left, p.currency), currency: p.currency },
         );
       }
       return tx.gatewayRefund.create({
@@ -528,11 +598,15 @@ export class GatewayPaymentsService {
               note: 'The provider did not answer, so it is unknown whether the refund went through. Check the provider dashboard before trying again.',
             },
       });
-      throw new BadRequestException(
-        definite
-          ? msg
-          : 'The provider did not answer. Check the provider dashboard before trying again; no refund was recorded here.',
-      );
+      throw definite
+        ? appError(BadRequestException, 'PAYGW_REFUND_REJECTED', msg, {
+            detail: msg,
+          })
+        : appError(
+            BadRequestException,
+            'PAYGW_REFUND_NO_ANSWER',
+            'The provider did not answer. Check the provider dashboard before trying again; no refund was recorded here.',
+          );
     }
 
     try {
@@ -568,14 +642,17 @@ export class GatewayPaymentsService {
         data: {
           status: 'NEEDS_REVIEW',
           providerRefundId,
-          note: `Refunded at ${adapter.name} but could not be recorded in OrderRestro: ${(e as Error).message}`.slice(
+          note: `Refunded at ${adapter.name} but could not be recorded in Sazón: ${(e as Error).message}`.slice(
             0,
             300,
           ),
         },
       });
-      throw new ConflictException(
+      throw appError(
+        ConflictException,
+        'PAYGW_REFUND_WAS_SENT_TO_BUT_COULD',
         `The refund was sent to ${adapter.name} but could not be recorded here. It is flagged for review under Settings → Payments.`,
+        { name: adapter.name },
       );
     }
   }
@@ -677,7 +754,12 @@ export class GatewayPaymentsService {
   /** Everything the payer-facing return page may learn: a status word, nothing else. */
   async publicStatus(id: string) {
     const p = await this.refresh(id).catch(() => null);
-    if (!p) throw new NotFoundException('Payment not found');
+    if (!p)
+      throw appError(
+        NotFoundException,
+        'PAYGW_PAYMENT_NOT_FOUND',
+        'Payment not found',
+      );
     return { status: p.status, test: p.mode === 'TEST' };
   }
 

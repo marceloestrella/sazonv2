@@ -5,8 +5,8 @@ import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useRotateQrToken, type RestaurantTable } from "@/hooks/use-tables";
-import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export function TableQrDialog({
   table,
@@ -62,7 +62,7 @@ export function TableQrDialog({
               onClick={() =>
                 rotate.mutate(table.id, {
                   onError: (err) =>
-                    toast.error(err instanceof ApiError ? err.message : t("tables.qr.generateError")),
+                    toast.error(apiErrorMessage(err, "tables.qr.generateError")),
                 })
               }
             >

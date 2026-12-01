@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { isNetworkError, outbox } from "@/lib/outbox";
+import { tGlobal } from "@/lib/i18n/context";
 
 export type RiderStatus = "ASSIGNED" | "PICKED_UP" | "DELIVERED" | "FAILED";
 
@@ -68,7 +69,7 @@ export function useRiderActions() {
         } catch (e) {
           // No connection: keep the update on the phone and send it when the server is back.
           if (!isNetworkError(e)) throw e;
-          outbox.add({ method: "PATCH", path, body, label: `Delivery ${v.status.toLowerCase().replace("_", " ")}` });
+          outbox.add({ method: "PATCH", path, body, label: tGlobal("delivery.outbox.deliveryStatus", { status: tGlobal(`delivery.status.${v.status.toLowerCase()}`) }) });
           return null;
         }
       },

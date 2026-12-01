@@ -21,9 +21,10 @@ import {
 } from "@/components/ui/table";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { useDeleteStaff, useDepartments, useStaff, useUpdateStaff, type StaffMember } from "@/hooks/use-staff";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
 import { useState } from "react";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export default function StaffPage() {
   const { t } = useI18n();
@@ -40,7 +41,7 @@ export default function StaffPage() {
     if (!confirm(t("settings.staff.confirmResetTwoFactor", { name: member.name }))) return;
     api.post(`/auth/2fa/reset/${member.id}`).then(
       () => toast.success(t("settings.staff.twoFactorReset", { name: member.name })),
-      (err) => toast.error(err instanceof ApiError ? err.message : t("settings.staff.couldNotReset")),
+      (err) => toast.error(apiErrorMessage(err, "settings.staff.couldNotReset")),
     );
   };
 
@@ -49,7 +50,7 @@ export default function StaffPage() {
     deleteStaff.mutate(member.id, {
       onSuccess: () => toast.success(t("settings.staff.deleted", { name: member.name })),
       onError: (err) =>
-        toast.error(err instanceof ApiError ? err.message : t("settings.staff.couldNotDelete")),
+        toast.error(apiErrorMessage(err, "settings.staff.couldNotDelete")),
     });
   };
 
@@ -132,7 +133,7 @@ export default function StaffPage() {
                             onSuccess: () =>
                               toast.success(t(checked ? "settings.staff.enabled" : "settings.staff.disabled", { name: member.name })),
                             onError: (err) =>
-                              toast.error(err instanceof ApiError ? err.message : t("settings.staff.couldNotUpdate")),
+                              toast.error(apiErrorMessage(err, "settings.staff.couldNotUpdate")),
                           },
                         )
                       }

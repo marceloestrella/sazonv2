@@ -24,6 +24,7 @@ import {
   permissionInclude,
   type PermissionSource,
 } from './effective-permissions';
+import { appError } from '../common/errors/app-error';
 
 @Injectable()
 export class AuthService {
@@ -63,7 +64,11 @@ export class AuthService {
       include: { role: true },
     });
     if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
-      throw new UnauthorizedException('Password is incorrect');
+      throw appError(
+        UnauthorizedException,
+        'AUTH_PASSWORD_INCORRECT',
+        'Password is incorrect',
+      );
     }
     if (user.role.name === 'OWNER') {
       const otherOwners = await this.prisma.user.count({
@@ -75,7 +80,9 @@ export class AuthService {
         },
       });
       if (otherOwners === 0) {
-        throw new ConflictException(
+        throw appError(
+          ConflictException,
+          'AUTH_ONLY_OWNER',
           'You are the only owner. Make someone else an owner first, or contact support to close the restaurant.',
         );
       }
@@ -133,7 +140,11 @@ export class AuthService {
         dto.password,
         '$2b$10$invalidinvalidinvalidinvalidinvalidinvalidinvalidinvalidi',
       );
-      throw new UnauthorizedException('Invalid login ID or password');
+      throw appError(
+        UnauthorizedException,
+        'AUTH_INVALID_CREDENTIALS',
+        'Invalid login ID or password',
+      );
     }
 
     // Only asked for after the password is right, so the response never
@@ -170,7 +181,9 @@ export class AuthService {
       process.env.ALLOW_PUBLIC_SIGNUP !== 'true' &&
       (await this.hasAnyRestaurant())
     ) {
-      throw new ForbiddenException(
+      throw appError(
+        ForbiddenException,
+        'AUTH_SIGNUP_CLOSED',
         'Sign-up is closed on this server. Ask the restaurant owner to create your account.',
       );
     }
@@ -178,7 +191,9 @@ export class AuthService {
       where: { email: dto.email },
     });
     if (existing) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'AUTH_EMAIL_EXISTS',
         'An account with this email already exists',
       );
     }
@@ -198,6 +213,19 @@ export class AuthService {
     const passwordHash = await bcrypt.hash(dto.password, 12);
 
     const owner = await this.prisma.$transaction(async (tx) => {
+      if (process.env.ALLOW_PUBLIC_SIGNUP !== 'true') {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(731942105)`;
+        const restaurantExists = await tx.restaurant.findFirst({
+          select: { id: true },
+        });
+        if (restaurantExists) {
+          throw appError(
+            ForbiddenException,
+            'AUTH_SIGNUP_CLOSED',
+            'Sign-up is closed on this server. Ask the restaurant owner to create your account.',
+          );
+        }
+      }
       const restaurant = await tx.restaurant.create({
         data: { name: dto.restaurantName },
       });
@@ -263,18 +291,28 @@ export class AuthService {
     });
 
     if (!user || !user.isActive || !user.pinHash) {
-      throw new UnauthorizedException('PIN login not available for this user');
+      throw appError(
+        UnauthorizedException,
+        'AUTH_PIN_UNAVAILABLE',
+        'PIN login not available for this user',
+      );
     }
     // A 4-8 digit PIN must not be a way around the second factor.
     if (user.twoFactorEnabled) {
-      throw new UnauthorizedException(
+      throw appError(
+        UnauthorizedException,
+        'AUTH_PIN_OFF_WITH_2FA',
         'PIN login is off for accounts with two-factor authentication — sign in with your password',
       );
     }
 
     const valid = await bcrypt.compare(dto.pin, user.pinHash);
     if (!valid) {
-      throw new UnauthorizedException('Incorrect PIN');
+      throw appError(
+        UnauthorizedException,
+        'AUTH_PIN_INCORRECT',
+        'Incorrect PIN',
+      );
     }
 
     return this.issueSession(user);

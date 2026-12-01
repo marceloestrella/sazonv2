@@ -17,6 +17,7 @@ import { toCsv } from './csv';
 import { EXPORT_TYPES, isExportFormat, renderReport } from './export';
 import { assertCanViewReport, ReportsService } from './reports.service';
 
+import { appError } from '../../common/errors/app-error';
 @ApiTags('reports')
 @Controller('v1/reports')
 export class ReportsController {
@@ -75,7 +76,11 @@ export class ReportsController {
     @Res() res: Response,
   ) {
     if (!isExportFormat(format))
-      throw new BadRequestException('format must be csv, xlsx or pdf');
+      throw appError(
+        BadRequestException,
+        'REPORT_FORMAT_MUST_BE_CSV_XLSX_OR_2',
+        'format must be csv, xlsx or pdf',
+      );
     assertCanViewReport(u.permissions, key);
     await this.branchAccess.assertAccess(u.restaurantId, branchId);
     const r = await this.reports.run(key, branchId, from, to);

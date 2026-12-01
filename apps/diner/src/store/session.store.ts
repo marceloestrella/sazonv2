@@ -16,7 +16,7 @@ export interface PaymentRegisteredEvent {
 export interface OrderTrackingEvent {
   eventId: number
   roundId: number | null
-  status: 'open' | 'acknowledged' | 'on_the_way' | 'resolved'
+  status: 'open' | 'acknowledged' | 'on_the_way' | 'resolved' | 'cancelled'
   createdAt: string
   updatedAt: string | null
 }

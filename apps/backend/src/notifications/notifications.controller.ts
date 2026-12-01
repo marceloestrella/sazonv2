@@ -1,11 +1,4 @@
-import {
-  BadRequestException,
-  Controller,
-  Get,
-  Param,
-  Patch,
-  Query,
-} from '@nestjs/common';
+import { Controller, Get, Param, Patch, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import {
   notificationListQuerySchema,
@@ -15,6 +8,7 @@ import { Auth } from '../common/decorators/auth.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { NotificationsService } from './notifications.service';
 
+import { validationError } from '../common/errors/app-error';
 // No extra permission gate beyond authenticated — every staff member can
 // see and manage their own notifications, regardless of role. Recipients
 // are already resolved server-side at creation time (notifyByPermission /
@@ -33,10 +27,7 @@ export class NotificationsController {
   ) {
     const result = notificationListQuerySchema.safeParse(query);
     if (!result.success) {
-      throw new BadRequestException({
-        message: 'Validation failed',
-        issues: result.error.issues,
-      });
+      throw validationError(result.error.issues);
     }
     return this.notificationsService.list(user.id, result.data);
   }

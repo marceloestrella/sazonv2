@@ -9,8 +9,8 @@ import { useAttendance, useClock, useMyShift } from "@/hooks/use-attendance";
 import { useBranch } from "@/hooks/use-branch";
 import { useHrActions, useMyLeave } from "@/hooks/use-hr";
 import { toast } from "@/lib/toast";
-import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 const time = (iso: string) =>
   new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -52,7 +52,7 @@ function LeaveRequestCard({ branchId }: { branchId: string | null }) {
               { ...f, reason: f.reason || undefined },
               {
                 onSuccess: () => toast.success(t("attendance.page.leaveRequested")),
-                onError: (e) => toast.error(e instanceof ApiError ? e.message : t("attendance.page.couldNotRequestLeave")),
+                onError: (e) => toast.error(apiErrorMessage(e, "attendance.page.couldNotRequestLeave")),
               },
             )
           }
@@ -64,7 +64,7 @@ function LeaveRequestCard({ branchId }: { branchId: string | null }) {
         <ul className="flex flex-col gap-1 text-xs text-muted-foreground">
           {mine.slice(0, 5).map((l) => (
             <li key={l.id}>
-              {l.startDate.slice(0, 10)} → {l.endDate.slice(0, 10)} · {l.type.toLowerCase()} · {l.status.toLowerCase()}
+              {l.startDate.slice(0, 10)} → {l.endDate.slice(0, 10)} · {t(`attendance.page.${l.type.toLowerCase()}`).toLowerCase()} · {t(`team.page.status.${l.status.toLowerCase()}`)}
             </li>
           ))}
         </ul>

@@ -1,4 +1,9 @@
-import { HttpException, Logger } from '@nestjs/common';
+import {
+  ForbiddenException,
+  GoneException,
+  HttpException,
+  Logger,
+} from '@nestjs/common';
 import { SkipThrottle } from '@nestjs/throttler';
 import {
   ConnectedSocket,
@@ -17,6 +22,7 @@ import type { Namespace, Socket } from 'socket.io';
 import { z } from 'zod';
 import { DinerRealtime } from './diner-realtime';
 import { DinerService, type DinerContext } from './diner.service';
+import { appError } from '../../common/errors/app-error';
 
 const corsOrigins = (process.env.CORS_ORIGIN ?? 'http://localhost:1995')
   .split(',')
@@ -123,9 +129,10 @@ export class DinerGateway implements OnGatewayInit, OnGatewayDisconnect {
 
   private requireCtx(state: SocketState): DinerContext {
     if (!state.ctx) {
-      throw new HttpException(
+      throw appError(
+        GoneException,
+        'DINER_SESSION_ENDED_RESCAN',
         'La sesión de la mesa terminó. Escanea el QR para volver a entrar.',
-        410,
       );
     }
     return state.ctx;
@@ -177,9 +184,10 @@ export class DinerGateway implements OnGatewayInit, OnGatewayDisconnect {
         ? (body as unknown[])
         : [body];
       const [rawItem, rawKey] = args;
-      const item = dinerCartItemSchema.parse(rawItem);
-      if (item.who.trim() !== ctx.guestName)
-        throw new HttpException('Solo puedes modificar tus platillos', 403);
+      const item = {
+        ...dinerCartItemSchema.parse(rawItem),
+        who: ctx.guestName,
+      };
       const key = z.string().min(1).max(500).parse(rawKey);
       this.live.putCartItem(ctx.sessionId, ctx.guestId, key, item);
       this.live.emitGuest(
@@ -200,9 +208,10 @@ export class DinerGateway implements OnGatewayInit, OnGatewayDisconnect {
       const ctx = this.requireCtx(state);
       const args: unknown[] = Array.isArray(body) ? body : [body];
       const [rawItem, rawKey, rawDelta] = args;
-      const item = dinerCartItemSchema.parse(rawItem);
-      if (item.who.trim() !== ctx.guestName)
-        throw new HttpException('Solo puedes modificar tus platillos', 403);
+      const item = {
+        ...dinerCartItemSchema.parse(rawItem),
+        who: ctx.guestName,
+      };
       const key = z.string().min(1).max(500).parse(rawKey);
       const delta = z
         .number()
@@ -272,7 +281,11 @@ export class DinerGateway implements OnGatewayInit, OnGatewayDisconnect {
             !dto.keys &&
             items.some((item) => item.who.trim() !== ctx.guestName)
           )
-            throw new HttpException('Solo puedes modificar tus platillos', 403);
+            throw appError(
+              ForbiddenException,
+              'DINER_ONLY_OWN_DISHES',
+              'Solo puedes modificar tus platillos',
+            );
           const forced = items.map((item) => ({ ...item, who: ctx.guestName }));
           const sentKeys = dto.keys ? selectedKeys : [];
           const sent = await this.diner.sendRound(ctx, {

@@ -12,6 +12,7 @@ import { addDaysToDate, localDate } from '../../common/time';
 import { BranchTimeService } from '../../common/services/branch-time.service';
 import { PrismaService } from '../../prisma/prisma.service';
 
+import { appError } from '../../common/errors/app-error';
 export const ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024;
 const ATTACHMENT_TYPES = new Set([
   'application/pdf',
@@ -134,7 +135,12 @@ export class OperationsService {
     const eq = await this.prisma.equipment.findFirst({
       where: { id, branchId },
     });
-    if (!eq) throw new NotFoundException('Equipment not found');
+    if (!eq)
+      throw appError(
+        NotFoundException,
+        'OPS_EQUIPMENT_NOT_FOUND',
+        'Equipment not found',
+      );
     return eq;
   }
 
@@ -171,7 +177,12 @@ export class OperationsService {
         },
       },
     });
-    if (!d) throw new NotFoundException('Document not found');
+    if (!d)
+      throw appError(
+        NotFoundException,
+        'OPS_DOCUMENT_NOT_FOUND',
+        'Document not found',
+      );
     return d;
   }
 
@@ -187,14 +198,20 @@ export class OperationsService {
   ) {
     await this.getDocument(branchId, id);
     if (!ATTACHMENT_TYPES.has(file.mimetype))
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'OPS_ATTACH_PDF_IMAGE_TEXT_WORD_OR',
         'Attach a PDF, image, text, Word or Excel file',
       );
     const count = await this.prisma.documentFile.count({
       where: { documentId: id },
     });
     if (count >= 10)
-      throw new BadRequestException('A document can hold at most 10 files');
+      throw appError(
+        BadRequestException,
+        'OPS_DOCUMENT_CAN_HOLD_AT_MOST_10',
+        'A document can hold at most 10 files',
+      );
     const created = await this.prisma.documentFile.create({
       data: {
         documentId: id,
@@ -224,7 +241,8 @@ export class OperationsService {
     const f = await this.prisma.documentFile.findFirst({
       where: { id: fileId, documentId: id },
     });
-    if (!f) throw new NotFoundException('File not found');
+    if (!f)
+      throw appError(NotFoundException, 'OPS_FILE_NOT_FOUND', 'File not found');
     return f;
   }
 

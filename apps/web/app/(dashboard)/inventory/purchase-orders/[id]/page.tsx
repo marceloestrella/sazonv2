@@ -23,9 +23,9 @@ import {
   useUpdatePurchaseOrderStatus,
   type PurchaseOrderDetail,
 } from "@/hooks/use-inventory";
-import { ApiError } from "@/lib/api";
 import { formatCurrency } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export default function PurchaseOrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -43,7 +43,7 @@ export default function PurchaseOrderDetailPage({ params }: { params: Promise<{ 
       { id: po.id, status: "SENT" },
       {
         onSuccess: () => toast.success(t("inventory.purchaseOrderDetail.markedSent")),
-        onError: (err) => toast.error(err instanceof ApiError ? err.message : t("inventory.purchaseOrderDetail.couldNotUpdate")),
+        onError: (err) => toast.error(apiErrorMessage(err, "inventory.purchaseOrderDetail.couldNotUpdate")),
       },
     );
 
@@ -52,7 +52,7 @@ export default function PurchaseOrderDetailPage({ params }: { params: Promise<{ 
       { id: po.id, status: "CANCELLED" },
       {
         onSuccess: () => toast.success(t("inventory.purchaseOrderDetail.cancelled")),
-        onError: (err) => toast.error(err instanceof ApiError ? err.message : t("inventory.purchaseOrderDetail.couldNotUpdate")),
+        onError: (err) => toast.error(apiErrorMessage(err, "inventory.purchaseOrderDetail.couldNotUpdate")),
       },
     );
 

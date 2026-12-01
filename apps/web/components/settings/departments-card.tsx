@@ -6,11 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useDepartmentActions, useDepartments } from "@/hooks/use-staff";
-import { ApiError } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
-const msg = (e: unknown, t: (key: string) => string) => (e instanceof ApiError ? e.message : t("settings.departments.somethingWentWrong"));
+const msg = (e: unknown) => apiErrorMessage(e, "settings.departments.somethingWentWrong");
 
 export function DepartmentsCard() {
   const { t } = useI18n();
@@ -28,7 +28,7 @@ export function DepartmentsCard() {
         setName("");
         toast.success(t("settings.departments.added", { name: n }));
       },
-      onError: (err) => toast.error(msg(err, t)),
+      onError: (err) => toast.error(msg(err)),
     });
   };
 
@@ -65,7 +65,7 @@ export function DepartmentsCard() {
                     e.preventDefault();
                     rename.mutate(
                       { id: d.id, name: editing.name.trim() },
-                      { onSuccess: () => setEditing(null), onError: (err) => toast.error(msg(err, t)) },
+                      { onSuccess: () => setEditing(null), onError: (err) => toast.error(msg(err)) },
                     );
                   }}
                 >
@@ -98,7 +98,7 @@ export function DepartmentsCard() {
                     aria-label={t("settings.departments.delete", { name: d.name })}
                     onClick={() => {
                       if (!confirm(t("settings.departments.confirmDelete", { name: d.name, count: d._count.users }))) return;
-                      remove.mutate(d.id, { onError: (err) => toast.error(msg(err, t)) });
+                      remove.mutate(d.id, { onError: (err) => toast.error(msg(err)) });
                     }}
                   >
                     <Trash2 className="h-3.5 w-3.5" />

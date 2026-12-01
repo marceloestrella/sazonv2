@@ -13,6 +13,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { RealtimeGateway } from '../../realtime/realtime.gateway';
 import { WebhooksService } from '../webhooks/webhooks.service';
 
+import { appError } from '../../common/errors/app-error';
 export interface CreateReservationOptions {
   // True only for the public "website" booking path (integrations.service's
   // createReservation, called with an `reservations:write` API key). Staff
@@ -62,7 +63,11 @@ export class ReservationsService {
         select: { id: true },
       });
       if (!table) {
-        throw new BadRequestException('Table is invalid for this branch');
+        throw appError(
+          BadRequestException,
+          'ORDER_TABLE_INVALID',
+          'Table is invalid for this branch',
+        );
       }
     }
 
@@ -171,8 +176,11 @@ export class ReservationsService {
 
     const maxOnlineGuests = tables.reduce((sum, t) => sum + t.capacity, 0);
     if (guestCount > maxOnlineGuests) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'RESV_ONLINE_BOOKING_IS_LIMITED_TO_GUESTS',
         `Online booking is limited to ${maxOnlineGuests} guests (about 2 tables). For a larger party, please call the restaurant directly to reserve.`,
+        { maxOnlineGuests },
       );
     }
   }
@@ -185,7 +193,12 @@ export class ReservationsService {
     const reservation = await this.prisma.reservation.findFirst({
       where: { id, branchId },
     });
-    if (!reservation) throw new NotFoundException('Reservation not found');
+    if (!reservation)
+      throw appError(
+        NotFoundException,
+        'RESV_RESERVATION_NOT_FOUND',
+        'Reservation not found',
+      );
 
     const updated = await this.prisma.$transaction(async (tx) => {
       const result = await tx.reservation.update({

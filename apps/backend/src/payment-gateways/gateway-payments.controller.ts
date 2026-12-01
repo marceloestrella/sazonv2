@@ -26,6 +26,7 @@ import {
   WebhookRejected,
 } from './gateway-payments.service';
 
+import { appError } from '../common/errors/app-error';
 const createSchema = z.object({
   customerPhone: z
     .string()
@@ -142,7 +143,7 @@ export class GatewayPaymentsPublicController {
   ) {
     const m = mode.toUpperCase();
     if ((m !== 'TEST' && m !== 'LIVE') || !req.rawBody) {
-      throw new BadRequestException('Bad request');
+      throw appError(BadRequestException, 'PAYGW_BAD_REQUEST', 'Bad request');
     }
     try {
       return await this.svc.webhook(
@@ -153,7 +154,12 @@ export class GatewayPaymentsPublicController {
         req.rawBody.toString('utf8'),
       );
     } catch (e) {
-      if (e instanceof WebhookRejected) throw new UnauthorizedException();
+      if (e instanceof WebhookRejected)
+        throw appError(
+          UnauthorizedException,
+          'PAYGW_WEBHOOK_REJECTED',
+          'Unauthorized',
+        );
       throw e;
     }
   }

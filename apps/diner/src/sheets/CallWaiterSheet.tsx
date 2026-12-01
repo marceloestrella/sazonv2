@@ -33,7 +33,7 @@ export function CallWaiterSheet({ open, onClose }: Props) {
   return (
     <Sheet open={open} onClose={onClose} label="Llamar al mesero">
       <div style={{ padding: '0 20px 4px' }}>
-        <h2 style={{ fontFamily: "'Archivo', sans-serif", fontSize: 26, fontWeight: 800, color: 'var(--ink)', margin: '0 0 4px' }}>Llamar al mesero</h2>
+        <h2 style={{ fontFamily: "'Fredoka', sans-serif", fontSize: 26, fontWeight: 700, color: 'var(--ink)', margin: '0 0 4px' }}>Llamar al mesero</h2>
         <div style={{ fontSize: 14, color: 'var(--ink-soft)' }}>Mesa {tableNumber} · ¿en qué te ayudamos?</div>
       </div>
       <div style={{ padding: '14px 20px', display: 'flex', flexDirection: 'column', gap: 9, overflowY: 'auto' }}>

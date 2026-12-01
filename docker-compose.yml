@@ -18,6 +18,12 @@
 # /api and /socket.io to the backend over the internal network and serves the
 # guest table app (apps/diner) under /mesa. The staff app (apps/runner) is a
 # mobile app and is not part of this stack.
+#
+# All persistent data lives next to this file, in ./data (created on first
+# `up`): ./data/postgres (database) and ./data/uploads (uploaded images and
+# files). Back up / move that folder to move the install; never delete it
+# unless you want to wipe the restaurant's data. It is ignored by git and by
+# the Docker build context.
 name: sazon
 
 services:
@@ -28,14 +34,14 @@ services:
       POSTGRES_USER: sazon
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sazon_dev_pw}
       POSTGRES_DB: sazon
-    # Not published to the host — only the backend needs it. Uncomment
-    # `ports` for local psql access.
-    expose:
-      - "5432"
-    # ports:
-    #   - "5432:5432"
+    # Published on the host (POSTGRES_PORT, default 5432) so a DB client
+    # (psql, DBeaver, TablePlus...) can connect: user `sazon`, database
+    # `sazon`, password POSTGRES_PASSWORD. Set a strong POSTGRES_PASSWORD in
+    # .env and firewall this port if the server is reachable from the internet.
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - pg_data:/var/lib/postgresql/data
+      - ./data/postgres:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U sazon"]
       interval: 5s
@@ -73,6 +79,9 @@ services:
       VERIFACTU_PRODUCER_COUNTRY: "${VERIFACTU_PRODUCER_COUNTRY:-}"
       VERIFACTU_SYSTEM_ID: "${VERIFACTU_SYSTEM_ID:-}"
       SYNC_API_KEY: "${SYNC_API_KEY:-}"
+      # Optional update checks; unset means no outbound update-check requests.
+      UPDATE_CHECK_REPO: "${UPDATE_CHECK_REPO:-}"
+      UPDATE_CHECK_IMAGE: "${UPDATE_CHECK_IMAGE:-}"
       # No in-app updater in this stack: UPDATER_URL/UPDATER_TOKEN are left
       # unset, so Settings > Updates reports that this install can't update
       # itself. Update by changing APP_VERSION and running
@@ -95,7 +104,7 @@ services:
     expose:
       - "4000"
     volumes:
-      - uploads_data:/data/uploads
+      - ./data/uploads:/data/uploads
       # Direct-USB thermal printing (apps/backend/src/modules/orders/escpos-usb.ts)
       # needs the host's USB device nodes. The whole /dev/bus/usb tree is
       # bind-mounted (not `devices:`) because bus/device numbers change on
@@ -119,7 +128,3 @@ services:
       - "${HOST_PORT:-1995}:3000"
     depends_on:
       - backend
-
-volumes:
-  pg_data:
-  uploads_data:

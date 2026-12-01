@@ -2,16 +2,16 @@ import { NotFoundException } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 
+import { appError } from '../../common/errors/app-error';
 // Fixed, server-side whitelist: the ONLY URLs this endpoint will ever
 // redirect to. The client sends a channel key (an enum-like string, never a
 // URL), so this can never become an open redirect — see the security
 // hardening report's "unsafe URL handling / open redirects" check, which
 // this is deliberately built to keep passing.
 const DOWNLOAD_CHANNELS: Record<string, string> = {
-  github: 'https://github.com/Raktim94/nodedr-restaurant-pos',
-  'install-script':
-    'https://raw.githubusercontent.com/Raktim94/nodedr-restaurant-pos/master/install.sh',
-  docker: 'https://github.com/Raktim94/nodedr-restaurant-pos#one-click-install',
+  github: '/',
+  'install-script': '/',
+  docker: '/',
   casaos: 'https://github.com/IceWhaleTech/CasaOS-AppStore',
 };
 
@@ -23,7 +23,12 @@ export class DownloadsService {
 
   resolveChannel(channel: string): string {
     const url = DOWNLOAD_CHANNELS[channel];
-    if (!url) throw new NotFoundException('Unknown download channel');
+    if (!url)
+      throw appError(
+        NotFoundException,
+        'DOWNLOAD_UNKNOWN_DOWNLOAD_CHANNEL',
+        'Unknown download channel',
+      );
     return url;
   }
 

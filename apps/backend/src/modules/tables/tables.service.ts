@@ -16,6 +16,7 @@ import type {
 } from '@nodedr-restaurant/types';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RealtimeGateway } from '../../realtime/realtime.gateway';
+import { appError } from '../../common/errors/app-error';
 
 @Injectable()
 export class TablesService {
@@ -60,9 +61,19 @@ export class TablesService {
       (n, i) => numbers.indexOf(n) !== i,
     );
     if (duplicatesInBatch.length > 0) {
-      throw new BadRequestException(
-        `Table numbers must be unique: ${[...new Set(duplicatesInBatch)].join(', ')} ${duplicatesInBatch.length > 1 ? 'are' : 'is'} repeated.`,
-      );
+      throw duplicatesInBatch.length > 1
+        ? appError(
+            BadRequestException,
+            'TABLE_NUMBERS_REPEATED',
+            `Table numbers must be unique: ${[...new Set(duplicatesInBatch)].join(', ')} are repeated.`,
+            { numbers: [...new Set(duplicatesInBatch)].join(', ') },
+          )
+        : appError(
+            BadRequestException,
+            'TABLE_NUMBER_REPEATED',
+            `Table numbers must be unique: ${[...new Set(duplicatesInBatch)].join(', ')} is repeated.`,
+            { numbers: [...new Set(duplicatesInBatch)].join(', ') },
+          );
     }
 
     const existing = await this.prisma.table.findMany({
@@ -71,8 +82,11 @@ export class TablesService {
     });
     if (existing.length > 0) {
       const clashes = existing.map((t) => t.number).join(', ');
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'TABLE_NUMBERS_EXIST',
         `These table numbers already exist on this floor: ${clashes}. Choose different numbers.`,
+        { numbers: clashes },
       );
     }
 
@@ -110,7 +124,9 @@ export class TablesService {
       select: { id: true },
     });
     if (owned.length !== updates.length) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'TABLE_INVALID_FOR_BRANCH',
         'One or more tables are invalid for this branch',
       );
     }
@@ -140,8 +156,11 @@ export class TablesService {
         select: { orderNumber: true },
       });
       if (open) {
-        throw new ConflictException(
+        throw appError(
+          ConflictException,
+          'TABLE_HAS_OPEN_BILL',
           `This table has an open bill (#${open.orderNumber}) - pay or cancel it first`,
+          { number: open.orderNumber },
         );
       }
     }
@@ -168,7 +187,8 @@ export class TablesService {
     const table = await this.prisma.table.findFirst({
       where: { id, floor: { branchId } },
     });
-    if (!table) throw new NotFoundException('Table not found');
+    if (!table)
+      throw appError(NotFoundException, 'TABLE_NOT_FOUND', 'Table not found');
 
     // opaque, unguessable token — not the table's own id, so a leaked QR
     // image can't be used to enumerate other tables' ids/data
@@ -180,14 +200,20 @@ export class TablesService {
     const floor = await this.prisma.floor.findFirst({
       where: { id: floorId, branchId },
     });
-    if (!floor) throw new NotFoundException('Floor not found');
+    if (!floor)
+      throw appError(
+        NotFoundException,
+        'TABLE_FLOOR_NOT_FOUND',
+        'Floor not found',
+      );
   }
 
   private async assertTableInBranch(branchId: string, tableId: string) {
     const table = await this.prisma.table.findFirst({
       where: { id: tableId, floor: { branchId } },
     });
-    if (!table) throw new NotFoundException('Table not found');
+    if (!table)
+      throw appError(NotFoundException, 'TABLE_NOT_FOUND', 'Table not found');
   }
 
   /** Open guest requests (call waiter / bring bill) for a branch. */
@@ -203,7 +229,12 @@ export class TablesService {
     const request = await this.prisma.tableRequest.findFirst({
       where: { id, branchId },
     });
-    if (!request) throw new NotFoundException('Request not found');
+    if (!request)
+      throw appError(
+        NotFoundException,
+        'TABLE_REQUEST_NOT_FOUND',
+        'Request not found',
+      );
     const updated = await this.prisma.tableRequest.update({
       where: { id },
       data: { resolvedAt: new Date() },

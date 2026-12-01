@@ -101,5 +101,10 @@
   "tables.waitlist.seat": "Asignar mesa",
   "tables.waitlist.tableNumber": "Mesa {number}",
   "tables.waitlist.remove": "Quitar",
-  "tables.waitlist.empty": "No hay personas en espera."
+  "tables.waitlist.empty": "No hay personas en espera.",
+  "tables.requests.wantsBill": "pide la cuenta",
+  "tables.requests.needsWaiter": "llama al mesero",
+  "tables.requests.done": "Listo",
+  "tables.bill.title": "Cuenta de {table}",
+  "tables.bill.noOpenOrder": "No se encontró una orden abierta para esta mesa."
 }

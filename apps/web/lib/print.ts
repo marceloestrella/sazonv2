@@ -5,6 +5,7 @@
 // other page (any printer, or "Save as PDF").
 import { canPrintOnDevice, printHtmlOnDevice } from "@/lib/device-print";
 import { toast } from "@/lib/toast";
+import { tGlobal } from "@/lib/i18n/context";
 
 let printFrame: HTMLIFrameElement | null = null;
 
@@ -44,17 +45,17 @@ export function billQueryString(adj: BillQuery = {}): string {
 function printPageOnDevice(url: string, name: string) {
   void fetch(url, { credentials: "include" })
     .then((r) => {
-      if (!r.ok) throw new Error(`Could not load the ${name.toLowerCase()} (${r.status})`);
+      if (!r.ok) throw new Error(tGlobal("ui.print.couldNotLoad", { name: name.toLowerCase(), status: r.status }));
       return r.text();
     })
     .then((html) => printHtmlOnDevice(html, name))
-    .catch((e: unknown) => toast.error(e instanceof Error ? e.message : "Could not open the print dialog"));
+    .catch((e: unknown) => toast.error(e instanceof Error ? e.message : tGlobal("ui.print.couldNotOpen")));
 }
 
 /** Browser print of the bill (open order) or receipt (paid order). Read-only. */
 export function openReceiptPrint(orderId: string, branchId: string, adj: BillQuery = {}) {
   if (canPrintOnDevice()) {
-    printPageOnDevice(`/api/v1/orders/${orderId}/receipt?branchId=${branchId}${billQueryString(adj)}`, "Bill");
+    printPageOnDevice(`/api/v1/orders/${orderId}/receipt?branchId=${branchId}${billQueryString(adj)}`, tGlobal("ui.print.bill"));
     return;
   }
   const frame = getPrintFrame();
@@ -74,7 +75,7 @@ export function openReceiptPrint(orderId: string, branchId: string, adj: BillQue
 
 export function openKotPrint(orderId: string, branchId: string) {
   if (canPrintOnDevice()) {
-    printPageOnDevice(`/api/v1/orders/${orderId}/kot?branchId=${branchId}`, "Kitchen ticket");
+    printPageOnDevice(`/api/v1/orders/${orderId}/kot?branchId=${branchId}`, tGlobal("ui.print.kitchenTicket"));
     return;
   }
   const frame = getPrintFrame();

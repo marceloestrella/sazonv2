@@ -27,8 +27,8 @@ import {
   useWaitlist,
 } from "@/hooks/use-waitlist";
 import type { RestaurantTable } from "@/hooks/use-tables";
-import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 function AddWaitlistDialog({ branchId }: { branchId: string | null }) {
   const { t } = useI18n();
@@ -57,7 +57,7 @@ function AddWaitlistDialog({ branchId }: { branchId: string | null }) {
           setPartySize("2");
           setQuotedWaitMinutes("15");
         },
-        onError: (err) => toast.error(err instanceof ApiError ? err.message : t("tables.waitlist.addError")),
+        onError: (err) => toast.error(apiErrorMessage(err, "tables.waitlist.addError")),
       },
     );
   };

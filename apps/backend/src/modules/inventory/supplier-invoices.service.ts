@@ -10,6 +10,7 @@ import type {
 import { PrismaService } from '../../prisma/prisma.service';
 import { round2 } from '../../common/money';
 
+import { appError } from '../../common/errors/app-error';
 @Injectable()
 export class SupplierInvoicesService {
   constructor(private readonly prisma: PrismaService) {}
@@ -38,7 +39,12 @@ export class SupplierInvoicesService {
         },
       },
     });
-    if (!invoice) throw new NotFoundException('Supplier invoice not found');
+    if (!invoice)
+      throw appError(
+        NotFoundException,
+        'INV_SUPPLIER_INVOICE_NOT_FOUND',
+        'Supplier invoice not found',
+      );
     return invoice;
   }
 
@@ -51,14 +57,20 @@ export class SupplierInvoicesService {
       where: { id: dto.supplierId, branchId },
     });
     if (!supplier)
-      throw new BadRequestException('Supplier not found in this branch');
+      throw appError(
+        BadRequestException,
+        'INV_SUPPLIER_NOT_FOUND_IN_BRANCH',
+        'Supplier not found in this branch',
+      );
 
     if (dto.purchaseOrderId) {
       const po = await this.prisma.purchaseOrder.findFirst({
         where: { id: dto.purchaseOrderId, branchId },
       });
       if (!po)
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'INV_PURCHASE_ORDER_NOT_FOUND_IN_BRANCH',
           'Purchase order not found in this branch',
         );
     }
@@ -67,7 +79,11 @@ export class SupplierInvoicesService {
         where: { id: dto.goodsReceiptId, branchId },
       });
       if (!grn)
-        throw new BadRequestException('Goods receipt not found in this branch');
+        throw appError(
+          BadRequestException,
+          'INV_GOODS_RECEIPT_NOT_FOUND_IN_BRANCH',
+          'Goods receipt not found in this branch',
+        );
     }
 
     return this.prisma.supplierInvoice.create({
@@ -100,17 +116,29 @@ export class SupplierInvoicesService {
       const invoice = await tx.supplierInvoice.findFirst({
         where: { id: invoiceId, branchId },
       });
-      if (!invoice) throw new NotFoundException('Supplier invoice not found');
+      if (!invoice)
+        throw appError(
+          NotFoundException,
+          'INV_SUPPLIER_INVOICE_NOT_FOUND',
+          'Supplier invoice not found',
+        );
       if (invoice.status === 'CANCELLED') {
-        throw new BadRequestException('Cannot pay a cancelled invoice');
+        throw appError(
+          BadRequestException,
+          'INV_CANNOT_PAY_CANCELLED_INVOICE',
+          'Cannot pay a cancelled invoice',
+        );
       }
 
       const currentPaid = Number(invoice.amountPaid);
       const total = Number(invoice.totalAmount);
       const remaining = round2(total - currentPaid);
       if (dto.amount > remaining) {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'INV_PAYMENT_OF_EXCEEDS_REMAINING_BALANCE_OF',
           `Payment of ${dto.amount} exceeds the remaining balance of ${remaining}`,
+          { amount: dto.amount, remaining },
         );
       }
 
@@ -141,7 +169,9 @@ export class SupplierInvoicesService {
   async cancelInvoice(branchId: string, id: string) {
     const invoice = await this.getInvoice(branchId, id);
     if (Number(invoice.amountPaid) > 0) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'INV_CANNOT_CANCEL_INVOICE_ALREADY_HAS_PAYMENTS',
         'Cannot cancel an invoice that already has payments recorded',
       );
     }
@@ -158,7 +188,12 @@ export class SupplierInvoicesService {
     const supplier = await this.prisma.supplier.findFirst({
       where: { id: supplierId, branchId },
     });
-    if (!supplier) throw new NotFoundException('Supplier not found');
+    if (!supplier)
+      throw appError(
+        NotFoundException,
+        'INV_SUPPLIER_NOT_FOUND',
+        'Supplier not found',
+      );
 
     const orders = await this.prisma.purchaseOrder.findMany({
       where: { branchId, supplierId, status: { not: 'CANCELLED' } },

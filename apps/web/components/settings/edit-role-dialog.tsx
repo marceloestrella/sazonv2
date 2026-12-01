@@ -14,8 +14,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useUpdateRole, type RoleWithPermissions } from "@/hooks/use-roles";
-import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 // Mounted only while a specific role is being edited (see RolesPage), keyed
 // by role.id — a fresh mount per role means `label`/`permissionKeys` can be
@@ -50,7 +50,7 @@ export function EditRoleDialog({
           onClose();
         },
         onError: (err) =>
-          toast.error(err instanceof ApiError ? err.message : t("settings.editRole.couldNotUpdate")),
+          toast.error(apiErrorMessage(err, "settings.editRole.couldNotUpdate")),
       },
     );
   };

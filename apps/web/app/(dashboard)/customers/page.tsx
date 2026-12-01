@@ -12,8 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBranch } from "@/hooks/use-branch";
 import { useCustomers, useDeleteCustomer, type Customer } from "@/hooks/use-customers";
-import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export default function CustomersPage() {
   const { t } = useI18n();
@@ -30,7 +30,7 @@ export default function CustomersPage() {
     deleteCustomer.mutate(customer.id, {
       onSuccess: () => toast.success(t("customers.list.deleted", { name: customer.name ?? t("customers.list.customer") })),
       onError: (err) =>
-        toast.error(err instanceof ApiError ? err.message : t("customers.list.deleteError")),
+        toast.error(apiErrorMessage(err, "customers.list.deleteError")),
     });
   };
 

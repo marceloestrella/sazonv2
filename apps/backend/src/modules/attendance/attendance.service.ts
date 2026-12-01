@@ -8,6 +8,7 @@ import { BranchTimeService } from '../../common/services/branch-time.service';
 import { AuditService } from '../../audit/audit.service';
 import { PrismaService } from '../../prisma/prisma.service';
 
+import { appError } from '../../common/errors/app-error';
 const WITH_USER = {
   user: { select: { id: true, name: true } },
 } as const;
@@ -37,7 +38,12 @@ export class AttendanceService {
       const open = await tx.attendance.findFirst({
         where: { userId, clockOutAt: null },
       });
-      if (open) throw new BadRequestException('Already clocked in');
+      if (open)
+        throw appError(
+          BadRequestException,
+          'ATT_ALREADY_CLOCKED_IN',
+          'Already clocked in',
+        );
       return tx.attendance.create({
         data: { userId, branchId, note },
         include: WITH_USER,
@@ -47,7 +53,12 @@ export class AttendanceService {
 
   async clockOut(userId: string, note?: string) {
     const open = await this.current(userId);
-    if (!open) throw new BadRequestException('Not clocked in');
+    if (!open)
+      throw appError(
+        BadRequestException,
+        'ATT_NOT_CLOCKED_IN',
+        'Not clocked in',
+      );
     return this.prisma.attendance.update({
       where: { id: open.id },
       data: { clockOutAt: new Date(), ...(note ? { note } : {}) },
@@ -60,7 +71,11 @@ export class AttendanceService {
     let range: { gte: Date; lt: Date } | undefined;
     if (date) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)))
-        throw new BadRequestException('date must be YYYY-MM-DD');
+        throw appError(
+          BadRequestException,
+          'ATT_DATE_MUST_BE_YYYY_MM_DD',
+          'date must be YYYY-MM-DD',
+        );
       range = zonedRange(date, date, await this.time.tzForBranch(branchId));
     }
     return this.prisma.attendance.findMany({
@@ -95,21 +110,42 @@ export class AttendanceService {
     const rec = await this.prisma.attendance.findFirst({
       where: { id, branch: { restaurantId } },
     });
-    if (!rec) throw new NotFoundException('Attendance record not found');
+    if (!rec)
+      throw appError(
+        NotFoundException,
+        'ATT_ATTENDANCE_RECORD_NOT_FOUND',
+        'Attendance record not found',
+      );
 
     const clockInAt = dto.clockInAt ?? rec.clockInAt;
     const clockOutAt =
       dto.clockOutAt === undefined ? rec.clockOutAt : dto.clockOutAt;
     const now = Date.now();
     if (clockInAt.getTime() > now + 60_000)
-      throw new BadRequestException('Clock-in cannot be in the future');
+      throw appError(
+        BadRequestException,
+        'ATT_CLOCK_IN_CANNOT_BE_IN_FUTURE',
+        'Clock-in cannot be in the future',
+      );
     if (clockOutAt) {
       if (clockOutAt.getTime() > now + 60_000)
-        throw new BadRequestException('Clock-out cannot be in the future');
+        throw appError(
+          BadRequestException,
+          'ATT_CLOCK_OUT_CANNOT_BE_IN_FUTURE',
+          'Clock-out cannot be in the future',
+        );
       if (clockOutAt <= clockInAt)
-        throw new BadRequestException('Clock-out must be after clock-in');
+        throw appError(
+          BadRequestException,
+          'ATT_CLOCK_OUT_MUST_BE_AFTER_CLOCK',
+          'Clock-out must be after clock-in',
+        );
       if (clockOutAt.getTime() - clockInAt.getTime() > 24 * 3_600_000)
-        throw new BadRequestException('A shift cannot be longer than 24 hours');
+        throw appError(
+          BadRequestException,
+          'ATT_SHIFT_CANNOT_BE_LONGER_THAN_24',
+          'A shift cannot be longer than 24 hours',
+        );
     }
 
     // Not on top of another shift of the same person.
@@ -122,7 +158,9 @@ export class AttendanceService {
       },
     });
     if (overlap)
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'ATT_OVERLAPS_ANOTHER_SHIFT_OF_SAME_PERSON',
         'This overlaps another shift of the same person',
       );
 
@@ -145,7 +183,9 @@ export class AttendanceService {
       },
     });
     if (locked)
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'ATT_FALLS_INSIDE_PAYROLL_RUN_IS_ALREADY',
         'This falls inside a payroll run that is already finalized - it cannot be changed',
       );
 

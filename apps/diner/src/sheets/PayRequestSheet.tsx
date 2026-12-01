@@ -110,9 +110,9 @@ function SummaryLine({ label, value, strong = false }: {
 const styles = `
   .pay-request-title {
     color: var(--ink);
-    font-family: 'Archivo', sans-serif;
+    font-family: 'Fredoka', sans-serif;
     font-size: 26px;
-    font-weight: 800;
+    font-weight: 700;
     margin: 0 0 4px;
   }
   .pay-request-subtitle { color: var(--ink-soft); font-size: 14px; }
@@ -142,7 +142,7 @@ const styles = `
     border-radius: 50%;
     color: white;
     display: grid;
-    font-weight: 800;
+    font-weight: 700;
     height: 30px;
     justify-items: center;
     width: 30px;

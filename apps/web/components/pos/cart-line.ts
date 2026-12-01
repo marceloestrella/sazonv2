@@ -18,11 +18,11 @@ export interface Portion {
   customPrice?: number;
 }
 
-export function portionText(p?: Portion): string {
+export function portionText(p: Portion | undefined, t: (key: string) => string): string {
   if (!p) return "";
-  if (p.kind === "HALF") return "Half";
-  if (p.kind === "FULL") return "Full";
-  return p.customLabel || "Custom";
+  if (p.kind === "HALF") return t("pos.portion.half");
+  if (p.kind === "FULL") return t("pos.portion.full");
+  return p.customLabel || t("pos.portion.custom");
 }
 
 export function cartLineKey(menuItemId: string, modifierIds: string[], portion?: Portion): string {

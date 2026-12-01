@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { getConnection, setReconnectedHandler, startConnection, stopConnection } from '../lib/realtime'
+import { getConnection, setJoinParams, setReconnectedHandler, startConnection, stopConnection } from '../lib/realtime'
 import { hubGetCart, hubJoinTableGroup, serverRoundToLocal } from '../lib/hub'
 import type { ServerCartItemDto } from '../lib/hub'
 import {
@@ -52,7 +52,7 @@ async function ensureGuestId(
 
 export function useTableHub(enabled = true) {
   const myName = useSessionStore((s) => s.myName)
-  const tableId = useSessionStore((s) => s.tableId) || '12'
+  const tableId = useSessionStore((s) => s.tableId)
   const storedGuestId = useSessionStore((s) => s.guestId)
   const guestId = typeof storedGuestId === 'number' ? storedGuestId : null
   const setGuestId = useSessionStore((s) => s.setGuestId)
@@ -96,7 +96,7 @@ export function useTableHub(enabled = true) {
   }, [clearCart, showToast])
 
   useEffect(() => {
-    if (!enabled) return
+    if (!enabled || !tableId) return
     const conn = getConnection()
 
     const onGuestJoined = (guest: Guest) => {
@@ -178,6 +178,9 @@ export function useTableHub(enabled = true) {
       // Waiter/bill requests carry no round: they update the assistance list.
       if (tracking.roundId === null) refreshServiceRequests()
       upsertOrderTracking(tracking)
+      if (tracking.roundId !== null && tracking.status === 'cancelled') {
+        fetchTableOrders(latestRef.current.tableId).then((orders) => seedRounds(orders.map((order) => serverRoundToLocal(order as Parameters<typeof serverRoundToLocal>[0], latestRef.current.myName)))).catch(() => {})
+      }
     }
 
     const onTableClosed = (closedTableId: string) => {
@@ -283,6 +286,8 @@ export function useTableHub(enabled = true) {
       const ensured = await ensureGuestId(tableId, myName, MY_COLOR, guestId)
       if (!alive) return
 
+      // Register first: a late connection joins the table by itself.
+      setJoinParams({ qrToken: tableId, guestId: ensured.guestId })
       await startConnection()
       if (!alive) return
 

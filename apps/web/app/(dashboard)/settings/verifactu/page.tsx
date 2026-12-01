@@ -19,11 +19,11 @@ import {
   type VerifactuRecordRow,
   type VerifactuSettings,
 } from "@/hooks/use-verifactu";
-import { ApiError } from "@/lib/api";
+import { apiErrorMessage } from "@/lib/api-error";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/context";
 
-const errMsg = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong");
+const errMsg = (e: unknown) => apiErrorMessage(e, "settings.verifactu.somethingWentWrong");
 const euro = (cents: number) => `${(cents / 100).toFixed(2)} €`;
 
 const STATUS_KEY: Record<VerifactuRecordRow["status"], string> = {

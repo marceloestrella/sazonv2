@@ -19,10 +19,10 @@ import { Label } from "@/components/ui/label";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { useRoles } from "@/hooks/use-roles";
 import { useSetPermissionOverrides, type StaffMember } from "@/hooks/use-staff";
-import { ApiError } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 type Choice = "DEFAULT" | "GRANT" | "DENY";
 
@@ -96,7 +96,7 @@ export function StaffAccessDialog({ member }: { member: StaffMember }) {
           toast.success(t("settings.staffAccess.updated", { name: member.name }));
           setOpen(false);
         },
-        onError: (e) => toast.error(e instanceof ApiError ? e.message : t("settings.staffAccess.couldNotSave")),
+        onError: (e) => toast.error(apiErrorMessage(e, "settings.staffAccess.couldNotSave")),
       },
     );
   };

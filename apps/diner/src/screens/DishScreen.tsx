@@ -47,7 +47,7 @@ export default function DishScreen() {
             <button
               className="tap"
               onClick={() => navigate('/cart')}
-              style={{ position: 'absolute', top: 'calc(var(--safe-top) + 6px)', right: 16, minHeight: 42, padding: '0 13px', borderRadius: 999, border: 'none', cursor: 'pointer', background: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(6px)', color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: 7, boxShadow: '0 2px 8px rgba(0,0,0,0.15)', fontFamily: 'inherit', fontSize: 13.5, fontWeight: 800 }}
+              style={{ position: 'absolute', top: 'calc(var(--safe-top) + 6px)', right: 16, minHeight: 42, padding: '0 13px', borderRadius: 999, border: 'none', cursor: 'pointer', background: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(6px)', color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: 7, boxShadow: '0 2px 8px rgba(0,0,0,0.15)', fontFamily: 'inherit', fontSize: 13.5, fontWeight: 700 }}
             >
               <span style={{ minWidth: 20, height: 20, borderRadius: 999, background: 'var(--primary)', color: 'white', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12 }}>{cartCount}</span>
               Ver pedido
@@ -60,9 +60,9 @@ export default function DishScreen() {
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
             {(dish.tags ?? []).map((t) => <Tag key={t} variant={tagKind(t)}>{t}</Tag>)}
           </div>
-          <h1 style={{ fontFamily: "'Archivo', sans-serif", fontSize: 32, lineHeight: 1.05, color: 'var(--ink)', margin: '0 0 8px', fontWeight: 800 }}>{dish.name}</h1>
+          <h1 style={{ fontFamily: "'Fredoka', sans-serif", fontSize: 32, lineHeight: 1.05, color: 'var(--ink)', margin: '0 0 8px', fontWeight: 700 }}>{dish.name}</h1>
           <div style={{ fontSize: 15, lineHeight: 1.5, color: 'var(--ink-soft)', marginBottom: 6 }}>{dish.desc}</div>
-          <div style={{ fontWeight: 800, fontSize: 22, color: 'var(--ink)' }}>{peso(dish.price)}</div>
+          <div style={{ fontWeight: 700, fontSize: 22, color: 'var(--ink)' }}>{peso(dish.price)}</div>
         </div>
 
         {/* modificadores */}

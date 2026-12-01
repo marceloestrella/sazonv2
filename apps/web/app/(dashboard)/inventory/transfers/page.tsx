@@ -11,9 +11,10 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBranch } from "@/hooks/use-branch";
 import { useIngredients } from "@/hooks/use-inventory";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { formatCurrency } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 interface TransferView {
   branches: { id: string; name: string }[];
@@ -62,7 +63,7 @@ export default function TransfersPage() {
       setNote("");
       toast.success(t("inventory.transfers.success"));
     },
-    onError: (e) => toast.error(e instanceof ApiError ? e.message : t("inventory.transfers.failed")),
+    onError: (e) => toast.error(apiErrorMessage(e, "inventory.transfers.failed")),
   });
 
   const noOtherBranch = !!data && data.branches.length === 0;

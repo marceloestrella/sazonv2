@@ -41,8 +41,8 @@
   "kds.live.enableSound": "Tap to turn on new-ticket sound",
   "kds.live.perDevice": "Per-device setting",
   "kds.live.soundOff": "Sound off",
-  "kds.live.soundOn": "Sound on"
-  ,"kds.ticket.status.accept": "Accept",
+  "kds.live.soundOn": "Sound on",
+  "kds.ticket.status.accept": "Accept",
   "kds.ticket.status.startPreparing": "Start preparing",
   "kds.ticket.status.markReady": "Mark ready",
   "kds.ticket.status.markServed": "Mark served",
@@ -73,5 +73,11 @@
   "kds.ticket.reprintTicket": "Reprint ticket",
   "kds.ticket.reprintSent": "Reprint sent to the kitchen printer",
   "kds.ticket.printSent": "Ticket sent to the kitchen printer",
-  "kds.ticket.printError": "Could not reach the server - printing needs the connection"
+  "kds.ticket.printError": "Could not reach the server - printing needs the connection",
+  "kds.performance.avgTimeToReady": "Avg. time to ready today",
+  "kds.outbox.ticketStatus": "Ticket {status}",
+  "kds.outbox.ticketStarred": "Ticket starred",
+  "kds.outbox.ticketUnstarred": "Ticket unstarred",
+  "kds.page.refusedOne": "The server did not accept a saved change:",
+  "kds.page.refusedMany": "The server did not accept some saved changes:"
 }

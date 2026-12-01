@@ -24,8 +24,8 @@ import {
 } from "@/components/ui/select";
 import { useBranch } from "@/hooks/use-branch";
 import { useCreateStaff, useDepartments, useStaffRoles } from "@/hooks/use-staff";
-import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export function AddStaffDialog() {
   const { t } = useI18n();
@@ -84,7 +84,7 @@ export function AddStaffDialog() {
           reset();
         },
         onError: (err) =>
-          toast.error(err instanceof ApiError ? err.message : t("settings.addStaff.couldNotAdd")),
+          toast.error(apiErrorMessage(err, "settings.addStaff.couldNotAdd")),
       },
     );
   };

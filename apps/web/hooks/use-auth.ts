@@ -33,6 +33,7 @@ export function useRegister() {
     mutationFn: (dto: RegisterDto) => api.post<{ user: SessionUser }>("/auth/register", dto),
     onSuccess: (data) => {
       queryClient.setQueryData(["auth", "me"], data);
+      queryClient.setQueryData(["auth", "setup-status"], { isSetup: true });
     },
   });
 }

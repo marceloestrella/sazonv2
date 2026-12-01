@@ -6,6 +6,7 @@ import {
   Logger,
 } from '@nestjs/common';
 
+import { appError } from '../common/errors/app-error';
 export interface VersionInfo {
   currentVersion: string;
   latestVersion: string | null;
@@ -16,7 +17,6 @@ export interface VersionInfo {
   checkedAt: string;
 }
 
-const GITHUB_REPO = 'Raktim94/nodedr-restaurant-pos';
 // Avoid hammering GitHub's unauthenticated rate limit (60 req/hr per IP,
 // shared across every self-hosted install behind the same egress IP in the
 // worst case) — a check this infrequent is still fast enough to surface a
@@ -39,9 +39,23 @@ export class UpdateService {
     }
 
     const currentVersion = (process.env.APP_VERSION ?? '').trim() || 'dev';
+    const repo = (process.env.UPDATE_CHECK_REPO ?? '').trim();
+    if (!repo) {
+      const info: VersionInfo = {
+        currentVersion,
+        latestVersion: null,
+        updateAvailable: false,
+        building: false,
+        releaseUrl: null,
+        checkedAt: new Date().toISOString(),
+      };
+      this.cache = info;
+      this.cacheExpiresAt = Date.now() + CACHE_TTL_MS;
+      return info;
+    }
     let latestVersion: string | null = null;
     try {
-      latestVersion = await this.fetchLatestTag();
+      latestVersion = await this.fetchLatestTag(repo);
     } catch (err) {
       this.logger.warn(
         `update check failed: ${err instanceof Error ? err.message : String(err)}`,
@@ -49,14 +63,14 @@ export class UpdateService {
     }
 
     let imagePublished = true;
-    if (latestVersion && process.env.UPDATER_URL) {
+    if (latestVersion && process.env.UPDATE_CHECK_IMAGE?.trim()) {
       imagePublished = (await this.imageTagExists(latestVersion)) !== false;
     }
 
     const newer =
       latestVersion !== null &&
       (currentVersion === 'dev'
-        ? !!process.env.UPDATER_URL
+        ? !!process.env.UPDATE_CHECK_IMAGE?.trim()
         : isNewer(latestVersion, currentVersion));
     const info: VersionInfo = {
       currentVersion,
@@ -64,7 +78,7 @@ export class UpdateService {
       updateAvailable: newer && imagePublished,
       building: newer && !imagePublished,
       releaseUrl: latestVersion
-        ? `https://github.com/${GITHUB_REPO}/releases/tag/${latestVersion}`
+        ? `https://github.com/${repo}/releases/tag/${latestVersion}`
         : null,
       checkedAt: new Date().toISOString(),
     };
@@ -84,17 +98,27 @@ export class UpdateService {
   // Docker network, only with UPDATER_TOKEN, and only ever swaps the image
   // tag of the two app containers it is told to manage. It answers 202 right
   // away and carries on in the background (restarting this very container).
-  async applyUpdate(): Promise<{ status: string; message: string }> {
+  async applyUpdate(): Promise<{
+    status: string;
+    message: string;
+    code: string;
+  }> {
     const base = (process.env.UPDATER_URL ?? '').trim().replace(/\/$/, '');
     if (!base) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'SYSTEM_INSTALL_HAS_NO_UPDATER_UPDATE_APP',
         'This install has no updater. Update the app the way you installed it.',
       );
     }
     this.cache = null; // force a fresh look at the latest version
     const info = await this.checkForUpdate();
     if (!info.updateAvailable || !info.latestVersion) {
-      throw new ConflictException('You are already on the latest version');
+      throw appError(
+        ConflictException,
+        'SYSTEM_YOU_ARE_ALREADY_ON_LATEST_VERSION',
+        'You are already on the latest version',
+      );
     }
 
     let res: Response;
@@ -111,19 +135,26 @@ export class UpdateService {
         signal: AbortSignal.timeout(10000),
       });
     } catch (err) {
-      throw new InternalServerErrorException(
+      throw appError(
+        InternalServerErrorException,
+        'SYSTEM_COULD_NOT_REACH_UPDATER',
         `could not reach the updater: ${err instanceof Error ? err.message : String(err)}`,
+        { detail: err instanceof Error ? err.message : String(err) },
       );
     }
     if (!res.ok) {
       const body = (await res.json().catch(() => ({}))) as { error?: string };
-      throw new InternalServerErrorException(
+      throw appError(
+        InternalServerErrorException,
+        'SYSTEM_UPDATER_REFUSED',
         `updater refused: ${body.error ?? res.status}`,
+        { detail: body.error ?? res.status },
       );
     }
 
     return {
       status: 'update started',
+      code: 'SYSTEM_UPDATE_STARTED',
       message:
         'The application is updating and will restart shortly. This page will reload when it is back.',
     };
@@ -159,7 +190,8 @@ export class UpdateService {
   // than a clear 404 means "can't tell", and the tag is trusted.
   private async imageTagExists(tag: string): Promise<boolean | null> {
     try {
-      const repo = 'raktim94/nodedr-restaurant-pos-backend';
+      const repo = (process.env.UPDATE_CHECK_IMAGE ?? '').trim();
+      if (!repo) return null;
       const version = tag.replace(/^v/i, '');
       const tokRes = await fetch(
         `https://ghcr.io/token?scope=repository:${repo}:pull`,
@@ -186,13 +218,13 @@ export class UpdateService {
     }
   }
 
-  private async fetchLatestTag(): Promise<string | null> {
+  private async fetchLatestTag(repo: string): Promise<string | null> {
     const res = await fetch(
-      `https://api.github.com/repos/${GITHUB_REPO}/tags?per_page=1`,
+      `https://api.github.com/repos/${repo}/tags?per_page=1`,
       {
         headers: {
           Accept: 'application/vnd.github+json',
-          'User-Agent': 'nodedr-restaurant-pos-update-check',
+          'User-Agent': 'sazon-update-check',
         },
         signal: AbortSignal.timeout(5000),
       },

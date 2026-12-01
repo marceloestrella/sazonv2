@@ -17,8 +17,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { ClipboardPaste, TriangleAlert } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCreateSupplierInvoice, useParseInvoiceText, useSuppliers, type ParsedInvoice } from "@/hooks/use-inventory";
-import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export function CreateInvoiceDialog({ branchId }: { branchId: string | null }) {
   const { t } = useI18n();
@@ -46,7 +46,7 @@ export function CreateInvoiceDialog({ branchId }: { branchId: string | null }) {
         const match = suppliers?.find((s) => r.supplierName && s.name.trim().toLowerCase() === r.supplierName.trim().toLowerCase());
         if (match) setSupplierId(match.id);
       },
-      onError: (err) => toast.error(err instanceof ApiError ? err.message : t("inventory.createInvoice.readError")),
+      onError: (err) => toast.error(apiErrorMessage(err, "inventory.createInvoice.readError")),
     });
   };
 
@@ -75,7 +75,7 @@ export function CreateInvoiceDialog({ branchId }: { branchId: string | null }) {
           setParsed(null);
         },
         onError: (err) =>
-          toast.error(err instanceof ApiError ? err.message : t("inventory.createInvoice.addError")),
+          toast.error(apiErrorMessage(err, "inventory.createInvoice.addError")),
       },
     );
   };

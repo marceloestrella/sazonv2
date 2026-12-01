@@ -15,5 +15,16 @@
   "order.item": "artículo",
   "order.items": "artículos",
   "order.couldNotPlace": "No se pudo realizar el pedido — pide ayuda a un miembro del personal.",
-  "order.pricesIncludeTax": "Los precios incluyen impuestos. El personal confirmará tu pedido en breve."
+  "order.pricesIncludeTax": "Los precios incluyen impuestos. El personal confirmará tu pedido en breve.",
+  "order.itemStatus.received": "Recibido",
+  "order.itemStatus.preparing": "En preparación",
+  "order.itemStatus.ready": "Listo",
+  "order.itemStatus.served": "Servido",
+  "order.itemStatus.cancelled": "Cancelado",
+  "order.status.yourOrder": "Tu orden #{number}",
+  "order.status.waitingConfirm": "esperando la confirmación del restaurante",
+  "order.status.waiterComing": "El mesero ya viene",
+  "order.status.callWaiter": "Llamar al mesero",
+  "order.status.billRequested": "Cuenta solicitada",
+  "order.status.requestBill": "Pedir la cuenta"
 }

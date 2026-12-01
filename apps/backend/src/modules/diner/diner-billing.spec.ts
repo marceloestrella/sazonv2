@@ -27,7 +27,7 @@ describe('trackingStatusOf', () => {
   it('ignores cancelled and rejected lines', () => {
     expect(trackingStatusOf(['SERVED', 'CANCELLED'])).toBe('resolved');
     expect(trackingStatusOf(['NEW', 'REJECTED'])).toBe('open');
-    expect(trackingStatusOf(['CANCELLED'])).toBe('resolved');
+    expect(trackingStatusOf(['CANCELLED'])).toBe('cancelled');
   });
 });
 

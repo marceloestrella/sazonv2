@@ -119,5 +119,6 @@
   "menu.stockTracking.removeIngredient": "Remove ingredient",
   "menu.stockTracking.addIngredient": "Add ingredient",
   "menu.stockTracking.incomplete": "Choose the stock to deduct, otherwise selling this item deducts nothing.",
-  "menu.stockTracking.save": "Save stock tracking"
+  "menu.stockTracking.save": "Save stock tracking",
+  "menu.page.taxPercent": "{percent}% tax"
 }

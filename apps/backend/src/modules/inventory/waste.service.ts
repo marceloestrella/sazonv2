@@ -3,6 +3,7 @@ import type { WasteLogDto } from '@nodedr-restaurant/types';
 import { PrismaService } from '../../prisma/prisma.service';
 import { StockService } from './stock.service';
 
+import { appError } from '../../common/errors/app-error';
 @Injectable()
 export class WasteService {
   constructor(
@@ -30,7 +31,12 @@ export class WasteService {
     const ingredient = await this.prisma.ingredient.findFirst({
       where: { id: dto.ingredientId, branchId },
     });
-    if (!ingredient) throw new NotFoundException('Ingredient not found');
+    if (!ingredient)
+      throw appError(
+        NotFoundException,
+        'INV_INGREDIENT_NOT_FOUND',
+        'Ingredient not found',
+      );
 
     return this.prisma.$transaction(async (tx) => {
       const portions = await this.stockService.consumeStock(

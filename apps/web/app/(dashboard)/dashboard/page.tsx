@@ -27,6 +27,7 @@ import {
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/context";
+import { orderTypeLabel } from "@/components/orders/channel-badges";
 
 const ONLINE_ORDER_TYPES = new Set(["QR_ORDER", "KIOSK"]);
 
@@ -320,7 +321,7 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 xl:grid-cols-4" style={{ order: 100 }}>
         <Card {...slot("card", "tables", "flex flex-col gap-1 p-6 lg:col-span-1")}>
-          <h2 className="mb-3 text-[18px] font-medium text-foreground">Tables</h2>
+          <h2 className="mb-3 text-[18px] font-medium text-foreground">{t("dashboard.home.tables")}</h2>
           {data && (
             <>
               <TableStatusRow label={t("dashboard.home.available")} count={data.tables.available} dotClass="bg-success" href="/tables" />
@@ -353,7 +354,7 @@ export default function DashboardPage() {
           </h2>
           <div className="flex flex-col divide-y divide-border">
             {data?.recentOrders.length === 0 && (
-              <p className="py-4 text-sm text-muted-foreground">No sales yet today.</p>
+              <p className="py-4 text-sm text-muted-foreground">{t("dashboard.home.noSalesToday")}</p>
             )}
             {data?.recentOrders.map((order) => {
               const isOnline = ONLINE_ORDER_TYPES.has(order.type);
@@ -374,7 +375,7 @@ export default function DashboardPage() {
                           isOnline && "bg-primary/10 text-primary",
                         )}
                       >
-                        {order.type.replace("_", " ")}
+                        {orderTypeLabel(t, order.type)}
                       </Badge>
                     </div>
                     <span className="font-medium tabular-nums text-foreground">
@@ -398,7 +399,7 @@ export default function DashboardPage() {
             <ReceiptText className="h-[18px] w-[18px] text-muted-foreground" />
             {t("dashboard.home.orderChannels")}
           </h2>
-          <p className="text-xs text-muted-foreground">Today, self-serve vs staff-entered</p>
+          <p className="text-xs text-muted-foreground">{t("dashboard.home.channelsHint")}</p>
           {data && (
             <>
               <Link

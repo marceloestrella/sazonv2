@@ -16,14 +16,14 @@ import {
   useProfitLoss,
 } from "@/hooks/use-accounting";
 import { useBranch } from "@/hooks/use-branch";
-import { ApiError } from "@/lib/api";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/context";
 import { BalanceSheetTab, BankTab, BudgetsTab } from "@/components/accounting/finance-tabs";
+import { apiErrorMessage } from "@/lib/api-error";
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
-const errMsg = (e: unknown) => (e instanceof ApiError ? e.message : "accounting.common.error");
+const errMsg = (e: unknown) => apiErrorMessage(e, "accounting.common.error");
 const TABS = ["expenses", "cash close", "profit & loss", "balance sheet", "budgets", "bank", "gst", "branches"] as const;
 type Tab = (typeof TABS)[number];
 

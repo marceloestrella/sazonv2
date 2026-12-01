@@ -89,5 +89,6 @@
   "team.payrollDialog.status": "Estado",
   "team.payrollDialog.notYetPaid": "aún no pagado",
   "team.payrollDialog.allowPopups": "Permite las ventanas emergentes para imprimir",
-  "team.payrollDialog.printSalarySlip": "Imprimir recibo de nómina"
+  "team.payrollDialog.printSalarySlip": "Imprimir recibo de nómina",
+  "team.payrollDialog.confirmPayment": "Confirmar pago"
 }

@@ -8,6 +8,7 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { DeliveryService } from '../delivery/delivery.service';
 
+import { appError } from '../../common/errors/app-error';
 const ACTIVE = ['ASSIGNED', 'PICKED_UP'] as const;
 
 const CARD_INCLUDE = {
@@ -90,7 +91,11 @@ export class RiderService {
       orderBy: { branchId: 'asc' },
     });
     if (!ub)
-      throw new NotFoundException('No location is linked to this account');
+      throw appError(
+        NotFoundException,
+        'RIDER_NO_LOCATION_IS_LINKED_TO_ACCOUNT',
+        'No location is linked to this account',
+      );
     return ub.branch;
   }
 
@@ -136,7 +141,9 @@ export class RiderService {
         where: { driverId: userId, deliveryStatus: { in: [...ACTIVE] } },
       });
       if (active > 0) {
-        throw new ConflictException(
+        throw appError(
+          ConflictException,
+          'RIDER_FINISH_YOUR_ACTIVE_DELIVERIES_BEFORE_GOING',
           'Finish your active deliveries before going offline',
         );
       }
@@ -195,9 +202,16 @@ export class RiderService {
       select: { id: true, branchId: true },
     });
     // The same answer for "not yours" and "does not exist".
-    if (!order) throw new NotFoundException('Delivery not found');
+    if (!order)
+      throw appError(
+        NotFoundException,
+        'RIDER_DELIVERY_NOT_FOUND',
+        'Delivery not found',
+      );
     if (status === 'FAILED' && !reason?.trim()) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'RIDER_SAY_WHY_DELIVERY_COULD_NOT_BE',
         'Say why the delivery could not be completed',
       );
     }

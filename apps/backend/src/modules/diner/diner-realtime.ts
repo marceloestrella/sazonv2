@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import type { DinerCartItemDto } from '@nodedr-restaurant/types';
 import type { Namespace } from 'socket.io';
+import { appError } from '../../common/errors/app-error';
 
 /**
  * Live state of the guest table app that does not need to survive a restart:
@@ -74,7 +75,11 @@ export class DinerRealtime {
   ) {
     const cart = this.guestCart(sessionId, guestId);
     if (!cart.has(key) && cart.size >= 100) {
-      throw new BadRequestException('El carrito está lleno.');
+      throw appError(
+        BadRequestException,
+        'DINER_CART_FULL',
+        'El carrito está lleno.',
+      );
     }
     cart.set(key, item);
   }
@@ -92,7 +97,12 @@ export class DinerRealtime {
       cart.delete(key);
       return;
     }
-    if (qty > 50) throw new BadRequestException('La cantidad máxima es 50.');
+    if (qty > 50)
+      throw appError(
+        BadRequestException,
+        'DINER_QTY_MAX',
+        'La cantidad máxima es 50.',
+      );
     cart.set(key, { ...item, qty, lineTotal: qty * item.unitPrice });
   }
 

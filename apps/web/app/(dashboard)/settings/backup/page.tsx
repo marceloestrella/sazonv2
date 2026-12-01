@@ -29,8 +29,8 @@ import {
   type BackupEntry,
   type BackupStatusValue,
 } from "@/hooks/use-backups";
-import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 const STATUS_VARIANT: Record<BackupStatusValue, "outline" | "secondary" | "destructive"> = {
   PENDING: "outline",
@@ -118,7 +118,7 @@ export default function BackupPage() {
         },
         onError: (err) =>
           toast.error(
-            err instanceof ApiError ? err.message : t("settings.backup.couldNotConnect"),
+            apiErrorMessage(err, "settings.backup.couldNotConnect"),
           ),
       },
     );
@@ -131,7 +131,7 @@ export default function BackupPage() {
     clearConfig.mutate(undefined, {
       onSuccess: () => toast.success(t("settings.backup.connectionRemoved")),
       onError: (err) =>
-        toast.error(err instanceof ApiError ? err.message : t("settings.backup.couldNotDisconnect")),
+        toast.error(apiErrorMessage(err, "settings.backup.couldNotDisconnect")),
     });
   };
 
@@ -139,7 +139,7 @@ export default function BackupPage() {
     triggerBackup.mutate(undefined, {
       onSuccess: () => toast.success(t("settings.backup.started")),
       onError: (err) =>
-        toast.error(err instanceof ApiError ? err.message : t("settings.backup.couldNotStart")),
+        toast.error(apiErrorMessage(err, "settings.backup.couldNotStart")),
     });
   };
 
@@ -289,7 +289,7 @@ export default function BackupPage() {
                   <span className="text-muted-foreground">{t("settings.backup.atEndpoint", { endpoint: status.endpoint ?? "" })}</span>
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Key {status.accessKeyIdMasked} ·{" "}
+                  {t("settings.backup.keyLabel")} {status.accessKeyIdMasked} ·{" "}
                   {status.source === "environment"
                     ? t("settings.backup.configuredEnvironment")
                     : t("settings.backup.configuredHere")}

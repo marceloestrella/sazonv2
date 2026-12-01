@@ -29,8 +29,8 @@ import {
   type MenuCategory,
 } from "@/hooks/use-menu";
 import { useDisplaySettings } from "@/hooks/use-settings";
-import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export function AddItemDialog({
   branchId,
@@ -80,7 +80,7 @@ export function AddItemDialog({
     uploadImage.mutate(file, {
       onSuccess: (res) => setImageUrl(res.url),
       onError: (err) => {
-        toast.error(err instanceof ApiError ? err.message : t("menu.addItem.uploadError"));
+        toast.error(apiErrorMessage(err, "menu.addItem.uploadError"));
         setImagePreview(undefined);
       },
     });
@@ -117,7 +117,7 @@ export function AddItemDialog({
           setOpen(false);
           reset();
         },
-        onError: (err) => toast.error(err instanceof ApiError ? err.message : t("menu.addItem.addError")),
+        onError: (err) => toast.error(apiErrorMessage(err, "menu.addItem.addError")),
       },
     );
   };

@@ -15,6 +15,7 @@ import {
   sealSecret,
   verifyTotp,
 } from './totp';
+import { appError } from '../common/errors/app-error';
 
 const MAX_FAILURES = 5;
 const LOCK_MS = 15 * 60_000;
@@ -54,7 +55,9 @@ export class TwoFactorService {
   private assertNotLocked(userId: string) {
     const f = this.failures.get(userId);
     if (f && f.count >= MAX_FAILURES && Date.now() < f.until)
-      throw new UnauthorizedException(
+      throw appError(
+        UnauthorizedException,
+        'AUTH_2FA_TOO_MANY',
         'Too many incorrect codes. Try again in 15 minutes.',
       );
   }
@@ -66,7 +69,11 @@ export class TwoFactorService {
       count: fresh ? 1 : f.count + 1,
       until: Date.now() + LOCK_MS,
     });
-    throw new UnauthorizedException('Invalid verification code');
+    throw appError(
+      UnauthorizedException,
+      'AUTH_2FA_CODE_INVALID',
+      'Invalid verification code',
+    );
   }
 
   /**
@@ -74,7 +81,12 @@ export class TwoFactorService {
    * recovery code (consumed on use). Throws if missing or wrong.
    */
   async verifyLogin(user: TwoFactorUser, code: string | undefined) {
-    if (!code) throw new UnauthorizedException('TWO_FACTOR_REQUIRED');
+    if (!code)
+      throw appError(
+        UnauthorizedException,
+        'AUTH_TWO_FACTOR_REQUIRED',
+        'TWO_FACTOR_REQUIRED',
+      );
     this.assertNotLocked(user.id);
     const trimmed = code.trim();
 
@@ -158,7 +170,11 @@ export class TwoFactorService {
       },
     });
     if (u.twoFactorEnabled)
-      throw new BadRequestException('Two-factor authentication is already on');
+      throw appError(
+        BadRequestException,
+        'AUTH_2FA_ALREADY_ON',
+        'Two-factor authentication is already on',
+      );
     const secret = generateSecret();
     await this.prisma.user.update({
       where: { id: userId },
@@ -177,8 +193,17 @@ export class TwoFactorService {
       select: { twoFactorEnabled: true, twoFactorSecret: true },
     });
     if (u.twoFactorEnabled)
-      throw new BadRequestException('Two-factor authentication is already on');
-    if (!u.twoFactorSecret) throw new BadRequestException('Start setup first');
+      throw appError(
+        BadRequestException,
+        'AUTH_2FA_ALREADY_ON',
+        'Two-factor authentication is already on',
+      );
+    if (!u.twoFactorSecret)
+      throw appError(
+        BadRequestException,
+        'AUTH_2FA_START_SETUP',
+        'Start setup first',
+      );
     this.assertNotLocked(userId);
     const step = verifyTotp(
       openSecret(u.twoFactorSecret, this.keyMaterial),
@@ -214,9 +239,17 @@ export class TwoFactorService {
       where: { id: userId },
     });
     if (!u.twoFactorEnabled)
-      throw new BadRequestException('Two-factor authentication is not on');
+      throw appError(
+        BadRequestException,
+        'AUTH_2FA_NOT_ON',
+        'Two-factor authentication is not on',
+      );
     if (!(await bcrypt.compare(password, u.passwordHash)))
-      throw new UnauthorizedException('Incorrect password');
+      throw appError(
+        UnauthorizedException,
+        'AUTH_PASSWORD_WRONG',
+        'Incorrect password',
+      );
     await this.verifyLogin(u, code);
     await this.clear(userId);
     await this.audit.record({
@@ -238,7 +271,12 @@ export class TwoFactorService {
       where: { id: targetUserId, restaurantId },
       select: { id: true },
     });
-    if (!target) throw new BadRequestException('Staff member not found');
+    if (!target)
+      throw appError(
+        BadRequestException,
+        'AUTH_STAFF_NOT_FOUND',
+        'Staff member not found',
+      );
     await this.clear(targetUserId);
     await this.audit.record({
       userId: actorId,

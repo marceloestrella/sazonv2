@@ -27,7 +27,7 @@ export function useApplyUpdate() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () =>
-      api.post<{ status: string; message: string }>("/system/update/apply"),
+      api.post<{ status: string; message: string; code?: string }>("/system/update/apply"),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["system", "update-check"] });
     },

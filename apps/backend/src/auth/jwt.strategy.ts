@@ -8,6 +8,7 @@ import {
   permissionInclude,
 } from './effective-permissions';
 import { PrismaService } from '../prisma/prisma.service';
+import { appError } from '../common/errors/app-error';
 
 interface JwtPayload {
   sub: string;
@@ -44,7 +45,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
 
     if (!user || !user.isActive) {
-      throw new UnauthorizedException('Session no longer valid');
+      throw appError(
+        UnauthorizedException,
+        'AUTH_SESSION_INVALID',
+        'Session no longer valid',
+      );
     }
 
     return {

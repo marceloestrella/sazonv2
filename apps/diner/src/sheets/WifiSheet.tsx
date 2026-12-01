@@ -45,7 +45,7 @@ export function WifiSheet({ open, onClose }: Props) {
   return (
     <Sheet open={open} onClose={onClose} label="Wi‑Fi">
       <div style={{ padding: '0 20px 4px' }}>
-        <h2 style={{ fontFamily: "'Archivo', sans-serif", fontSize: 26, fontWeight: 800, color: 'var(--ink)', margin: '0 0 4px' }}>Wi‑Fi</h2>
+        <h2 style={{ fontFamily: "'Fredoka', sans-serif", fontSize: 26, fontWeight: 700, color: 'var(--ink)', margin: '0 0 4px' }}>Wi‑Fi</h2>
         <div style={{ fontSize: 14, color: 'var(--ink-soft)' }}>Conéctate a la red del restaurante</div>
       </div>
       <div style={{ padding: '14px 20px', display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -59,7 +59,7 @@ export function WifiSheet({ open, onClose }: Props) {
           {!state.wifi.password ? <p style={muted}>Red abierta, sin contraseña.</p> : <>
             <div style={{ padding: '14px 15px', borderRadius: 15, border: '1px solid var(--line)', background: 'var(--surface)' }}>
               <div style={label}>Contraseña</div>
-              <div style={{ fontWeight: 800, fontSize: 20, fontFamily: 'ui-monospace, monospace', color: 'var(--ink)', userSelect: 'text', wordBreak: 'break-all' }}>{state.wifi.password}</div>
+              <div style={{ fontWeight: 700, fontSize: 20, fontFamily: 'ui-monospace, monospace', color: 'var(--ink)', userSelect: 'text', wordBreak: 'break-all' }}>{state.wifi.password}</div>
             </div>
             <button
               type="button"

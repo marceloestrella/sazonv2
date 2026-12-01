@@ -32,6 +32,7 @@ import {
 import { z } from 'zod';
 import { MenuService } from './menu.service';
 
+import { appError } from '../../common/errors/app-error';
 const bulkPriceSchema = z.object({
   percent: z.number().min(-90).max(500),
   categoryId: z.string().min(1).optional(),
@@ -166,7 +167,11 @@ export class MenuController {
     @Body() body: unknown,
   ) {
     await this.branchAccess.assertAccess(user.restaurantId, branchId);
-    return this.menuService.bulkPriceChange(branchId, user.id, body as z.infer<typeof bulkPriceSchema>);
+    return this.menuService.bulkPriceChange(
+      branchId,
+      user.id,
+      body as z.infer<typeof bulkPriceSchema>,
+    );
   }
 
   @Auth('menu.manage')
@@ -174,7 +179,11 @@ export class MenuController {
   @UseInterceptors(FileInterceptor('file', imageUploadOptions))
   uploadItemImage(@UploadedFile() file?: Express.Multer.File) {
     if (!file) {
-      throw new BadRequestException('No file uploaded');
+      throw appError(
+        BadRequestException,
+        'MENU_NO_FILE_UPLOADED',
+        'No file uploaded',
+      );
     }
     // fileFilter (imageUploadOptions) only saw the client-declared
     // filename/mimetype before any bytes were read — verify the bytes

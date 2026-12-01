@@ -119,5 +119,6 @@
   "menu.stockTracking.removeIngredient": "Quitar insumo",
   "menu.stockTracking.addIngredient": "Agregar insumo",
   "menu.stockTracking.incomplete": "Elige el insumo que se descontará; de lo contrario, la venta no descontará nada.",
-  "menu.stockTracking.save": "Guardar seguimiento de insumos"
+  "menu.stockTracking.save": "Guardar seguimiento de insumos",
+  "menu.page.taxPercent": "{percent}% de impuesto"
 }

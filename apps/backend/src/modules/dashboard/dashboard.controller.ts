@@ -14,6 +14,7 @@ import { BranchAccessService } from '../../common/services/branch-access.service
 import { TREND_DAYS } from './dashboard-prefs';
 import { DashboardService } from './dashboard.service';
 
+import { appError } from '../../common/errors/app-error';
 @ApiTags('dashboard')
 @Controller('v1/dashboard')
 export class DashboardController {
@@ -42,8 +43,11 @@ export class DashboardController {
     await this.branchAccess.assertAccess(user.restaurantId, branchId);
     const n = days === undefined ? 14 : Number(days);
     if (!(TREND_DAYS as readonly number[]).includes(n)) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'DASH_DAYS_MUST_BE_ONE_OF',
         `days must be one of ${TREND_DAYS.join(', ')}`,
+        { allowed: TREND_DAYS.join(', ') },
       );
     }
     return this.dashboardService.getTrends(branchId, n);

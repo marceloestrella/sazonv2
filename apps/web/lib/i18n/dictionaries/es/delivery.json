@@ -92,5 +92,7 @@
   "delivery.myDeliveries.reason.wrongAddress": "Domicilio incorrecto o incompleto",
   "delivery.myDeliveries.reason.refused": "El cliente rechazó el pedido",
   "delivery.myDeliveries.reason.notFound": "No se encontró el domicilio",
-  "delivery.myDeliveries.failed": "Fallida"
+  "delivery.myDeliveries.failed": "Fallida",
+  "delivery.outbox.deliveryStatus": "Entrega: {status}",
+  "delivery.zones.minAbbr": "min"
 }

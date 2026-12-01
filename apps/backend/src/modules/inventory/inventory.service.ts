@@ -15,6 +15,7 @@ import { round2 } from '../../common/money';
 import { StockService } from './stock.service';
 import { planStockUsage, type PlanItem, type StockPlan } from './stock-plan';
 
+import { appError } from '../../common/errors/app-error';
 type Tx = Prisma.TransactionClient;
 
 @Injectable()
@@ -37,7 +38,12 @@ export class InventoryService {
     const ingredient = await this.prisma.ingredient.findFirst({
       where: { id, branchId },
     });
-    if (!ingredient) throw new NotFoundException('Ingredient not found');
+    if (!ingredient)
+      throw appError(
+        NotFoundException,
+        'INV_INGREDIENT_NOT_FOUND',
+        'Ingredient not found',
+      );
     return ingredient;
   }
 
@@ -60,7 +66,9 @@ export class InventoryService {
       where: { ingredientId: id },
     });
     if (usedInRecipe > 0) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'INV_INGREDIENT_IS_USED_IN_MENU_ITEM',
         'Ingredient is used in a menu item recipe — remove it from every recipe first',
       );
     }
@@ -88,7 +96,12 @@ export class InventoryService {
     const supplier = await this.prisma.supplier.findFirst({
       where: { id, branchId },
     });
-    if (!supplier) throw new NotFoundException('Supplier not found');
+    if (!supplier)
+      throw appError(
+        NotFoundException,
+        'INV_SUPPLIER_NOT_FOUND',
+        'Supplier not found',
+      );
     return supplier;
   }
 
@@ -111,7 +124,9 @@ export class InventoryService {
       where: { supplierId: id },
     });
     if (usedInPo > 0) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'INV_SUPPLIER_HAS_PURCHASE_ORDERS_ON_RECORD',
         'Supplier has purchase orders on record — deactivate instead of deleting',
       );
     }
@@ -156,14 +171,20 @@ export class InventoryService {
 
     const ingredientIds = lines.map((l) => l.ingredientId);
     if (new Set(ingredientIds).size !== ingredientIds.length) {
-      throw new BadRequestException('Duplicate ingredient in recipe');
+      throw appError(
+        BadRequestException,
+        'INV_DUPLICATE_INGREDIENT_IN_RECIPE',
+        'Duplicate ingredient in recipe',
+      );
     }
     if (ingredientIds.length > 0) {
       const count = await this.prisma.ingredient.count({
         where: { id: { in: ingredientIds }, branchId },
       });
       if (count !== ingredientIds.length) {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'INV_ONE_OR_MORE_INGREDIENTS_NOT_FOUND',
           'One or more ingredients not found in this branch',
         );
       }
@@ -208,7 +229,12 @@ export class InventoryService {
         isCombo: true,
       },
     });
-    if (!item) throw new NotFoundException('Menu item not found');
+    if (!item)
+      throw appError(
+        NotFoundException,
+        'ORDER_MENU_ITEM_NOT_FOUND',
+        'Menu item not found',
+      );
     return {
       ...item,
       stockQuantityPerSale: Number(item.stockQuantityPerSale),
@@ -227,7 +253,11 @@ export class InventoryService {
         select: { id: true },
       });
       if (!ingredient) {
-        throw new BadRequestException('Stock item not found in this branch');
+        throw appError(
+          BadRequestException,
+          'INV_STOCK_ITEM_NOT_FOUND_IN_BRANCH',
+          'Stock item not found in this branch',
+        );
       }
     }
     await this.prisma.menuItem.update({
@@ -250,7 +280,12 @@ export class InventoryService {
       where: { id: menuItemId, branchId },
       select: { id: true },
     });
-    if (!item) throw new NotFoundException('Menu item not found');
+    if (!item)
+      throw appError(
+        NotFoundException,
+        'ORDER_MENU_ITEM_NOT_FOUND',
+        'Menu item not found',
+      );
   }
 
   // --- Automatic deduction on order checkout ------------------------------

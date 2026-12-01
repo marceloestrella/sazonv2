@@ -14,8 +14,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useCreateRole } from "@/hooks/use-roles";
-import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 // Mounted only while the "Create role" dialog is open (see RolesPage) —
 // conditional mount, not an open-prop + reset-effect, so every open starts
@@ -42,7 +42,7 @@ export function CreateRoleDialog({ onClose }: { onClose: () => void }) {
           onClose();
         },
         onError: (err) =>
-          toast.error(err instanceof ApiError ? err.message : t("settings.createRole.couldNotCreate")),
+          toast.error(apiErrorMessage(err, "settings.createRole.couldNotCreate")),
       },
     );
   };

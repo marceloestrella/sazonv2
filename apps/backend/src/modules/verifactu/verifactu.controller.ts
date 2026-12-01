@@ -20,6 +20,7 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { BranchAccessService } from '../../common/services/branch-access.service';
 import { VerifactuService } from './verifactu.service';
 
+import { appError } from '../../common/errors/app-error';
 const settingsSchema = z.object({
   enabled: z.boolean(),
   environment: z.enum(['TEST', 'PRODUCTION']),
@@ -54,7 +55,11 @@ export class VerifactuController {
     await this.branchAccess.assertAccess(user.restaurantId, branchId);
     const parsed = settingsSchema.safeParse(body);
     if (!parsed.success)
-      throw new BadRequestException('Invalid VERI*FACTU settings');
+      throw appError(
+        BadRequestException,
+        'VERIFACTU_INVALID_VERI_FACTU_SETTINGS',
+        'Invalid VERI*FACTU settings',
+      );
     return this.service.saveSettings(
       user.restaurantId,
       user.id,
@@ -79,7 +84,9 @@ export class VerifactuController {
   ) {
     await this.branchAccess.assertAccess(user.restaurantId, branchId);
     if (!file)
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'VERIFACTU_CHOOSE_P12_OR_PFX_CERTIFICATE_FILE',
         'Choose the .p12 or .pfx certificate file.',
       );
     return this.service.uploadCertificate(

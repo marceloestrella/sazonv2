@@ -22,6 +22,7 @@ import { BranchAccessService } from '../../common/services/branch-access.service
 import { ImportsService } from './imports.service';
 import { templateCsv, templateFileName, type ImportKind } from './templates';
 
+import { appError } from '../../common/errors/app-error';
 const MAX_BYTES = 2 * 1024 * 1024;
 
 // What a person needs to be allowed to bulk-load each kind of data: the same
@@ -36,7 +37,14 @@ const upload = FileInterceptor('file', {
   limits: { fileSize: MAX_BYTES, files: 1 },
   fileFilter: (_req, file, cb) => {
     if (!/\.(csv|txt)$/i.test(file.originalname)) {
-      cb(new BadRequestException('Choose a .csv file'), false);
+      cb(
+        appError(
+          BadRequestException,
+          'IMPORT_CHOOSE_CSV_FILE',
+          'Choose a .csv file',
+        ),
+        false,
+      );
       return;
     }
     cb(null, true);
@@ -45,7 +53,11 @@ const upload = FileInterceptor('file', {
 
 const asKind = (k: string): ImportKind => {
   if (k === 'menu' || k === 'ingredients') return k;
-  throw new BadRequestException('Unknown import type');
+  throw appError(
+    BadRequestException,
+    'IMPORT_UNKNOWN_IMPORT_TYPE',
+    'Unknown import type',
+  );
 };
 const flag = (v: string | undefined, fallback: boolean) =>
   v === undefined ? fallback : v === 'true' || v === '1';
@@ -60,8 +72,11 @@ export class ImportsController {
 
   private allow(user: SessionUser, kind: ImportKind) {
     if (!user.permissions.includes(PERMISSION[kind])) {
-      throw new ForbiddenException(
+      throw appError(
+        ForbiddenException,
+        'IMPORT_YOU_NEED_PERMISSION_TO_IMPORT',
         `You need the ${PERMISSION[kind]} permission to import this`,
+        { permission: PERMISSION[kind] },
       );
     }
   }
@@ -97,8 +112,18 @@ export class ImportsController {
     const kind = asKind(k);
     this.allow(user, kind);
     await this.branchAccess.assertAccess(user.restaurantId, branchId);
-    if (!file) throw new BadRequestException('No file uploaded');
-    if (file.size === 0) throw new BadRequestException('The file is empty');
+    if (!file)
+      throw appError(
+        BadRequestException,
+        'IMPORT_NO_FILE_UPLOADED',
+        'No file uploaded',
+      );
+    if (file.size === 0)
+      throw appError(
+        BadRequestException,
+        'IMPORT_FILE_IS_EMPTY',
+        'The file is empty',
+      );
     return this.imports.run(kind, branchId, user.id, file, {
       commit,
       updateExisting: flag(q.updateExisting, true),

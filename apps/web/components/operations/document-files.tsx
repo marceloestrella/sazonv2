@@ -5,8 +5,9 @@ import { Paperclip, X } from "lucide-react";
 import { useRef } from "react";
 import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export interface DocFile {
   id: string;
@@ -29,7 +30,7 @@ export function DocumentFiles({ branchId, docId, files }: { branchId: string | n
       refresh();
       toast.success(t("operations.files.fileAttached"));
     },
-    onError: (e) => toast.error(e instanceof ApiError ? e.message : t("operations.files.uploadFailed")),
+    onError: (e) => toast.error(apiErrorMessage(e, "operations.files.uploadFailed")),
   });
   const remove = useMutation({
     mutationFn: (id: string) => api.delete(`${base}/${id}?branchId=${branchId}`),

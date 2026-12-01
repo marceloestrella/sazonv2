@@ -3,6 +3,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { round3, round4 } from '../../common/money';
 import { StockService } from './stock.service';
 
+import { appError } from '../../common/errors/app-error';
 @Injectable()
 export class TransfersService {
   constructor(
@@ -42,7 +43,11 @@ export class TransfersService {
     },
   ) {
     if (dto.toBranchId === fromBranchId)
-      throw new BadRequestException('Pick a different destination branch');
+      throw appError(
+        BadRequestException,
+        'INV_PICK_DIFFERENT_DESTINATION_BRANCH',
+        'Pick a different destination branch',
+      );
     const [from, to] = await Promise.all([
       this.prisma.branch.findFirst({
         where: { id: fromBranchId, restaurantId },
@@ -54,14 +59,20 @@ export class TransfersService {
       }),
     ]);
     if (!from || !to)
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'INV_BOTH_BRANCHES_MUST_BELONG_TO_RESTAURANT',
         'Both branches must belong to this restaurant',
       );
     const source = await this.prisma.ingredient.findFirst({
       where: { id: dto.ingredientId, branchId: fromBranchId },
     });
     if (!source)
-      throw new BadRequestException('Ingredient not found in this branch');
+      throw appError(
+        BadRequestException,
+        'INV_INGREDIENT_NOT_FOUND_IN_BRANCH',
+        'Ingredient not found in this branch',
+      );
 
     return this.prisma.$transaction(async (tx) => {
       const portions = await this.stock.consumeStock(
@@ -96,8 +107,16 @@ export class TransfersService {
           },
         }));
       if (dest.unit !== source.unit)
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'INV_STOCKS_IN_NOT',
           `${to.name} stocks ${source.name} in ${dest.unit}, not ${source.unit}`,
+          {
+            name: to.name,
+            ingredient: source.name,
+            unit: dest.unit,
+            sourceUnit: source.unit,
+          },
         );
 
       await tx.$queryRaw`SELECT id FROM ingredients WHERE id = ${dest.id} FOR UPDATE`;

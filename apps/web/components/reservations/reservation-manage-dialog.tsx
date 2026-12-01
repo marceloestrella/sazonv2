@@ -9,6 +9,7 @@ import { ChannelBadge } from "@/components/orders/channel-badges";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useUpdateReservationStatus, type Reservation } from "@/hooks/use-reservations";
 import { cn } from "@/lib/utils";
+import { apiErrorMessage } from "@/lib/api-error";
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString(undefined, {
@@ -54,7 +55,7 @@ export function ReservationManageDialog({
           toast.success(done);
           onOpenChange(false);
         },
-        onError: (err) => toast.error(err instanceof Error ? err.message : t("reservations.manage.genericError")),
+        onError: (err) => toast.error(apiErrorMessage(err, "reservations.manage.genericError")),
       },
     );
   };

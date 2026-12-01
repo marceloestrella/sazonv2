@@ -5,6 +5,7 @@ import { extname, join } from 'node:path';
 import type { Request } from 'express';
 import { diskStorage, type FileFilterCallback } from 'multer';
 
+import { appError } from '../errors/app-error';
 // Persisted separately from the app's own image (a bind/named volume in
 // docker-compose.yml) so uploaded menu photos survive container rebuilds,
 // the same way the Postgres volume survives them — see README/ARCHITECTURE.
@@ -36,7 +37,9 @@ export const imageUploadOptions = {
     const ext = extname(file.originalname).toLowerCase();
     if (!ALLOWED_EXTENSIONS.has(ext) || !file.mimetype.startsWith('image/')) {
       cb(
-        new BadRequestException(
+        appError(
+          BadRequestException,
+          'UPLOAD_ONLY_IMAGE_FILES_JPG_PNG_WEBP',
           'Only image files (jpg, png, webp, gif) are allowed',
         ),
       );
@@ -86,7 +89,11 @@ export function assertValidImageSignature(filePath: string): void {
   try {
     header = readFileSync(filePath).subarray(0, 16);
   } catch {
-    throw new BadRequestException('Uploaded file could not be read');
+    throw appError(
+      BadRequestException,
+      'UPLOAD_UPLOADED_FILE_COULD_NOT_BE_READ',
+      'Uploaded file could not be read',
+    );
   }
   const isValidImage = SIGNATURES.some((sig) => sig.match(header));
   if (!isValidImage) {
@@ -96,7 +103,9 @@ export function assertValidImageSignature(filePath: string): void {
       // best-effort cleanup — the invalid file is at worst an orphaned,
       // non-executable, randomly-named blob under UPLOADS_DIR
     }
-    throw new BadRequestException(
+    throw appError(
+      BadRequestException,
+      'UPLOAD_FILE_CONTENT_DOES_NOT_MATCH_SUPPORTED',
       'File content does not match a supported image format (jpg, png, webp, gif)',
     );
   }

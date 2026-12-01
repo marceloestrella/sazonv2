@@ -9,11 +9,11 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useWebhookActions, useWebhookDeliveries, useWebhookEvents, useWebhooks } from "@/hooks/use-webhooks";
-import { ApiError } from "@/lib/api";
-import { tGlobal } from "@/lib/i18n/context";
-import { cn } from "@/lib/utils";
 
-const errMsg = (e: unknown) => (e instanceof ApiError ? e.message : tGlobal("settings.webhooks.somethingWentWrong"));
+import { cn } from "@/lib/utils";
+import { apiErrorMessage } from "@/lib/api-error";
+
+const errMsg = (e: unknown) => (apiErrorMessage(e, "settings.webhooks.somethingWentWrong"));
 
 function Deliveries({ id }: { id: string }) {
   const { t } = useI18n();
@@ -84,7 +84,7 @@ export default function WebhooksPage() {
         )}
 
         <div className="flex flex-col gap-3">
-          <Input placeholder="https://example.com/orderrestro-hook" value={url} onChange={(e) => setUrl(e.target.value)} />
+          <Input placeholder="https://example.com/sazon-hook" value={url} onChange={(e) => setUrl(e.target.value)} />
           <Input placeholder={t("settings.webhooks.descriptionPlaceholder")} value={description} onChange={(e) => setDescription(e.target.value)} />
           <div className="flex flex-wrap gap-1.5">
             {allEvents?.map((e) => (
@@ -170,7 +170,7 @@ export default function WebhooksPage() {
       <Card className="max-w-3xl p-6 text-sm text-muted-foreground">
         <p className="font-medium text-foreground">{t("settings.webhooks.verifyingTitle")}</p>
         <p className="mt-1">
-          Each request has an <code>X-OrderRestro-Signature</code> header: <code>t=&lt;unix time&gt;,v1=&lt;hex&gt;</code>,
+          {t("settings.webhooks.signatureHeaderBefore")} <code>X-OrderRestro-Signature</code>{t("settings.webhooks.signatureHeaderAfter")} <code>t=&lt;unix time&gt;,v1=&lt;hex&gt;</code>,
           {t("settings.webhooks.verifyingDescription")}
         </p>
       </Card>

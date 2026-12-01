@@ -6,6 +6,7 @@ import type {
 } from '@nodedr-restaurant/types';
 import { PrismaService } from '../../prisma/prisma.service';
 
+import { appError } from '../../common/errors/app-error';
 @Injectable()
 export class CustomersService {
   constructor(private readonly prisma: PrismaService) {}
@@ -47,7 +48,12 @@ export class CustomersService {
         addresses: { orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }] },
       },
     });
-    if (!customer) throw new NotFoundException('Customer not found');
+    if (!customer)
+      throw appError(
+        NotFoundException,
+        'ORDER_CUSTOMER_NOT_FOUND',
+        'Customer not found',
+      );
     return customer;
   }
 
@@ -114,7 +120,12 @@ export class CustomersService {
       const existing = await tx.customerAddress.findFirst({
         where: { id: addressId, customerId },
       });
-      if (!existing) throw new NotFoundException('Address not found');
+      if (!existing)
+        throw appError(
+          NotFoundException,
+          'CUSTOMER_ADDRESS_NOT_FOUND',
+          'Address not found',
+        );
       if (dto.isDefault === true) {
         await tx.customerAddress.updateMany({
           where: { customerId, NOT: { id: addressId } },
@@ -136,7 +147,12 @@ export class CustomersService {
       const existing = await tx.customerAddress.findFirst({
         where: { id: addressId, customerId },
       });
-      if (!existing) throw new NotFoundException('Address not found');
+      if (!existing)
+        throw appError(
+          NotFoundException,
+          'CUSTOMER_ADDRESS_NOT_FOUND',
+          'Address not found',
+        );
       await tx.customerAddress.delete({ where: { id: addressId } });
       if (existing.isDefault) {
         const next = await tx.customerAddress.findFirst({
@@ -158,6 +174,11 @@ export class CustomersService {
     const customer = await this.prisma.customer.findFirst({
       where: { id, branchId },
     });
-    if (!customer) throw new NotFoundException('Customer not found');
+    if (!customer)
+      throw appError(
+        NotFoundException,
+        'ORDER_CUSTOMER_NOT_FOUND',
+        'Customer not found',
+      );
   }
 }

@@ -11,6 +11,7 @@
 
 import { BadRequestException } from '@nestjs/common';
 import { computeOrderTotals, round2, type PricedLine } from './pricing';
+import { appError } from '../../common/errors/app-error';
 
 export interface BillInput {
   lines: PricedLine[];
@@ -146,17 +147,25 @@ export function settlePayments(args: {
   const lines: SettledPayment[] = args.payments.map((p) => {
     const amount = round2(p.amount);
     if (!(amount > 0)) {
-      throw new BadRequestException('Each payment must be more than zero');
+      throw appError(
+        BadRequestException,
+        'ORDER_PAYMENT_AMOUNT_POSITIVE',
+        'Each payment must be more than zero',
+      );
     }
     if (p.tendered !== undefined) {
       if (p.method !== 'CASH') {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'ORDER_PAYMENT_CASH_ONLY_TENDER',
           'Only a cash payment can have an amount received',
         );
       }
       const tendered = round2(p.tendered);
       if (tendered < amount) {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'ORDER_PAYMENT_TENDER_SHORT',
           'The amount received cannot be less than the payment',
         );
       }
@@ -192,8 +201,11 @@ export function settlePayments(args: {
       excess = round2(excess - take);
     }
     if (excess > 0) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'ORDER_PAYMENT_EXCEEDS_DUE',
         `Payments exceed the amount due (${balance}) - only cash can be over-tendered`,
+        { balance },
       );
     }
   }
@@ -206,12 +218,19 @@ export function settlePayments(args: {
   const fullyPaid = balanceAfter <= 0;
 
   if (!fullyPaid && !args.allowPartial) {
-    throw new BadRequestException(
+    throw appError(
+      BadRequestException,
+      'ORDER_PAYMENT_SHORT',
       `Payments (${paidNow}) do not cover the total due (${balance})`,
+      { paid: paidNow, balance },
     );
   }
   if (!fullyPaid && paidNow <= 0) {
-    throw new BadRequestException('Enter a payment to record');
+    throw appError(
+      BadRequestException,
+      'ORDER_PAYMENT_REQUIRED',
+      'Enter a payment to record',
+    );
   }
 
   return {
@@ -252,11 +271,18 @@ export function assertManualDiscountAllowed(args: {
       ? entry.value
       : discountPercentOf(args.subtotal, entry.value);
   if (!args.mayExceedCap && percent > args.maxPercent) {
-    throw new BadRequestException(
+    throw appError(
+      BadRequestException,
+      'ORDER_DISCOUNT_NEEDS_MANAGER',
       `Discounts above ${args.maxPercent}% need a manager - this one is ${percent}%`,
+      { max: args.maxPercent, percent },
     );
   }
   if (args.requireReason && !args.reason?.trim()) {
-    throw new BadRequestException('Enter a reason for the discount');
+    throw appError(
+      BadRequestException,
+      'ORDER_DISCOUNT_REASON_REQUIRED',
+      'Enter a reason for the discount',
+    );
   }
 }

@@ -18,8 +18,8 @@ import {
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useApplyUpdate, useUpdateCheck } from "@/hooks/use-updates";
-import { ApiError } from "@/lib/api";
 import { tGlobal, useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage, localizedBackendMessage } from "@/lib/api-error";
 
 // After "Update now" the updater sidecar pulls the new images (the app keeps
 // running meanwhile) and then restarts the backend. Each tick asks the
@@ -87,12 +87,12 @@ export default function UpdatesPage() {
     setApplying(true);
     applyUpdate.mutate(undefined, {
       onSuccess: (result) => {
-        toast.info(result.message);
+        toast.info(localizedBackendMessage(result));
         pollUntilBackUp(() => setApplying(false));
       },
       onError: (err) => {
         setApplying(false);
-        toast.error(err instanceof ApiError ? err.message : t("settings.updates.couldNotStart"));
+        toast.error(apiErrorMessage(err, "settings.updates.couldNotStart"));
       },
     });
   };
