@@ -1,0 +1,4 @@
+.bar{position:fixed;z-index:60;bottom:0;left:0;right:0;margin:auto;max-width:480px;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 8px calc(var(--safe-bot) + 8px);background:var(--brand-dark);border-top:1px solid var(--line)}
+.bar button{border:0;background:none;color:#F9FBF8;font:600 11px inherit;display:grid;justify-items:center;gap:3px;cursor:pointer}
+.bar button.active{color:var(--mint)}
+.icon{position:relative;font-size:21px;line-height:22px}

@@ -27,6 +27,7 @@ import { ApiError } from "@/lib/api";
 import { countryOptions } from "@/lib/countries";
 import { formatCurrency } from "@/lib/format";
 import { fromMinorUnits } from "@/lib/money-units";
+import { useI18n } from "@/lib/i18n/context";
 
 const LIVE_PHRASE = "ENABLE LIVE PAYMENTS";
 const when = (s: string | null) => (s ? new Date(s).toLocaleString() : "Never");
@@ -34,13 +35,14 @@ const SELECT =
   "h-11 w-full rounded-lg border border-input bg-background px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 function CopyButton({ text, label }: { text: string; label: string }) {
+  const { t } = useI18n();
   const [done, setDone] = useState(false);
   return (
     <Button
       type="button"
       size="sm"
       variant="outline"
-      aria-label={`Copy ${label}`}
+      aria-label={`${t("settings.paymentGateways.copy")} ${label}`}
       onClick={() => {
         void navigator.clipboard?.writeText(text).then(() => {
           setDone(true);
@@ -49,7 +51,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
       }}
     >
       <Copy className="mr-1.5 h-3.5 w-3.5" aria-hidden />
-      {done ? "Copied" : "Copy"}
+      {done ? t("settings.paymentGateways.copied") : t("settings.paymentGateways.copy")}
     </Button>
   );
 }
@@ -57,25 +59,27 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 const PILL = "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-sm font-medium";
 /** Words plus an icon, never colour alone. */
 function StatusLine({ p }: { p: GatewayProvider }) {
+  const { t } = useI18n();
   const c = p.connection;
-  if (!p.integrated) return <span className="text-sm text-muted-foreground">Not integrated with OrderRestro yet</span>;
-  if (!c) return <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground"><CircleDashed className="h-4 w-4" aria-hidden />Not set up</span>;
+  if (!p.integrated) return <span className="text-sm text-muted-foreground">{t("settings.paymentGateways.notIntegrated")}</span>;
+  if (!c) return <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground"><CircleDashed className="h-4 w-4" aria-hidden />{t("settings.paymentGateways.notSetUp")}</span>;
   if (c.lastTestOk === false)
-    return <span className={`${PILL} bg-destructive/10 text-destructive`}><ShieldAlert className="h-4 w-4" aria-hidden />Connection problem</span>;
+    return <span className={`${PILL} bg-destructive/10 text-destructive`}><ShieldAlert className="h-4 w-4" aria-hidden />{t("settings.paymentGateways.connectionProblem")}</span>;
   if (!c.enabled)
-    return <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground"><CircleDashed className="h-4 w-4" aria-hidden />Saved, not switched on</span>;
+    return <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground"><CircleDashed className="h-4 w-4" aria-hidden />{t("settings.paymentGateways.savedNotEnabled")}</span>;
   if (c.mode === "TEST")
-    return <span className={`${PILL} bg-warning/10 text-warning`}><FlaskConical className="h-4 w-4" aria-hidden />On in Test mode — no real money moves</span>;
-  return <span className={`${PILL} bg-success/10 text-success`}><Zap className="h-4 w-4" aria-hidden />Live — customers are charged real money</span>;
+    return <span className={`${PILL} bg-warning/10 text-warning`}><FlaskConical className="h-4 w-4" aria-hidden />{t("settings.paymentGateways.testModeStatus")}</span>;
+  return <span className={`${PILL} bg-success/10 text-success`}><Zap className="h-4 w-4" aria-hidden />{t("settings.paymentGateways.liveStatus")}</span>;
 }
 
 function CredentialsForm({ p, country, mode }: { p: GatewayProvider; country: string; mode: GatewayMode }) {
+  const { t } = useI18n();
   const { save, removeCredentials, test } = useGatewayActions();
   const { note, clear, toast } = useNoteToast();
   const [values, setValues] = useState<Record<string, string>>({});
   const c = p.connection;
   const set = new Set(mode === "TEST" ? (c?.testKeys ?? []) : (c?.liveKeys ?? []));
-  const fail = (e: unknown) => toast.error(e instanceof ApiError ? e.message : "Something went wrong");
+  const fail = (e: unknown) => toast.error(e instanceof ApiError ? e.message : t("settings.paymentGateways.somethingWentWrong"));
   const hook = c?.webhookPaths[mode];
   const hookUrl = hook ? `${typeof window === "undefined" ? "" : window.location.origin}${hook}` : null;
 
@@ -85,13 +89,13 @@ function CredentialsForm({ p, country, mode }: { p: GatewayProvider; country: st
       onSubmit={(e) => {
         e.preventDefault();
         const credentials = Object.fromEntries(Object.entries(values).filter(([, v]) => v.trim()));
-        if (!Object.keys(credentials).length) return toast.info("Nothing new to save");
+        if (!Object.keys(credentials).length) return toast.info(t("settings.paymentGateways.nothingNew"));
         save.mutate(
           { provider: p.key, country, mode, credentials },
           {
             onSuccess: () => {
               setValues({});
-              toast.success(`${mode === "TEST" ? "Test" : "Live"} credentials saved`);
+              toast.success(t(mode === "TEST" ? "settings.paymentGateways.testCredentialsSaved" : "settings.paymentGateways.liveCredentialsSaved"));
             },
             onError: fail,
           },
@@ -101,7 +105,7 @@ function CredentialsForm({ p, country, mode }: { p: GatewayProvider; country: st
       {mode === "LIVE" && (
         <p className="flex items-start gap-2 rounded-lg bg-warning/10 px-3 py-2 text-sm text-warning" role="note">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-          These are your Live keys. Payments taken with them are real.
+          {t("settings.paymentGateways.liveKeysWarning")}
         </p>
       )}
       {p.fields.map((f) => {
@@ -110,7 +114,7 @@ function CredentialsForm({ p, country, mode }: { p: GatewayProvider; country: st
           <div key={f.key} className="flex flex-col gap-1.5">
             <Label htmlFor={`${p.key}-${mode}-${f.key}`}>
               {f.label}
-              {f.required ? "" : " (optional)"}
+              {f.required ? "" : t("settings.paymentGateways.optional")}
             </Label>
             <Input
               id={`${p.key}-${mode}-${f.key}`}
@@ -119,13 +123,13 @@ function CredentialsForm({ p, country, mode }: { p: GatewayProvider; country: st
               autoComplete="off"
               spellCheck={false}
               value={values[f.key] ?? ""}
-              placeholder={isSet ? (f.secret ? "Saved — leave blank to keep" : "Saved — type to replace") : ""}
+              placeholder={isSet ? t(f.secret ? "settings.paymentGateways.savedKeep" : "settings.paymentGateways.savedReplace") : ""}
               onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
             />
             {f.help && <p className="text-xs text-muted-foreground">{f.help}</p>}
             {isSet && (
               <p className="inline-flex items-center gap-1 text-xs text-success">
-                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> Saved
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> {t("settings.paymentGateways.saved")}
               </p>
             )}
           </div>
@@ -134,14 +138,13 @@ function CredentialsForm({ p, country, mode }: { p: GatewayProvider; country: st
 
       {hookUrl && (
         <div className="flex flex-col gap-1.5 rounded-lg border border-border bg-secondary/40 p-3 text-xs">
-          <p className="font-medium text-foreground">{mode === "TEST" ? "Test" : "Live"} webhook URL</p>
+          <p className="font-medium text-foreground">{t(mode === "TEST" ? "settings.paymentGateways.testWebhook" : "settings.paymentGateways.liveWebhook")}</p>
           <p className="text-muted-foreground">
-            Add this in {p.name}&apos;s dashboard under webhooks for your {mode === "TEST" ? "test" : "live"} account. It must be reachable from the
-            internet (a Cloudflare Tunnel works). Test and Live use different URLs so they never mix.
+            {t("settings.paymentGateways.webhookInstructions", { name: p.name, mode: mode === "TEST" ? "test" : "live" })}
           </p>
           <div className="flex items-center gap-2">
             <code className="min-w-0 flex-1 break-all rounded bg-background px-2 py-1 text-foreground">{hookUrl}</code>
-            <CopyButton text={hookUrl} label="webhook URL" />
+            <CopyButton text={hookUrl} label={t("settings.paymentGateways.webhookUrl")} />
           </div>
         </div>
       )}
@@ -149,7 +152,7 @@ function CredentialsForm({ p, country, mode }: { p: GatewayProvider; country: st
       <StatusNote note={note} onClear={clear} />
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" disabled={save.isPending}>{save.isPending ? "Saving…" : "Save credentials"}</Button>
+        <Button type="submit" disabled={save.isPending}>{save.isPending ? t("settings.paymentGateways.saving") : t("settings.paymentGateways.saveCredentials")}</Button>
         {c && (mode === "TEST" ? c.testKeys.length > 0 : c.liveKeys.length > 0) && (
           <>
             <Button
@@ -163,7 +166,7 @@ function CredentialsForm({ p, country, mode }: { p: GatewayProvider; country: st
                 )
               }
             >
-              {test.isPending ? "Checking…" : "Test connection"}
+              {test.isPending ? t("settings.paymentGateways.checking") : t("settings.paymentGateways.testConnection")}
             </Button>
             <Button
               type="button"
@@ -171,12 +174,12 @@ function CredentialsForm({ p, country, mode }: { p: GatewayProvider; country: st
               className="text-destructive"
               disabled={removeCredentials.isPending}
               onClick={() => {
-                if (window.confirm(`Delete the saved ${mode === "TEST" ? "Test" : "Live"} credentials for ${p.name}?`)) {
-                  removeCredentials.mutate({ provider: p.key, mode }, { onSuccess: () => toast.success("Credentials deleted"), onError: fail });
+                if (window.confirm(t("settings.paymentGateways.deleteCredentialsConfirm", { mode: mode === "TEST" ? "Test" : "Live", name: p.name }))) {
+                  removeCredentials.mutate({ provider: p.key, mode }, { onSuccess: () => toast.success(t("settings.paymentGateways.credentialsDeleted")), onError: fail });
                 }
               }}
             >
-              Delete credentials
+              {t("settings.paymentGateways.deleteCredentials")}
             </Button>
           </>
         )}
@@ -191,6 +194,7 @@ function CredentialsForm({ p, country, mode }: { p: GatewayProvider; country: st
 }
 
 function LiveDialog({ p, open, onClose }: { p: GatewayProvider; open: boolean; onClose: () => void }) {
+  const { t } = useI18n();
   const { setMode } = useGatewayActions();
   const [text, setText] = useState("");
   const [err, setErr] = useState<string | null>(null);
@@ -198,21 +202,21 @@ function LiveDialog({ p, open, onClose }: { p: GatewayProvider; open: boolean; o
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Switch {p.name} to Live mode?</DialogTitle>
+          <DialogTitle>{t("settings.paymentGateways.switchLiveTitle", { name: p.name })}</DialogTitle>
         </DialogHeader>
         <div className="flex flex-col gap-3 text-sm">
           <dl className="grid gap-2 rounded-lg border border-border bg-secondary/40 p-3">
-            <div><dt className="font-medium text-foreground">What changes</dt><dd className="text-muted-foreground">New payment links use your Live {p.name} account. Customers are charged real money, and a paid link closes the bill.</dd></div>
-            <div><dt className="font-medium text-foreground">What stays the same</dt><dd className="text-muted-foreground">Your Test credentials, past test payments and every bill already paid.</dd></div>
-            <div><dt className="font-medium text-foreground">Can I undo it?</dt><dd className="text-muted-foreground">Yes. Switch back to Test mode at any time. Money already collected is not reversed; refund it from the order.</dd></div>
-            <div><dt className="font-medium text-foreground">Before switching</dt><dd className="text-muted-foreground">We check that {p.name} accepts your Live credentials. If it does not, nothing changes.</dd></div>
+            <div><dt className="font-medium text-foreground">{t("settings.paymentGateways.whatChanges")}</dt><dd className="text-muted-foreground">{t("settings.paymentGateways.liveChanges", { name: p.name })}</dd></div>
+            <div><dt className="font-medium text-foreground">{t("settings.paymentGateways.whatStays")}</dt><dd className="text-muted-foreground">{t("settings.paymentGateways.staysSame")}</dd></div>
+            <div><dt className="font-medium text-foreground">{t("settings.paymentGateways.undo")}</dt><dd className="text-muted-foreground">{t("settings.paymentGateways.undoAnswer")}</dd></div>
+            <div><dt className="font-medium text-foreground">{t("settings.paymentGateways.beforeSwitching")}</dt><dd className="text-muted-foreground">{t("settings.paymentGateways.beforeSwitchingAnswer", { name: p.name })}</dd></div>
           </dl>
-          <Label htmlFor="live-confirm">Type {LIVE_PHRASE} to confirm</Label>
+          <Label htmlFor="live-confirm">{t("settings.paymentGateways.typeConfirm", { phrase: LIVE_PHRASE })}</Label>
           <Input id="live-confirm" value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" />
           {err && <p className="text-destructive" role="alert">{err}</p>}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Stay in Test mode</Button>
+          <Button variant="outline" onClick={onClose}>{t("settings.paymentGateways.stayTest")}</Button>
           <Button
             disabled={text !== LIVE_PHRASE || setMode.isPending}
             onClick={() =>
@@ -222,7 +226,7 @@ function LiveDialog({ p, open, onClose }: { p: GatewayProvider; open: boolean; o
               )
             }
           >
-            {setMode.isPending ? "Checking credentials…" : "Switch to Live mode"}
+            {setMode.isPending ? t("settings.paymentGateways.checkingCredentials") : t("settings.paymentGateways.switchLive")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -231,12 +235,13 @@ function LiveDialog({ p, open, onClose }: { p: GatewayProvider; open: boolean; o
 }
 
 function ProviderSetup({ p, country, open, onToggle }: { p: GatewayProvider; country: string; open: boolean; onToggle: () => void }) {
+  const { t } = useI18n();
   const { setEnabled, setMode, removeConnection, removeCustom } = useGatewayActions();
   const { note, clear, toast } = useNoteToast();
   const c = p.connection;
   const [tab, setTab] = useState<GatewayMode>("TEST");
   const [liveOpen, setLiveOpen] = useState(false);
-  const fail = (e: unknown) => toast.error(e instanceof ApiError ? e.message : "Something went wrong");
+  const fail = (e: unknown) => toast.error(e instanceof ApiError ? e.message : t("settings.paymentGateways.somethingWrong"));
 
   return (
     <Card className="flex flex-col gap-4 p-5">
@@ -248,7 +253,7 @@ function ProviderSetup({ p, country, open, onToggle }: { p: GatewayProvider; cou
         <div className="flex shrink-0 flex-wrap items-center gap-3">
         {c && (
           <div className="flex items-center gap-2">
-            <Label htmlFor={`en-${p.key}`} className="text-xs text-muted-foreground">Accept online payments</Label>
+            <Label htmlFor={`en-${p.key}`} className="text-xs text-muted-foreground">{t("settings.paymentGateways.acceptOnline")}</Label>
             <Switch
               id={`en-${p.key}`}
               checked={c.enabled}
@@ -258,7 +263,7 @@ function ProviderSetup({ p, country, open, onToggle }: { p: GatewayProvider; cou
           </div>
         )}
         <Button size="sm" variant={open || !p.integrated ? "outline" : "default"} aria-expanded={open} onClick={onToggle}>
-          {open ? "Close" : c ? "Manage" : p.integrated ? "Set up" : "Details"}
+          {open ? t("settings.paymentGateways.close") : c ? t("settings.paymentGateways.manage") : p.integrated ? t("settings.paymentGateways.setUp") : t("settings.paymentGateways.details")}
         </Button>
         </div>
       </div>
@@ -267,23 +272,23 @@ function ProviderSetup({ p, country, open, onToggle }: { p: GatewayProvider; cou
 
       {!open ? null : !p.integrated ? (
         <p className="rounded-lg bg-secondary/60 px-3 py-2 text-sm text-muted-foreground">
-          OrderRestro cannot take payments through {p.name} yet, so no credentials are collected for it. {p.custom ? "This is a provider you added." : ""}
+          {t("settings.paymentGateways.cannotTakePayments", { name: p.name })} {p.custom ? t("settings.paymentGateways.customAdded") : ""}
         </p>
       ) : (
         <>
           <div className="flex flex-col gap-1 text-sm text-muted-foreground">
-            <p>How it works: {p.integration}. The customer pays on the provider&apos;s own page; card details never touch OrderRestro.</p>
+            <p>{t("settings.paymentGateways.howWorks", { integration: p.integration })}</p>
             {p.limitations.map((l) => (
               <p key={l}>• {l}</p>
             ))}
           </div>
 
           <Tabs value={tab} onValueChange={(v) => setTab(v as GatewayMode)}>
-            <TabsList aria-label="Credential mode" className="w-full">
+            <TabsList aria-label={t("settings.paymentGateways.credentialMode")} className="w-full">
               {(["TEST", "LIVE"] as const).map((m) => (
                 <TabsTrigger key={m} value={m} className="min-h-11 flex-1">
-                  {m === "TEST" ? "Test credentials" : "Live credentials"}
-                  {c?.mode === m && <Badge className="ml-2" variant="secondary">in use</Badge>}
+              {m === "TEST" ? t("settings.paymentGateways.testCredentials") : t("settings.paymentGateways.liveCredentials")}
+                  {c?.mode === m && <Badge className="ml-2" variant="secondary">{t("settings.paymentGateways.inUse")}</Badge>}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -293,19 +298,19 @@ function ProviderSetup({ p, country, open, onToggle }: { p: GatewayProvider; cou
 
           {c && (
             <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
-              <p className="text-sm font-medium text-foreground">Mode for customer payments</p>
+              <p className="text-sm font-medium text-foreground">{t("settings.paymentGateways.paymentMode")}</p>
               {c.mode === "TEST" ? (
                 <>
                   <p className="text-sm text-muted-foreground">
-                    <strong>Test mode.</strong> Uses your Test credentials. A test payment proves the setup works but moves no real money and does <em>not</em> mark the bill as paid.
+                    <strong>{t("settings.paymentGateways.testMode")}</strong> {t("settings.paymentGateways.testModeDescription")}
                   </p>
-                  <div><Button size="sm" variant="outline" disabled={!c.liveComplete} onClick={() => setLiveOpen(true)}>Switch to Live…</Button>
-                    {!c.liveComplete && <span className="ml-2 text-xs text-muted-foreground">Save all Live credentials first.</span>}</div>
+                  <div><Button size="sm" variant="outline" disabled={!c.liveComplete} onClick={() => setLiveOpen(true)}>{t("settings.paymentGateways.switchLiveEllipsis")}</Button>
+                    {!c.liveComplete && <span className="ml-2 text-xs text-muted-foreground">{t("settings.paymentGateways.saveLiveFirst")}</span>}</div>
                 </>
               ) : (
                 <>
-                  <p className="text-sm text-muted-foreground"><strong>Live mode</strong> since {when(c.liveConfirmedAt)}. Real money is charged and a paid link settles the bill.</p>
-                  <div><Button size="sm" variant="outline" disabled={setMode.isPending} onClick={() => setMode.mutate({ provider: p.key, mode: "TEST" }, { onError: fail })}>Back to Test mode</Button></div>
+                  <p className="text-sm text-muted-foreground">{t("settings.paymentGateways.liveModeSince", { date: when(c.liveConfirmedAt) })}</p>
+                  <div><Button size="sm" variant="outline" disabled={setMode.isPending} onClick={() => setMode.mutate({ provider: p.key, mode: "TEST" }, { onError: fail })}>{t("settings.paymentGateways.backTest")}</Button></div>
                 </>
               )}
             </div>
@@ -319,17 +324,17 @@ function ProviderSetup({ p, country, open, onToggle }: { p: GatewayProvider; cou
       {open && (
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <a className="inline-flex items-center gap-1 font-medium underline underline-offset-2" href={p.docsUrl} target="_blank" rel="noopener noreferrer">
-          {p.name} setup documentation <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+          {t("settings.paymentGateways.setupDocumentation", { name: p.name })} <ExternalLink className="h-3.5 w-3.5" aria-hidden />
         </a>
         {c && (
           <Button size="sm" variant="ghost" className="text-destructive" disabled={removeConnection.isPending}
-            onClick={() => window.confirm(`Remove ${p.name} and delete all its saved credentials?`) && removeConnection.mutate(p.key, { onError: fail })}>
-            Remove gateway
+            onClick={() => window.confirm(t("settings.paymentGateways.removeGatewayConfirm", { name: p.name })) && removeConnection.mutate(p.key, { onError: fail })}>
+            {t("settings.paymentGateways.removeGateway")}
           </Button>
         )}
         {p.custom && (
           <Button size="sm" variant="ghost" className="text-destructive" onClick={() => removeCustom.mutate(p.key, { onError: fail })}>
-            Delete this custom entry
+            {t("settings.paymentGateways.deleteCustom")}
           </Button>
         )}
       </div>
@@ -339,6 +344,7 @@ function ProviderSetup({ p, country, open, onToggle }: { p: GatewayProvider; cou
 }
 
 function CustomProviderDialog({ country, open, onClose, adapters }: { country: string; open: boolean; onClose: () => void; adapters: { key: string; name: string }[] }) {
+  const { t } = useI18n();
   const { saveCustom } = useGatewayActions();
   const [name, setName] = useState("");
   const [docsUrl, setDocsUrl] = useState("");
@@ -347,7 +353,7 @@ function CustomProviderDialog({ country, open, onClose, adapters }: { country: s
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
-        <DialogHeader><DialogTitle>Add a custom provider</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{t("settings.paymentGateways.addCustom")}</DialogTitle></DialogHeader>
         <form
           className="flex flex-col gap-3"
           onSubmit={(e) => {
@@ -355,26 +361,26 @@ function CustomProviderDialog({ country, open, onClose, adapters }: { country: s
             const key = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
             saveCustom.mutate(
               { key: `custom-${key}`, name, countries: [country], docsUrl, adapter: adapter || null },
-              { onSuccess: () => { setName(""); setDocsUrl(""); setAdapter(""); onClose(); }, onError: (e2) => setErr(e2 instanceof ApiError ? e2.message : "Failed") },
+            { onSuccess: () => { setName(""); setDocsUrl(""); setAdapter(""); onClose(); }, onError: (e2) => setErr(e2 instanceof ApiError ? e2.message : t("settings.paymentGateways.failed")) },
             );
           }}
         >
           <p className="text-sm text-muted-foreground">
-            Adds a provider to this country&apos;s list. It can only take payments if you pick one of the integrations OrderRestro already has; otherwise it is kept as a reference with a link to its documentation.
+            {t("settings.paymentGateways.customDescription")}
           </p>
-          <Label htmlFor="cp-name">Provider name</Label>
+          <Label htmlFor="cp-name">{t("settings.paymentGateways.providerName")}</Label>
           <Input id="cp-name" value={name} onChange={(e) => setName(e.target.value)} required minLength={2} />
-          <Label htmlFor="cp-docs">Documentation link (https://)</Label>
+          <Label htmlFor="cp-docs">{t("settings.paymentGateways.documentationLink")}</Label>
           <Input id="cp-docs" type="url" value={docsUrl} onChange={(e) => setDocsUrl(e.target.value)} required />
-          <Label htmlFor="cp-adapter">Use an existing integration</Label>
+          <Label htmlFor="cp-adapter">{t("settings.paymentGateways.existingIntegration")}</Label>
           <select id="cp-adapter" className={SELECT} value={adapter} onChange={(e) => setAdapter(e.target.value)}>
-            <option value="">None — reference only</option>
+            <option value="">{t("settings.paymentGateways.noneReference")}</option>
             {adapters.map((a) => <option key={a.key} value={a.key}>{a.name}</option>)}
           </select>
           {err && <p className="text-sm text-destructive" role="alert">{err}</p>}
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
-            <Button type="submit" disabled={saveCustom.isPending}>Add provider</Button>
+          <Button type="button" variant="outline" onClick={onClose}>{t("settings.paymentGateways.cancel")}</Button>
+          <Button type="submit" disabled={saveCustom.isPending}>{t("settings.paymentGateways.addProvider")}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -382,15 +388,8 @@ function CustomProviderDialog({ country, open, onClose, adapters }: { country: s
   );
 }
 
-const PAY_LABEL: Record<string, string> = {
-  NEEDS_REVIEW: "Needs review",
-  SUCCEEDED: "Paid",
-  CREATED: "Waiting for customer",
-  EXPIRED: "Link expired",
-  FAILED: "Could not create link",
-};
-
 function PaymentRow({ r }: { r: GatewayPaymentRow }) {
+  const { t } = useI18n();
   const attention = r.status === "NEEDS_REVIEW";
   return (
     <li className="flex flex-col gap-1 py-3">
@@ -399,11 +398,11 @@ function PaymentRow({ r }: { r: GatewayPaymentRow }) {
         <span className={`${PILL} ${attention ? "bg-destructive/10 text-destructive" : r.status === "SUCCEEDED" ? "bg-success/10 text-success" : "bg-secondary text-muted-foreground"}`}>
           {attention && <AlertTriangle className="h-3.5 w-3.5" aria-hidden />}
           {r.status === "SUCCEEDED" && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />}
-          {PAY_LABEL[r.status]}
+          {t(`settings.paymentGateways.payStatus.${({ NEEDS_REVIEW: "needsReview", SUCCEEDED: "paid", CREATED: "waitingCustomer", EXPIRED: "linkExpired", FAILED: "couldNotCreateLink" } as Record<string, string>)[r.status] ?? "couldNotCreateLink"}`)}
         </span>
       </div>
       <p className="text-xs text-muted-foreground">
-        {r.provider} · {r.mode === "TEST" ? "Test payment, no real money" : "Live payment"} · <time dateTime={r.createdAt}>{new Date(r.createdAt).toLocaleString()}</time>
+        {r.provider} · {r.mode === "TEST" ? t("settings.paymentGateways.testPayment") : t("settings.paymentGateways.livePayment")} · <time dateTime={r.createdAt}>{new Date(r.createdAt).toLocaleString()}</time>
       </p>
       {r.note && <p className={`text-sm ${attention ? "text-foreground" : "text-muted-foreground"}`}>{r.note}</p>}
     </li>
@@ -412,22 +411,23 @@ function PaymentRow({ r }: { r: GatewayPaymentRow }) {
 
 /** What needs a person comes first; the history sits below it. */
 function RecentPayments() {
+  const { t } = useI18n();
   const q = useRecentGatewayPayments();
   const rq = useRefundsToReview();
   const badRefunds = rq.data ?? [];
   if (q.isLoading) return <Skeleton className="h-24 w-full" />;
-  if (q.isError) return <p className="text-sm text-destructive" role="alert">Could not load recent payments. Try again shortly.</p>;
+  if (q.isError) return <p className="text-sm text-destructive" role="alert">{t("settings.paymentGateways.couldNotLoad")}</p>;
   const rows = q.data ?? [];
   const review = rows.filter((r) => r.status === "NEEDS_REVIEW");
   return (
     <>
       {badRefunds.length > 0 && (
-        <Card className="flex flex-col gap-2 border-destructive/40 p-5" role="region" aria-label="Refunds needing review">
+        <Card className="flex flex-col gap-2 border-destructive/40 p-5" role="region" aria-label={t("settings.paymentGateways.refundsNeedingReview")}>
           <h2 className="flex items-center gap-2 text-[18px] font-medium text-foreground">
-            <AlertTriangle className="h-5 w-5 text-destructive" aria-hidden /> {badRefunds.length} refund{badRefunds.length > 1 ? "s" : ""} need{badRefunds.length > 1 ? "" : "s"} review
+            <AlertTriangle className="h-5 w-5 text-destructive" aria-hidden /> {t(`settings.paymentGateways.refundsCount.${badRefunds.length === 1 ? "one" : "other"}`, { count: badRefunds.length })}
           </h2>
           <p className="text-sm text-muted-foreground">
-            Check each one in the provider dashboard before trying again. Refunding twice returns the customer&apos;s money twice.
+            {t("settings.paymentGateways.refundReviewHelp")}
           </p>
           <ul className="divide-y divide-border text-sm">
             {badRefunds.map((r) => (
@@ -440,21 +440,21 @@ function RecentPayments() {
         </Card>
       )}
       {review.length > 0 && (
-        <Card className="flex flex-col gap-2 border-destructive/40 p-5" role="region" aria-label="Payments needing review">
+        <Card className="flex flex-col gap-2 border-destructive/40 p-5" role="region" aria-label={t("settings.paymentGateways.paymentsNeedingReview")}>
           <h2 className="flex items-center gap-2 text-[18px] font-medium text-foreground">
-            <AlertTriangle className="h-5 w-5 text-destructive" aria-hidden /> {review.length} payment{review.length > 1 ? "s" : ""} need{review.length > 1 ? "" : "s"} review
+            <AlertTriangle className="h-5 w-5 text-destructive" aria-hidden /> {t(`settings.paymentGateways.paymentsCount.${review.length === 1 ? "one" : "other"}`, { count: review.length })}
           </h2>
           <p className="text-sm text-muted-foreground">
-            Money reached the gateway but the bill could not be closed, or the amount did not match. Nothing was applied automatically. Check it in the provider dashboard, then settle or refund the order.
+            {t("settings.paymentGateways.paymentReviewHelp")}
           </p>
           <ul className="divide-y divide-border">{review.map((r) => <PaymentRow key={r.id} r={r} />)}</ul>
         </Card>
       )}
       <Card className="flex flex-col gap-1 p-5">
-        <h2 className="text-[18px] font-medium text-foreground">Recent online payments</h2>
+        <h2 className="text-[18px] font-medium text-foreground">{t("settings.paymentGateways.recentPayments")}</h2>
         {rows.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No online payments yet. When a cashier creates a payment link from the POS checkout, it appears here with its status and whether it was a test.
+            {t("settings.paymentGateways.noPayments")}
           </p>
         ) : (
           <ul className="divide-y divide-border">{rows.map((r) => <PaymentRow key={r.id} r={r} />)}</ul>
@@ -465,6 +465,7 @@ function RecentPayments() {
 }
 
 export default function PaymentGatewaysPage() {
+  const { t } = useI18n();
   const conns = useGatewayConnections();
   const saved = conns.data?.[0]?.country ?? "";
   const [picked, setPicked] = useState<string | null>(null);
@@ -478,42 +479,41 @@ export default function PaymentGatewaysPage() {
     <div className="flex flex-col gap-5">
       <SettingsTabs />
       <header className="flex flex-col gap-1">
-        <h1 className="text-[24px] font-semibold text-foreground">Payment gateways</h1>
-        <p className="text-sm text-muted-foreground">Take card, UPI and wallet payments online. Customers pay on the provider&apos;s own secure page.</p>
+        <h1 className="text-[24px] font-semibold text-foreground">{t("settings.paymentGateways.title")}</h1>
+        <p className="text-sm text-muted-foreground">{t("settings.paymentGateways.subtitle")}</p>
       </header>
 
       <Card className="flex flex-col gap-3 p-5">
-        <h2 className="text-[18px] font-medium text-foreground">1. Where is your business based?</h2>
-        <Label htmlFor="gw-country" className="sr-only">Business country</Label>
+        <h2 className="text-[18px] font-medium text-foreground">{t("settings.paymentGateways.businessLocation")}</h2>
+        <Label htmlFor="gw-country" className="sr-only">{t("settings.paymentGateways.businessCountry")}</Label>
         <select id="gw-country" className={SELECT} value={country} onChange={(e) => setPicked(e.target.value)}>
-          <option value="" disabled>Choose a country…</option>
+          <option value="" disabled>{t("settings.paymentGateways.chooseCountry")}</option>
           {options.map((o) => <option key={o.code} value={o.code}>{o.name}</option>)}
         </select>
         <p className="text-xs text-muted-foreground">
-          This only filters the list below. It does not decide where you may open an account: provider availability, merchant approval, payment methods and
-          settlement depend on the provider&apos;s current rules and your merchant account.
+          {t("settings.paymentGateways.countryHelp")}
         </p>
       </Card>
 
       {country && (
         <section className="flex flex-col gap-3" aria-labelledby="gw-choose">
-          <h2 id="gw-choose" className="text-[18px] font-medium text-foreground">2. Choose a gateway</h2>
+          <h2 id="gw-choose" className="text-[18px] font-medium text-foreground">{t("settings.paymentGateways.chooseGateway")}</h2>
           {catalog.isLoading && <Skeleton className="h-32 w-full" />}
           {catalog.data && (
             <>
               <p className="text-xs text-muted-foreground">
-                Listed in no particular order; integrated gateways come first. Availability checked from public sources on {catalog.data.researchedAt}.
+                {t("settings.paymentGateways.listingInfo", { date: catalog.data.researchedAt })}
               </p>
               {catalog.data.providers.length === 0 && (
                 <p className="rounded-lg bg-secondary/60 px-3 py-2 text-sm text-muted-foreground">
-                  No gateways are listed for this country yet. You can add one as a custom provider.
+                  {t("settings.paymentGateways.noGateways")}
                 </p>
               )}
               {catalog.data.providers.map((p) => (
                 <ProviderSetup key={p.key} p={p} country={country} open={openKey === p.key} onToggle={() => setOpenKey(openKey === p.key ? null : p.key)} />
               ))}
               <div>
-                <Button variant="outline" onClick={() => setCustomOpen(true)}>Custom provider…</Button>
+                <Button variant="outline" onClick={() => setCustomOpen(true)}>{t("settings.paymentGateways.customProvider")}</Button>
               </div>
               <CustomProviderDialog
                 country={country}

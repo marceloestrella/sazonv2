@@ -1,0 +1,6 @@
+{
+  "ui.dialog.close": "Close",
+  "ui.statusNote.dismiss": "Dismiss message",
+  "ui.passwordInput.hidePassword": "Hide password",
+  "ui.passwordInput.showPassword": "Show password"
+}

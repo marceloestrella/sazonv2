@@ -42,6 +42,8 @@ export interface BranchSettings {
   taxMode: TaxMode;
   taxLabel: string | null;
   taxId: string | null;
+  wifiSsid: string | null;
+  wifiPassword: string | null;
   autoConfirmOrders: boolean;
   autoConfirmReservations: boolean;
   kioskToken: string | null;

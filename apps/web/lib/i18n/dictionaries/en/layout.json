@@ -1,0 +1,27 @@
+{
+  "layout.appShell.navigation": "Navigation",
+  "layout.appShell.openNavigation": "Open navigation",
+  "layout.brandFooter.contactSupport": "Contact support",
+  "layout.deleteAccount.cancel": "Cancel",
+  "layout.deleteAccount.connectionError": "Could not delete the account. Check your connection and try again.",
+  "layout.deleteAccount.description": "Your name, phone number, email and login are erased and you are signed out everywhere. Orders and bills you handled stay in the restaurant's records, without your name. This cannot be undone.",
+  "layout.deleteAccount.passwordLabel": "Enter your password to confirm",
+  "layout.deleteAccount.title": "Delete my account",
+  "layout.mobileBottomNav.more": "More",
+  "layout.mobileBottomNav.primary": "Primary"
+  ,"layout.userMenu.toggleTheme": "Toggle theme"
+  ,"layout.userMenu.signOut": "Sign out"
+  ,"layout.userMenu.changeServer": "Change server"
+  ,"layout.userMenu.deleteAccount": "Delete my account"
+  ,"layout.notificationBell.title": "Notifications"
+  ,"layout.notificationBell.unreadLabel": "Notifications, {count} unread"
+  ,"layout.notificationBell.muteSound": "Mute notification sound on this device"
+  ,"layout.notificationBell.unmuteSound": "Unmute notification sound on this device"
+  ,"layout.notificationBell.markAllRead": "Mark all notifications read"
+  ,"layout.notificationBell.emptyTitle": "No notifications yet"
+  ,"layout.notificationBell.emptyDescription": "New orders and ready tickets will show up here."
+  ,"layout.notificationBell.justNow": "just now"
+  ,"layout.notificationBell.minutesAgo": "{count}m ago"
+  ,"layout.notificationBell.hoursAgo": "{count}h ago"
+  ,"layout.notificationBell.daysAgo": "{count}d ago"
+}

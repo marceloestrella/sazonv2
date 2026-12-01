@@ -26,6 +26,7 @@ import {
 } from "@/hooks/use-dashboard";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/context";
 
 const ONLINE_ORDER_TYPES = new Set(["QR_ORDER", "KIOSK"]);
 
@@ -48,12 +49,13 @@ function StatCard({
   size?: "hero" | "default" | "compact";
   className?: string;
 }) {
+  const { t, locale } = useI18n();
   const hero = size === "hero";
   const compact = size === "compact";
   return (
     <Link
       href={href}
-      aria-label={`${label}: ${value}. Open details`}
+      aria-label={t("dashboard.home.openDetails", { label, value })}
       className={cn(
         "group block rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
         className,
@@ -108,10 +110,11 @@ function TableStatusRow({
   dotClass: string;
   href: string;
 }) {
+  const { t } = useI18n();
   return (
     <Link
       href={href}
-      aria-label={`${label}: ${count}. Open`}
+      aria-label={t("dashboard.home.open", { label, count })}
       className="-mx-2 flex items-center justify-between rounded-lg px-2 py-1.5 text-sm outline-none transition hover:bg-secondary focus-visible:ring-2 focus-visible:ring-primary"
     >
       <div className="flex items-center gap-2">
@@ -124,6 +127,7 @@ function TableStatusRow({
 }
 
 export default function DashboardPage() {
+  const { t, locale } = useI18n();
   const { branchId } = useBranch();
   const { data, isLoading } = useDashboardSummary(branchId);
   const { data: prefsData } = useDashboardPrefs();
@@ -135,9 +139,10 @@ export default function DashboardPage() {
   const { data: me } = useCurrentUser();
   const [now] = useState(() => new Date());
   const hour = now.getHours();
-  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const greeting = hour < 12 ? t("dashboard.home.goodMorning") : hour < 17 ? t("dashboard.home.goodAfternoon") : t("dashboard.home.goodEvening");
   const firstName = (me?.user?.name ?? "").trim().split(/\s+/)[0];
-  const today = now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  const dateLocale = locale === "es" ? "es-MX" : locale === "fr" ? "fr-FR" : "en-US";
+  const today = now.toLocaleDateString(dateLocale, { weekday: "long", day: "numeric", month: "long" });
 
   // Layout only: where a widget sits and whether it shows. CSS `order` keeps
   // the existing markup in place, and a hidden widget is simply not displayed.
@@ -167,7 +172,7 @@ export default function DashboardPage() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success/60 motion-reduce:animate-none" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
             </span>
-            Live · {today}
+            {t("dashboard.home.liveDate", { date: today })}
           </p>
         </div>
         <Button
@@ -177,7 +182,7 @@ export default function DashboardPage() {
           onClick={() => setCustomizing((v) => !v)}
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
-          Customize
+          {t("dashboard.home.customize")}
         </Button>
       </div>
 
@@ -213,7 +218,7 @@ export default function DashboardPage() {
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5 [&>a:last-child:nth-child(odd)]:col-span-2 xl:[&>a:last-child:nth-child(odd)]:col-span-1">
           <StatCard
-            label="Today's Revenue"
+            label={t("dashboard.home.todayRevenue")}
             value={formatCurrency(data.todayRevenue)}
             icon={Wallet}
             accent="success"
@@ -222,19 +227,19 @@ export default function DashboardPage() {
             className="col-span-2 xl:col-span-2"
           />
           <StatCard
-            label="Today's Orders"
+            label={t("dashboard.home.todayOrders")}
             value={String(data.todayOrders)}
             icon={ReceiptText}
             href="/orders?tab=history"
           />
           <StatCard
-            label="Occupied Tables"
+            label={t("dashboard.home.occupiedTables")}
             value={String(data.tables.occupied)}
             icon={ClipboardList}
             href="/tables"
           />
           <StatCard
-            label="Kitchen Queue"
+            label={t("dashboard.home.kitchenQueue")}
             value={String(
               data.kitchenQueue.new + data.kitchenQueue.accepted + data.kitchenQueue.preparing,
             )}
@@ -251,7 +256,7 @@ export default function DashboardPage() {
         <div {...slot("top", "attention", "grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5 [&>a:last-child:nth-child(odd)]:col-span-2 xl:[&>a:last-child:nth-child(odd)]:col-span-1")}>
           <StatCard
             size="compact"
-            label="Pending payments"
+            label={t("dashboard.home.pendingPayments")}
             value={
               data.pendingPayments.count === 0
                 ? "0"
@@ -264,7 +269,7 @@ export default function DashboardPage() {
           {data.lowStock !== null && (
             <StatCard
             size="compact"
-              label="Low stock"
+              label={t("dashboard.home.lowStock")}
               value={String(data.lowStock)}
               icon={AlertTriangle}
               accent={data.lowStock > 0 ? "warning" : undefined}
@@ -272,15 +277,15 @@ export default function DashboardPage() {
             />
           )}
           {data.customers !== null && (
-            <StatCard size="compact" label="Customers" value={String(data.customers)} icon={Users} href="/customers" />
+            <StatCard size="compact" label={t("dashboard.home.customers")} value={String(data.customers)} icon={Users} href="/customers" />
           )}
           {data.employees !== null && (
-            <StatCard size="compact" label="Team members" value={String(data.employees)} icon={UserRound} href="/team" />
+            <StatCard size="compact" label={t("dashboard.home.teamMembers")} value={String(data.employees)} icon={UserRound} href="/team" />
           )}
           {data.unpaidPayrollRuns !== null && (
             <StatCard
             size="compact"
-              label="Payroll to pay"
+              label={t("dashboard.home.payrollToPay")}
               value={String(data.unpaidPayrollRuns)}
               icon={Wallet}
               accent={data.unpaidPayrollRuns > 0 ? "warning" : undefined}
@@ -292,24 +297,24 @@ export default function DashboardPage() {
 
       <div {...slot("top", "charts", "grid grid-cols-1 items-start gap-4 lg:grid-cols-2")}>
         <TrendChart
-          title={`Revenue — last ${prefs.trendDays} days`}
+          title={t("dashboard.home.revenueLastDays", { days: prefs.trendDays })}
           icon={TrendingUp}
           data={trends?.revenue ?? []}
           valueKey="amount"
           color="var(--success)"
           valueFormatter={(v) => formatCurrency(v)}
           isLoading={trendsLoading}
-          emptyMessage={`No paid orders in the last ${prefs.trendDays} days yet.`}
+          emptyMessage={t("dashboard.home.noPaidOrdersYet", { days: prefs.trendDays })}
         />
         <TrendChart
-          title={`Food waste cost — last ${prefs.trendDays} days`}
+          title={t("dashboard.home.foodWasteLastDays", { days: prefs.trendDays })}
           icon={Trash2}
           data={trends?.waste ?? []}
           valueKey="cost"
           color="var(--warning)"
           valueFormatter={(v) => formatCurrency(v)}
           isLoading={trendsLoading}
-          emptyMessage={`No waste logged in the last ${prefs.trendDays} days — nice.`}
+          emptyMessage={t("dashboard.home.noWasteLogged", { days: prefs.trendDays })}
         />
       </div>
 
@@ -318,10 +323,10 @@ export default function DashboardPage() {
           <h2 className="mb-3 text-[18px] font-medium text-foreground">Tables</h2>
           {data && (
             <>
-              <TableStatusRow label="Available" count={data.tables.available} dotClass="bg-success" href="/tables" />
-              <TableStatusRow label="Occupied" count={data.tables.occupied} dotClass="bg-primary" href="/tables" />
-              <TableStatusRow label="Reserved" count={data.tables.reserved} dotClass="bg-warning" href="/tables" />
-              <TableStatusRow label="Cleaning" count={data.tables.cleaning} dotClass="bg-muted-foreground" href="/tables" />
+              <TableStatusRow label={t("dashboard.home.available")} count={data.tables.available} dotClass="bg-success" href="/tables" />
+              <TableStatusRow label={t("dashboard.home.occupied")} count={data.tables.occupied} dotClass="bg-primary" href="/tables" />
+              <TableStatusRow label={t("dashboard.home.reserved")} count={data.tables.reserved} dotClass="bg-warning" href="/tables" />
+              <TableStatusRow label={t("dashboard.home.cleaning")} count={data.tables.cleaning} dotClass="bg-muted-foreground" href="/tables" />
             </>
           )}
         </Card>
@@ -329,14 +334,14 @@ export default function DashboardPage() {
         <Card {...slot("card", "kitchen", "flex flex-col gap-1 p-6 lg:col-span-1")}>
           <h2 className="mb-3 flex items-center gap-2 text-[18px] font-medium text-foreground">
             <ChefHat className="h-[18px] w-[18px] text-muted-foreground" />
-            Kitchen queue
+            {t("dashboard.home.kitchenQueue")}
           </h2>
           {data && (
             <>
-              <TableStatusRow label="New" count={data.kitchenQueue.new} dotClass="bg-primary" href="/kds" />
-              <TableStatusRow label="Accepted" count={data.kitchenQueue.accepted} dotClass="bg-warning" href="/kds" />
-              <TableStatusRow label="Preparing" count={data.kitchenQueue.preparing} dotClass="bg-warning" href="/kds" />
-              <TableStatusRow label="Ready" count={data.kitchenQueue.ready} dotClass="bg-success" href="/kds" />
+              <TableStatusRow label={t("dashboard.home.new")} count={data.kitchenQueue.new} dotClass="bg-primary" href="/kds" />
+              <TableStatusRow label={t("dashboard.home.accepted")} count={data.kitchenQueue.accepted} dotClass="bg-warning" href="/kds" />
+              <TableStatusRow label={t("dashboard.home.preparing")} count={data.kitchenQueue.preparing} dotClass="bg-warning" href="/kds" />
+              <TableStatusRow label={t("dashboard.home.ready")} count={data.kitchenQueue.ready} dotClass="bg-success" href="/kds" />
             </>
           )}
         </Card>
@@ -344,7 +349,7 @@ export default function DashboardPage() {
         <Card {...slot("card", "recent", "flex flex-col gap-3 p-6 lg:col-span-1")}>
           <h2 className="flex items-center gap-2 text-[18px] font-medium text-foreground">
             <Timer className="h-[18px] w-[18px] text-muted-foreground" />
-            Recent transactions
+            {t("dashboard.home.recentTransactions")}
           </h2>
           <div className="flex flex-col divide-y divide-border">
             {data?.recentOrders.length === 0 && (
@@ -358,7 +363,7 @@ export default function DashboardPage() {
                     type="button"
                     onClick={() => setViewingOrderId(order.id)}
                     className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-md text-left outline-none transition hover:opacity-80 focus-visible:ring-2 focus-visible:ring-primary"
-                    title="View order details"
+                    title={t("dashboard.home.viewOrderDetails")}
                   >
                     <div className="flex flex-col">
                       <span className="font-medium text-foreground">#{order.orderNumber}</span>
@@ -391,19 +396,19 @@ export default function DashboardPage() {
         <Card {...slot("card", "channels", "flex flex-col gap-3 p-6 lg:col-span-1")}>
           <h2 className="flex items-center gap-2 text-[18px] font-medium text-foreground">
             <ReceiptText className="h-[18px] w-[18px] text-muted-foreground" />
-            Order channels
+            {t("dashboard.home.orderChannels")}
           </h2>
           <p className="text-xs text-muted-foreground">Today, self-serve vs staff-entered</p>
           {data && (
             <>
               <Link
                 href="/orders?tab=history&filter=online"
-                aria-label={`Online orders today: ${data.channels.online}. Open`}
+                aria-label={t("dashboard.home.onlineOrdersOpen", { count: data.channels.online })}
                 className="-mx-2 flex items-center justify-between rounded-lg px-2 py-1.5 text-sm outline-none transition hover:bg-secondary focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <Globe className="h-3.5 w-3.5" />
-                  Online (QR / kiosk)
+                  {t("dashboard.home.onlineQrKiosk")}
                 </div>
                 <span className="font-medium tabular-nums text-foreground">
                   {data.channels.online}
@@ -411,12 +416,12 @@ export default function DashboardPage() {
               </Link>
               <Link
                 href="/orders?tab=history&filter=offline"
-                aria-label={`Offline orders today: ${data.channels.offline}. Open`}
+                aria-label={t("dashboard.home.offlineOrdersOpen", { count: data.channels.offline })}
                 className="-mx-2 flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-sm outline-none transition hover:bg-secondary focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <Store className="h-3.5 w-3.5" />
-                  Offline (dine-in / takeaway / phone)
+                  {t("dashboard.home.offlineModes")}
                 </div>
                 <span className="font-medium tabular-nums text-foreground">
                   {data.channels.offline}
@@ -444,15 +449,16 @@ export default function DashboardPage() {
 
 // Online orders waiting for a decision — shown on top so they can't be missed.
 function PendingOrdersBanner({ branchId }: { branchId: string | null }) {
+  const { t } = useI18n();
   const { data } = useManagedOrders(branchId, "pending");
   if (!data || data.length === 0) return null;
   return (
     <Card className="flex flex-col gap-3 border-primary/40 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p className="text-sm font-semibold text-foreground">
-          {data.length} online order{data.length === 1 ? "" : "s"} waiting for you
+          {t(data.length === 1 ? "dashboard.home.pendingOrder.one" : "dashboard.home.pendingOrder.other", { count: data.length })}
         </p>
-        <p className="text-xs text-muted-foreground">Accept or reject so the kitchen can start.</p>
+        <p className="text-xs text-muted-foreground">{t("dashboard.home.acceptOrReject")}</p>
       </div>
       <div className="flex gap-2">
         <button
@@ -460,10 +466,10 @@ function PendingOrdersBanner({ branchId }: { branchId: string | null }) {
           onClick={() => openEntity("Order", data[0].id)}
           className="rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
         >
-          Review #{data[0].orderNumber}
+          {t("dashboard.home.reviewOrder", { number: data[0].orderNumber })}
         </button>
         <Link href="/orders" className="rounded-lg border border-border px-3 py-1.5 text-sm">
-          All orders
+          {t("dashboard.home.allOrders")}
         </Link>
       </div>
     </Card>

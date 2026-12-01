@@ -18,15 +18,7 @@ import {
   type KotTicket,
 } from "@/hooks/use-kds";
 import { cn } from "@/lib/utils";
-
-const STATUS_LABEL: Record<string, string> = {
-  NEW: "Accept",
-  ACCEPTED: "Start preparing",
-  PREPARING: "Mark ready",
-  READY: "Mark served",
-};
-
-const REJECT_REASONS = ["Out of stock", "Item unavailable", "Kitchen too busy", "Equipment problem"];
+import { useI18n } from "@/lib/i18n/context";
 
 // A ticket this young is new enough to draw the eye (and it stops on its own).
 const FRESH_MINUTES = 2;
@@ -52,6 +44,14 @@ function customerPhone(order: KotTicket["order"]) {
 }
 
 export function TicketCard({ ticket, branchId }: { ticket: KotTicket; branchId: string | null }) {
+  const { t } = useI18n();
+  const statusLabel: Record<string, string> = {
+    NEW: t("kds.ticket.status.accept"),
+    ACCEPTED: t("kds.ticket.status.startPreparing"),
+    PREPARING: t("kds.ticket.status.markReady"),
+    READY: t("kds.ticket.status.markServed"),
+  };
+  const rejectReasons = ["outOfStock", "itemUnavailable", "kitchenTooBusy", "equipmentProblem"].map((reason) => t(`kds.ticket.rejectReasons.${reason}`));
   const elapsed = useElapsedMinutes(ticket.createdAt);
   const updateStatus = useUpdateKotStatus(branchId);
   const setPriority = useSetKotPriority(branchId);
@@ -83,16 +83,16 @@ export function TicketCard({ ticket, branchId }: { ticket: KotTicket; branchId: 
       <ReasonDialog
         open={rejectOpen}
         onOpenChange={setRejectOpen}
-        title={`Reject ticket for order #${ticket.order.orderNumber}?`}
+        title={t("kds.ticket.rejectTitle", { number: ticket.order.orderNumber })}
         description={
           ticket.order.table
-            ? `Table ${ticket.order.table.number} will be told the kitchen cannot make this. The ticket stays on record with your name and reason.`
-            : "The guest will be told the kitchen cannot make this. The ticket stays on record with your name and reason."
+            ? t("kds.ticket.rejectTableDescription", { number: ticket.order.table.number })
+            : t("kds.ticket.rejectDescription")
         }
-        warning={started ? "This ticket is already being prepared. Rejecting it means the food in progress is wasted." : undefined}
-        reasons={REJECT_REASONS}
-        confirmLabel="Reject ticket"
-        keepLabel="Keep ticket"
+        warning={started ? t("kds.ticket.rejectStartedWarning") : undefined}
+        reasons={rejectReasons}
+        confirmLabel={t("kds.ticket.reject")}
+        keepLabel={t("kds.ticket.keep")}
         onSubmit={(reason) =>
           reject.mutateAsync({ id: ticket.id, reason, confirmStarted: started ? true : undefined })
         }
@@ -100,24 +100,24 @@ export function TicketCard({ ticket, branchId }: { ticket: KotTicket; branchId: 
       <ContactDetailsDialog
         open={detailsOpen}
         onOpenChange={setDetailsOpen}
-        title={`Order #${ticket.order.orderNumber}`}
+        title={t("kds.ticket.orderTitle", { number: ticket.order.orderNumber })}
         name={customerDisplayName(ticket.order)}
-        subtitle={ticket.order.table ? `Table ${ticket.order.table.number}` : ticket.order.type}
+        subtitle={ticket.order.table ? t("kds.ticket.table", { number: ticket.order.table.number }) : ticket.order.type}
         phone={customerPhone(ticket.order)}
-        waMessage={`Hi ${customerDisplayName(ticket.order) ?? ""}, this is regarding your order #${ticket.order.orderNumber}.`}
+        waMessage={t("kds.ticket.whatsappMessage", { name: customerDisplayName(ticket.order) ?? "", number: ticket.order.orderNumber })}
       />
       <button
         type="button"
         onClick={() => setDetailsOpen(true)}
         className="flex items-center justify-between rounded-md text-left transition hover:opacity-80"
-        title="View customer details"
+        title={t("kds.ticket.viewCustomerDetails")}
       >
         <div>
           <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
             #{ticket.order.orderNumber}
             {ticket.isPriority && <Star className="h-3.5 w-3.5 fill-warning text-warning" />}
             {ticket.order.channel === "ONLINE" && (
-              <Globe className="h-3.5 w-3.5 text-muted-foreground" aria-label="Online order" />
+              <Globe className="h-3.5 w-3.5 text-muted-foreground" aria-label={t("kds.ticket.onlineOrder")} />
             )}
           </p>
           <p className="text-xs text-muted-foreground">
@@ -139,7 +139,7 @@ export function TicketCard({ ticket, branchId }: { ticket: KotTicket; branchId: 
 
       {ticket.savedOnPhone && (
         <p className="flex items-center gap-1.5 text-xs text-warning">
-          <CloudOff className="h-3 w-3" aria-hidden /> Saved on this phone - will be sent when the connection is back
+          <CloudOff className="h-3 w-3" aria-hidden /> {t("kds.ticket.savedOffline")}
         </p>
       )}
 
@@ -182,16 +182,16 @@ export function TicketCard({ ticket, branchId }: { ticket: KotTicket; branchId: 
                     toast.error(
                       err instanceof ApiError
                         ? err.message
-                        : "Could not update the ticket. Check the connection and try again.",
+                        : t("kds.ticket.updateError"),
                     ),
                   onSuccess: (res) => {
-                    if (res === null) toast.success("Saved on this phone - it will be sent when the connection is back");
+                    if (res === null) toast.success(t("kds.ticket.savedOfflineToast"));
                   },
                 },
               )
             }
           >
-            {updateStatus.isPending ? "Updating…" : STATUS_LABEL[ticket.status]}
+            {updateStatus.isPending ? t("kds.ticket.updating") : statusLabel[ticket.status]}
           </Button>
         )}
         <div className="flex items-center gap-2">
@@ -200,18 +200,18 @@ export function TicketCard({ ticket, branchId }: { ticket: KotTicket; branchId: 
             variant="destructive"
             className="h-12 min-w-0 flex-1 px-4"
             onClick={() => setRejectOpen(true)}
-            aria-label={`Reject ticket for order ${ticket.order.orderNumber}`}
+            aria-label={t("kds.ticket.rejectOrderAria", { number: ticket.order.orderNumber })}
           >
             <X className="h-5 w-5" aria-hidden />
-            Reject
+            {t("kds.ticket.reject")}
           </Button>
         )}
         <Button
           variant="outline"
           size="icon"
           className="h-12 w-12 shrink-0"
-          title={ticket.isPriority ? "Unmark priority" : "Mark priority"}
-          aria-label={ticket.isPriority ? "Unmark priority" : "Mark priority"}
+          title={ticket.isPriority ? t("kds.ticket.unmarkPriority") : t("kds.ticket.markPriority")}
+          aria-label={ticket.isPriority ? t("kds.ticket.unmarkPriority") : t("kds.ticket.markPriority")}
           disabled={setPriority.isPending}
           onClick={() =>
             setPriority.mutate({ id: ticket.id, isPriority: !ticket.isPriority })
@@ -223,8 +223,8 @@ export function TicketCard({ ticket, branchId }: { ticket: KotTicket; branchId: 
           variant="outline"
           size="icon"
           className="h-12 w-12 shrink-0"
-          title={ticket.printedCount > 0 ? "Reprint ticket (marked REPRINT)" : "Print ticket"}
-          aria-label={ticket.printedCount > 0 ? "Reprint ticket" : "Print ticket"}
+          title={ticket.printedCount > 0 ? t("kds.ticket.reprintMarked") : t("kds.ticket.printTicket")}
+          aria-label={ticket.printedCount > 0 ? t("kds.ticket.reprintTicket") : t("kds.ticket.printTicket")}
           disabled={reprint.isPending}
           onClick={() =>
             reprint.mutate(
@@ -232,11 +232,11 @@ export function TicketCard({ ticket, branchId }: { ticket: KotTicket; branchId: 
               {
                 onSuccess: () =>
                   toast.success(
-                    ticket.printedCount > 0 ? "Reprint sent to the kitchen printer" : "Ticket sent to the kitchen printer",
+                    ticket.printedCount > 0 ? t("kds.ticket.reprintSent") : t("kds.ticket.printSent"),
                   ),
                 onError: (err) =>
                   toast.error(
-                    err instanceof ApiError ? err.message : "Could not reach the server - printing needs the connection",
+                    err instanceof ApiError ? err.message : t("kds.ticket.printError"),
                   ),
               },
             )

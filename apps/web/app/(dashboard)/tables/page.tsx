@@ -1,6 +1,7 @@
 "use client";
 
 import { LayoutGrid, Plus } from "lucide-react";
+import { useI18n } from "@/lib/i18n/context";
 import { useEffect, useRef, useState } from "react";
 import { AddFloorDialog } from "@/components/tables/add-floor-dialog";
 import { EditableTableTile } from "@/components/tables/editable-table-tile";
@@ -20,6 +21,7 @@ import { useBranch } from "@/hooks/use-branch";
 import { useFloors, type RestaurantTable } from "@/hooks/use-tables";
 
 export default function TablesPage() {
+  const { t } = useI18n();
   const { branchId } = useBranch();
   const { data: me } = useCurrentUser();
   // tables.view is read-only (status updates stay available); layout edits need tables.manage.
@@ -88,17 +90,17 @@ export default function TablesPage() {
       <TableRequestsBar branchId={branchId} />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div>
-          <h1 className="text-[32px] font-semibold tracking-tight text-foreground">Tables</h1>
+          <h1 className="text-[32px] font-semibold tracking-tight text-foreground">{t("tables.page.title")}</h1>
           <p className="text-sm text-muted-foreground">
             {editMode
-              ? "Drag tables to match your floor — changes save automatically"
-              : "Live floor status — tap a table to update it"}
+              ? t("tables.page.editDescription")
+              : t("tables.page.viewDescription")}
           </p>
         </div>
         {canManage && floors && floors.length > 0 && (
           <Button variant={editMode ? "default" : "outline"} size="sm" className="h-11 w-full sm:h-8 sm:w-auto" onClick={() => setEditMode((v) => !v)}>
             <LayoutGrid className="h-4 w-4" />
-            {editMode ? "Done editing" : "Edit floor plan"}
+            {editMode ? t("tables.page.doneEditing") : t("tables.page.editFloorPlan")}
           </Button>
         )}
       </div>
@@ -108,7 +110,7 @@ export default function TablesPage() {
       ) : floorsQuery.isError && !floors ? (
         <QueryError
           error={floorsQuery.error}
-          what="the tables"
+          what={t("tables.page.title").toLowerCase()}
           onRetry={() => void floorsQuery.refetch()}
           retrying={floorsQuery.isFetching}
         />
@@ -121,7 +123,7 @@ export default function TablesPage() {
               {(floors.length > 1 || editMode) && (
                 <ResponsiveTabs
                   className="max-lg:w-full"
-                  label="Floor"
+                  label={t("tables.page.floor")}
                   value={activeFloorId ?? floors[0].id}
                   onChange={setActiveFloorId}
                   items={floors.map((f) => ({ id: f.id, label: f.name }))}
@@ -137,7 +139,7 @@ export default function TablesPage() {
                   <AddFloorDialog branchId={branchId} />
                   <Button variant="outline" size="sm" onClick={openAddTable}>
                     <Plus className="h-4 w-4" />
-                    Add table
+                    {t("tables.page.addTable")}
                   </Button>
                 </>
               )}
@@ -181,7 +183,7 @@ export default function TablesPage() {
                 )}
                 {activeFloor?.tables.length === 0 && (
                   <p className="py-10 text-center text-sm text-muted-foreground">
-                    No tables on this floor yet.
+                    {t("tables.page.emptyFloor")}
                   </p>
                 )}
                 </div>
@@ -189,10 +191,10 @@ export default function TablesPage() {
             </Card>
 
             <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
-              <Legend color="bg-success" label="Available" />
-              <Legend color="bg-primary" label="Occupied" />
-              <Legend color="bg-warning" label="Reserved" />
-              <Legend color="bg-muted-foreground" label="Cleaning / out of service" />
+              <Legend color="bg-success" label={t("tables.page.available")} />
+              <Legend color="bg-primary" label={t("tables.page.occupied")} />
+              <Legend color="bg-warning" label={t("tables.page.reserved")} />
+              <Legend color="bg-muted-foreground" label={t("tables.page.cleaning")} />
             </div>
           </div>
 
@@ -200,8 +202,8 @@ export default function TablesPage() {
         </div>
       ) : (
         <Card className="flex flex-col items-center gap-3 p-16 text-center">
-          <p className="text-sm font-medium text-foreground">No floors yet</p>
-          <p className="text-sm text-muted-foreground">{canManage ? "Add your first floor to start building the layout." : "Ask a manager to set up the floor plan."}</p>
+          <p className="text-sm font-medium text-foreground">{t("tables.page.noFloors")}</p>
+          <p className="text-sm text-muted-foreground">{canManage ? t("tables.page.firstFloor") : t("tables.page.askManager")}</p>
           {canManage && <AddFloorDialog branchId={branchId} />}
         </Card>
       )}

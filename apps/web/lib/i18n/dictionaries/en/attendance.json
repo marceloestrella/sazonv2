@@ -1,0 +1,22 @@
+{
+  "attendance.page.annual": "Annual",
+  "attendance.page.clockIn": "Clock in",
+  "attendance.page.clockOut": "Clock out",
+  "attendance.page.couldNotRequestLeave": "Could not request leave",
+  "attendance.page.date": "Date",
+  "attendance.page.durationSoFar": "{duration} so far",
+  "attendance.page.leaveRequested": "Leave requested",
+  "attendance.page.leaveType": "Leave type",
+  "attendance.page.noRecords": "No attendance records for this day.",
+  "attendance.page.notClockedIn": "You are not clocked in.",
+  "attendance.page.onShift": "on shift",
+  "attendance.page.onShiftSince": "On shift since {time}",
+  "attendance.page.other": "Other",
+  "attendance.page.reasonOptional": "Reason (optional)",
+  "attendance.page.request": "Request",
+  "attendance.page.requestLeave": "Request leave",
+  "attendance.page.sick": "Sick",
+  "attendance.page.subtitle": "Clock in and out of your shift",
+  "attendance.page.title": "Attendance",
+  "attendance.page.unpaid": "Unpaid"
+}

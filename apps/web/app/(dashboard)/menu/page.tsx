@@ -37,8 +37,10 @@ import {
 import { ApiError } from "@/lib/api";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/context";
 
 export default function MenuPage() {
+  const { t } = useI18n();
   const { branchId } = useBranch();
   const { data: me } = useCurrentUser();
   // menu.view alone is read-only; every edit control needs menu.manage.
@@ -56,15 +58,15 @@ export default function MenuPage() {
   const selectedCategory = categories?.find((c) => c.id === selectedCategoryId);
 
   const onDeleteCategory = (category: MenuCategory) => {
-    if (!confirm(`Delete the "${category.name}" category? This cannot be undone.`)) return;
+    if (!confirm(t("menu.page.confirmDeleteCategory", { name: category.name }))) return;
     deleteCategory.mutate(category.id, {
       onSuccess: () => {
-        toast.success(`"${category.name}" deleted`);
+        toast.success(t("menu.page.categoryDeleted", { name: category.name }));
         if (selectedCategoryId === category.id) setSelectedCategoryId(undefined);
       },
       onError: (err) =>
         toast.error(
-          err instanceof ApiError ? err.message : "Could not delete category — remove its items first",
+          err instanceof ApiError ? err.message : t("menu.page.deleteCategoryError"),
         ),
     });
   };
@@ -73,8 +75,8 @@ export default function MenuPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-[32px] font-semibold tracking-tight text-foreground">Menu</h1>
-          <p className="text-sm text-muted-foreground">{canManage ? "Categories, items, and pricing" : "Categories, items, and pricing (view only)"}</p>
+          <h1 className="text-[32px] font-semibold tracking-tight text-foreground">{t("menu.page.title")}</h1>
+          <p className="text-sm text-muted-foreground">{canManage ? t("menu.page.description") : t("menu.page.descriptionViewOnly")}</p>
         </div>
       </div>
 
@@ -82,7 +84,7 @@ export default function MenuPage() {
         <Card className="flex flex-col gap-3 p-4">
           <div className="flex items-center justify-between px-1">
             <h2 className="text-[13px] font-medium uppercase tracking-wide text-muted-foreground">
-              Categories
+              {t("menu.page.categories")}
             </h2>
           </div>
 
@@ -98,10 +100,10 @@ export default function MenuPage() {
             <div className="flex flex-col gap-3 lg:hidden">
               <ResponsiveTabs
                 mobileOnly
-                label="Category"
+                label={t("menu.page.category")}
                 value={selectedCategoryId ?? "all"}
                 onChange={(id) => setSelectedCategoryId(id === "all" ? undefined : id)}
-                items={[{ id: "all", label: "All items" }, ...(categories ?? []).map((c) => ({ id: c.id, label: c.name, hint: `${c._count.items} items${c.showOnWebsite ? "" : " · hidden"}` }))]}
+                items={[{ id: "all", label: t("menu.page.allItems") }, ...(categories ?? []).map((c) => ({ id: c.id, label: c.name, hint: `${c._count.items} ${t(c._count.items === 1 ? "menu.page.itemCount.one" : "menu.page.itemCount.other")}${c.showOnWebsite ? "" : ` · ${t("menu.page.hidden")}`}` }))]}
               />
               {selectedCategory && (
                 <div className="flex items-center justify-between gap-2 rounded-lg bg-secondary/60 px-3 py-2">
@@ -109,17 +111,17 @@ export default function MenuPage() {
                     <span className="truncate text-sm font-medium text-foreground">{selectedCategory.name}</span>
                     {!selectedCategory.showOnWebsite && (
                       <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <EyeOff className="h-3 w-3" /> Hidden from website
+                        <EyeOff className="h-3 w-3" /> {t("menu.page.hiddenFromWebsite")}
                       </span>
                     )}
                   </span>
                   {canManage && (
 <div className="flex shrink-0 gap-1">
                     <Button variant="ghost" size="sm" className="h-10 gap-1.5 px-3" onClick={() => setEditingCategory(selectedCategory)}>
-                      <Pencil className="h-4 w-4" /> Edit
+                      <Pencil className="h-4 w-4" /> {t("menu.page.edit")}
                     </Button>
                     <Button variant="ghost" size="sm" className="h-10 gap-1.5 px-3 text-destructive" onClick={() => onDeleteCategory(selectedCategory)}>
-                      <Trash2 className="h-4 w-4" /> Delete
+                      <Trash2 className="h-4 w-4" /> {t("menu.page.delete")}
                     </Button>
                   </div>
 )}
@@ -136,7 +138,7 @@ export default function MenuPage() {
                     : "text-muted-foreground hover:bg-secondary hover:text-foreground",
                 )}
               >
-                All items
+                {t("menu.page.allItems")}
               </button>
               {categories?.map((cat) => (
                 <div
@@ -155,9 +157,9 @@ export default function MenuPage() {
                     {cat.name}
                   </button>
                   {!cat.showOnWebsite && (
-                    <span title="Hidden from website" className="mr-1 shrink-0 text-muted-foreground">
+                    <span title={t("menu.page.hiddenFromWebsite")} className="mr-1 shrink-0 text-muted-foreground">
                       <EyeOff className="h-3.5 w-3.5" />
-                      <span className="sr-only">Hidden from website</span>
+                      <span className="sr-only">{t("menu.page.hiddenFromWebsite")}</span>
                     </span>
                   )}
                   <span className={cn("shrink-0 text-xs text-muted-foreground", canManage && "group-hover:hidden")}>
@@ -169,7 +171,7 @@ export default function MenuPage() {
                       variant="ghost"
                       size="icon"
                       className="h-6 w-6 text-muted-foreground hover:text-primary"
-                      title="Edit category"
+                      title={t("menu.page.editCategory")}
                       onClick={() => setEditingCategory(cat)}
                     >
                       <Pencil className="h-3.5 w-3.5" />
@@ -178,7 +180,7 @@ export default function MenuPage() {
                       variant="ghost"
                       size="icon"
                       className="h-6 w-6 text-muted-foreground hover:text-destructive"
-                      title="Delete category"
+                      title={t("menu.page.deleteCategory")}
                       onClick={() => onDeleteCategory(cat)}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -196,7 +198,7 @@ export default function MenuPage() {
 
         <Card className="flex flex-col gap-4 p-4 sm:p-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-[18px] font-medium text-foreground">Items</h2>
+            <h2 className="text-[18px] font-medium text-foreground">{t("menu.page.items")}</h2>
             {canManage && (
               <div className="flex flex-wrap items-center gap-2">
                 <BulkPriceDialog branchId={branchId} categories={categories ?? []} />
@@ -239,21 +241,21 @@ export default function MenuPage() {
                   {canManage && (
 <div className="flex justify-end gap-1">
                     <Button variant="outline" size="sm" className={cn("h-10 gap-1.5 px-3", item.isCombo && "text-primary")} onClick={() => setComboItem(item)}>
-                      <Layers className="h-4 w-4" /> Combo
+                      <Layers className="h-4 w-4" /> {t("menu.page.combo")}
                     </Button>
                     <Button variant="outline" size="sm" className="h-10 gap-1.5 px-3" onClick={() => setEditingItem(item)}>
-                      <Pencil className="h-4 w-4" /> Edit
+                      <Pencil className="h-4 w-4" /> {t("menu.page.edit")}
                     </Button>
                     <Button
                       variant="outline"
                       size="icon"
                       className="h-10 w-10 text-destructive"
-                      aria-label={`Delete ${item.name}`}
+                      aria-label={t("menu.page.deleteItem", { name: item.name })}
                       onClick={() =>
                         deleteItem.mutate(item.id, {
-                          onSuccess: () => toast.success(`${item.name} removed`),
+                          onSuccess: () => toast.success(t("menu.page.itemRemoved", { name: item.name })),
                           onError: (err) =>
-                            toast.error(err instanceof ApiError ? err.message : "Could not remove item"),
+                            toast.error(err instanceof ApiError ? err.message : t("menu.page.removeItemError")),
                         })
                       }
                     >
@@ -268,11 +270,11 @@ export default function MenuPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Station</TableHead>
-                  <TableHead className="text-right">Price</TableHead>
-                  <TableHead className="text-right">Tax</TableHead>
+                  <TableHead>{t("menu.page.name")}</TableHead>
+                  <TableHead>{t("menu.page.category")}</TableHead>
+                  <TableHead>{t("menu.page.station")}</TableHead>
+                  <TableHead className="text-right">{t("menu.page.price")}</TableHead>
+                  <TableHead className="text-right">{t("menu.page.tax")}</TableHead>
                   <TableHead className="w-10" />
                 </TableRow>
               </TableHeader>
@@ -318,7 +320,7 @@ export default function MenuPage() {
                             "h-8 w-8 text-muted-foreground hover:text-primary",
                             item.isCombo && "text-primary",
                           )}
-                          title="Combo components"
+                          title={t("menu.page.comboComponents")}
                           onClick={() => setComboItem(item)}
                         >
                           <Layers className="h-4 w-4" />
@@ -327,7 +329,7 @@ export default function MenuPage() {
                           variant="ghost"
                           size="icon"
                           className="h-8 w-8 text-muted-foreground hover:text-primary"
-                          title="Edit item"
+                          title={t("menu.page.editItem")}
                           onClick={() => setEditingItem(item)}
                         >
                           <Pencil className="h-4 w-4" />
@@ -336,12 +338,12 @@ export default function MenuPage() {
                           variant="ghost"
                           size="icon"
                           className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                          title="Delete item"
+                          title={t("menu.page.deleteItemTitle")}
                           onClick={() =>
                             deleteItem.mutate(item.id, {
-                              onSuccess: () => toast.success(`${item.name} removed`),
+                              onSuccess: () => toast.success(t("menu.page.itemRemoved", { name: item.name })),
                               onError: (err) =>
-                                toast.error(err instanceof ApiError ? err.message : "Could not remove item"),
+                                toast.error(err instanceof ApiError ? err.message : t("menu.page.removeItemError")),
                             })
                           }
                         >
@@ -358,9 +360,9 @@ export default function MenuPage() {
             </>
           ) : (
             <div className="flex flex-col items-center gap-2 py-16 text-center">
-              <p className="text-sm font-medium text-foreground">No items yet</p>
+              <p className="text-sm font-medium text-foreground">{t("menu.page.noItems")}</p>
               <p className="text-sm text-muted-foreground">
-                Add a category, then add your first menu item.
+                {t("menu.page.emptyDescription")}
               </p>
             </div>
           )}

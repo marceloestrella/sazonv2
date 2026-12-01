@@ -18,14 +18,16 @@ import {
 import { ApiError } from "@/lib/api";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { tGlobal, useI18n } from "@/lib/i18n/context";
 
-const errMsg = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong");
+const errMsg = (e: unknown) => (e instanceof ApiError ? e.message : tGlobal("marketing.common.error"));
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const TABS = ["coupons", "happy hour", "campaigns"] as const;
 type Tab = (typeof TABS)[number];
 const discountText = (kind: string, value: string) => (kind === "PERCENT" ? `${Number(value)}% off` : `${formatCurrency(value)} off`);
 
 function Coupons({ branchId }: { branchId: string | null }) {
+  const { t } = useI18n();
   const { data, isLoading } = useCoupons(branchId);
   const { createCoupon, couponActive, deleteCoupon } = useMarketingActions(branchId);
   const [f, setF] = useState({ code: "", kind: "PERCENT", value: "", minOrderAmount: "", usageLimit: "" });
@@ -41,7 +43,7 @@ function Coupons({ branchId }: { branchId: string | null }) {
       },
       {
         onSuccess: () => {
-          toast.success("Coupon created");
+          toast.success(t("marketing.coupons.created"));
           setF({ ...f, code: "", value: "", minOrderAmount: "", usageLimit: "" });
         },
         onError: (e) => toast.error(errMsg(e)),
@@ -52,15 +54,15 @@ function Coupons({ branchId }: { branchId: string | null }) {
   return (
     <div className="flex flex-col gap-4">
       <Card className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-6">
-        <Input placeholder="CODE" value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} />
-        <select aria-label="Type" value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })} className="rounded-lg border border-border bg-background px-2 py-2 text-sm">
-          <option value="PERCENT">Percent</option>
-          <option value="FLAT">Flat amount</option>
+        <Input placeholder={t("marketing.coupons.code")} value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} />
+        <select aria-label={t("marketing.common.type")} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })} className="rounded-lg border border-border bg-background px-2 py-2 text-sm">
+          <option value="PERCENT">{t("marketing.common.percent")}</option>
+          <option value="FLAT">{t("marketing.common.flatAmount")}</option>
         </select>
-        <Input placeholder="Value" inputMode="decimal" value={f.value} onChange={(e) => setF({ ...f, value: e.target.value })} />
-        <Input placeholder="Min order" inputMode="decimal" value={f.minOrderAmount} onChange={(e) => setF({ ...f, minOrderAmount: e.target.value })} />
-        <Input placeholder="Max uses" inputMode="numeric" value={f.usageLimit} onChange={(e) => setF({ ...f, usageLimit: e.target.value })} />
-        <Button onClick={submit} disabled={createCoupon.isPending}>Create</Button>
+        <Input placeholder={t("marketing.common.value")} inputMode="decimal" value={f.value} onChange={(e) => setF({ ...f, value: e.target.value })} />
+        <Input placeholder={t("marketing.coupons.minOrder")} inputMode="decimal" value={f.minOrderAmount} onChange={(e) => setF({ ...f, minOrderAmount: e.target.value })} />
+        <Input placeholder={t("marketing.coupons.maxUses")} inputMode="numeric" value={f.usageLimit} onChange={(e) => setF({ ...f, usageLimit: e.target.value })} />
+        <Button onClick={submit} disabled={createCoupon.isPending}>{t("marketing.common.create")}</Button>
       </Card>
       <Card className="flex flex-col divide-y divide-border p-2">
         {isLoading ? (
@@ -78,26 +80,26 @@ function Coupons({ branchId }: { branchId: string | null }) {
               </div>
               <div className="flex gap-2">
                 <Button size="sm" variant="outline" onClick={() => couponActive.mutate({ id: c.id, isActive: !c.isActive })}>
-                  {c.isActive ? "Disable" : "Enable"}
+                  {c.isActive ? t("marketing.common.disable") : t("marketing.common.enable")}
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => confirm(`Delete coupon ${c.code}?`) && deleteCoupon.mutate(c.id)}>
-                  Delete
+                <Button size="sm" variant="outline" onClick={() => confirm(t("marketing.coupons.confirmDelete", { code: c.code })) && deleteCoupon.mutate(c.id)}>{t("marketing.common.delete")}
                 </Button>
               </div>
             </div>
           ))
         ) : (
-          <p className="p-6 text-center text-sm text-muted-foreground">No coupons yet.</p>
+          <p className="p-6 text-center text-sm text-muted-foreground">{t("marketing.coupons.empty")}</p>
         )}
       </Card>
       <p className="text-xs text-muted-foreground">
-        Cashiers enter a code at checkout. A coupon never stacks with a happy-hour discount — the bigger one applies.
+        {t("marketing.coupons.note")}
       </p>
     </div>
   );
 }
 
 function HappyHour({ branchId }: { branchId: string | null }) {
+  const { t } = useI18n();
   const { data, isLoading } = usePromotions(branchId);
   const { createPromotion, promotionActive, deletePromotion } = useMarketingActions(branchId);
   const [f, setF] = useState({ name: "", kind: "PERCENT", value: "", start: "16:00", end: "19:00", days: [1, 2, 3, 4, 5] as number[] });
@@ -107,7 +109,7 @@ function HappyHour({ branchId }: { branchId: string | null }) {
     createPromotion.mutate(
       { name: f.name, kind: f.kind, value: Number(f.value), daysOfWeek: f.days, startTime: f.start, endTime: f.end },
       {
-        onSuccess: () => { toast.success("Happy hour created"); setF({ ...f, name: "", value: "" }); },
+        onSuccess: () => { toast.success(t("marketing.happyHour.created")); setF({ ...f, name: "", value: "" }); },
         onError: (e) => toast.error(errMsg(e)),
       },
     );
@@ -116,12 +118,12 @@ function HappyHour({ branchId }: { branchId: string | null }) {
     <div className="flex flex-col gap-4">
       <Card className="flex flex-col gap-3 p-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <Input placeholder="Name (e.g. Weekday happy hour)" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
-          <select aria-label="Type" value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })} className="rounded-lg border border-border bg-background px-2 py-2 text-sm">
-            <option value="PERCENT">Percent</option>
-            <option value="FLAT">Flat amount</option>
+          <Input placeholder={t("marketing.happyHour.namePlaceholder")} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+          <select aria-label={t("marketing.common.type")} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })} className="rounded-lg border border-border bg-background px-2 py-2 text-sm">
+            <option value="PERCENT">{t("marketing.common.percent")}</option>
+            <option value="FLAT">{t("marketing.common.flatAmount")}</option>
           </select>
-          <Input placeholder="Value" inputMode="decimal" value={f.value} onChange={(e) => setF({ ...f, value: e.target.value })} />
+          <Input placeholder={t("marketing.common.value")} inputMode="decimal" value={f.value} onChange={(e) => setF({ ...f, value: e.target.value })} />
           <Input type="time" value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} />
           <Input type="time" value={f.end} onChange={(e) => setF({ ...f, end: e.target.value })} />
         </div>
@@ -131,7 +133,7 @@ function HappyHour({ branchId }: { branchId: string | null }) {
               {n}
             </button>
           ))}
-          <Button className="ml-auto" onClick={submit} disabled={createPromotion.isPending}>Create</Button>
+          <Button className="ml-auto" onClick={submit} disabled={createPromotion.isPending}>{t("marketing.common.create")}</Button>
         </div>
       </Card>
       <Card className="flex flex-col divide-y divide-border p-2">
@@ -148,29 +150,30 @@ function HappyHour({ branchId }: { branchId: string | null }) {
               </div>
               <div className="flex gap-2">
                 <Button size="sm" variant="outline" onClick={() => promotionActive.mutate({ id: p.id, isActive: !p.isActive })}>
-                  {p.isActive ? "Pause" : "Resume"}
+                  {p.isActive ? t("marketing.common.pause") : t("marketing.common.resume")}
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => confirm(`Delete ${p.name}?`) && deletePromotion.mutate(p.id)}>
-                  Delete
+                <Button size="sm" variant="outline" onClick={() => confirm(t("marketing.common.confirmDeleteName", { name: p.name })) && deletePromotion.mutate(p.id)}>{t("marketing.common.delete")}
                 </Button>
               </div>
             </div>
           ))
         ) : (
-          <p className="p-6 text-center text-sm text-muted-foreground">No happy hours yet.</p>
+          <p className="p-6 text-center text-sm text-muted-foreground">{t("marketing.happyHour.empty")}</p>
         )}
       </Card>
-      <p className="text-xs text-muted-foreground">Applied automatically at checkout during the window, in the restaurant&rsquo;s timezone.</p>
+      <p className="text-xs text-muted-foreground">{t("marketing.happyHour.note")}</p>
     </div>
   );
 }
 
 function AudienceCount({ branchId, id }: { branchId: string | null; id: string }) {
+  const { t } = useI18n();
   const { data } = useAudience(branchId, id);
-  return <span>{data ? `${data.count} recipients` : "…"}</span>;
+  return <span>{data ? t("marketing.campaigns.recipients", { count: data.count }) : t("marketing.common.loading")}</span>;
 }
 
 function Campaigns({ branchId }: { branchId: string | null }) {
+  const { t } = useI18n();
   const { data, isLoading } = useCampaigns(branchId);
   const { createCampaign, deleteCampaign, sendCampaign } = useMarketingActions(branchId);
   const [f, setF] = useState({ name: "", channel: "SMS", segment: "ALL", message: "" });
@@ -179,22 +182,22 @@ function Campaigns({ branchId }: { branchId: string | null }) {
     <div className="flex flex-col gap-4">
       <Card className="flex flex-col gap-3 p-4">
         <div className="grid gap-3 sm:grid-cols-3">
-          <Input placeholder="Campaign name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
-          <select aria-label="Channel" value={f.channel} onChange={(e) => setF({ ...f, channel: e.target.value })} className="rounded-lg border border-border bg-background px-2 py-2 text-sm">
+          <Input placeholder={t("marketing.campaigns.name")} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+          <select aria-label={t("marketing.campaigns.channel")} value={f.channel} onChange={(e) => setF({ ...f, channel: e.target.value })} className="rounded-lg border border-border bg-background px-2 py-2 text-sm">
             <option value="SMS">SMS</option>
             <option value="WHATSAPP">WhatsApp</option>
             <option value="EMAIL">Email</option>
           </select>
-          <select aria-label="Audience" value={f.segment} onChange={(e) => setF({ ...f, segment: e.target.value })} className="rounded-lg border border-border bg-background px-2 py-2 text-sm">
-            <option value="ALL">All customers</option>
-            <option value="LOYAL">Loyal (5+ orders)</option>
-            <option value="LAPSED">Lapsed (60+ days)</option>
-            <option value="BIRTHDAY_MONTH">Birthday this month</option>
+          <select aria-label={t("marketing.campaigns.audience")} value={f.segment} onChange={(e) => setF({ ...f, segment: e.target.value })} className="rounded-lg border border-border bg-background px-2 py-2 text-sm">
+            <option value="ALL">{t("marketing.campaigns.allCustomers")}</option>
+            <option value="LOYAL">{t("marketing.campaigns.loyal")}</option>
+            <option value="LAPSED">{t("marketing.campaigns.lapsed")}</option>
+            <option value="BIRTHDAY_MONTH">{t("marketing.campaigns.birthday")}</option>
           </select>
         </div>
         <textarea
-          aria-label="Message"
-          placeholder="Message"
+          aria-label={t("marketing.campaigns.message")}
+          placeholder={t("marketing.campaigns.message")}
           maxLength={600}
           value={f.message}
           onChange={(e) => setF({ ...f, message: e.target.value })}
@@ -205,12 +208,11 @@ function Campaigns({ branchId }: { branchId: string | null }) {
             disabled={createCampaign.isPending}
             onClick={() =>
               createCampaign.mutate(f, {
-                onSuccess: () => { toast.success("Campaign saved"); setF({ ...f, name: "", message: "" }); },
+                onSuccess: () => { toast.success(t("marketing.campaigns.saved")); setF({ ...f, name: "", message: "" }); },
                 onError: (e) => toast.error(errMsg(e)),
               })
             }
-          >
-            Save campaign
+          >{t("marketing.campaigns.save")}
           </Button>
         </div>
       </Card>
@@ -225,36 +227,35 @@ function Campaigns({ branchId }: { branchId: string | null }) {
                 <p className="text-xs text-muted-foreground">{c.message}</p>
                 <p className="text-xs text-muted-foreground">
                   <AudienceCount branchId={branchId} id={c.id} />
-                  {c.lastSentAt && ` · last sent ${new Date(c.lastSentAt).toLocaleString()} to ${c.lastSentCount ?? 0}`}
+                  {c.lastSentAt && ` · ${t("marketing.campaigns.lastSent", { date: new Date(c.lastSentAt).toLocaleString(), count: c.lastSentCount ?? 0 })}`}
                 </p>
               </div>
               <div className="flex gap-2">
                 <a href={`/api/v1/marketing/campaigns/${c.id}/audience.csv?branchId=${branchId}`} className="inline-flex h-8 items-center rounded-lg border border-border px-3 text-sm hover:bg-secondary">
-                  <Download className="mr-2 h-4 w-4" /> Audience CSV
+                  <Download className="mr-2 h-4 w-4" /> {t("marketing.campaigns.audienceCsv")}
                 </a>
                 <Button
                   size="sm"
                   disabled={sendCampaign.isPending}
                   onClick={() =>
-                    confirm(`Send "${c.name}" now to everyone in this audience?`) &&
+                    confirm(t("marketing.campaigns.confirmSend", { name: c.name })) &&
                     sendCampaign.mutate(c.id, {
-                      onSuccess: (r) => toast.success(`Sent to ${r.sent}${r.failed ? `, ${r.failed} failed` : ""}`),
+                      onSuccess: (r) => toast.success(t("marketing.campaigns.sent", { sent: r.sent, failed: r.failed ? t("marketing.campaigns.failedSuffix", { count: r.failed }) : "" })),
                       onError: (e) => toast.error(errMsg(e)),
                     })
                   }
-                >
-                  Send now
+                >{t("marketing.campaigns.sendNow")}
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => confirm(`Delete ${c.name}?`) && deleteCampaign.mutate(c.id)}>Delete</Button>
+                <Button size="sm" variant="outline" onClick={() => confirm(t("marketing.common.confirmDeleteName", { name: c.name })) && deleteCampaign.mutate(c.id)}>{t("marketing.common.delete")}</Button>
               </div>
             </div>
           ))
         ) : (
-          <p className="p-6 text-center text-sm text-muted-foreground">No campaigns yet.</p>
+          <p className="p-6 text-center text-sm text-muted-foreground">{t("marketing.campaigns.empty")}</p>
         )}
       </Card>
       <p className="text-xs text-muted-foreground">
-        Email is sent through your SMTP server (set <code>SMTP_URL</code> and <code>SMTP_FROM</code> on the server).
+        {t("marketing.campaigns.deliveryNote")} (set <code>SMTP_URL</code> and <code>SMTP_FROM</code> on the server).
         SMS and WhatsApp are handed to a webhook subscribed to <code>campaign.message</code> (Settings &gt; Webhooks) for
         your messaging service to deliver. Customers marked &ldquo;do not send marketing&rdquo; are always excluded.
       </p>
@@ -263,18 +264,19 @@ function Campaigns({ branchId }: { branchId: string | null }) {
 }
 
 export default function MarketingPage() {
+  const { t } = useI18n();
   const { branchId } = useBranch();
   const [tab, setTab] = useState<Tab>("coupons");
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-[32px] font-semibold tracking-tight text-foreground">Marketing</h1>
-        <p className="text-sm text-muted-foreground">Coupons, happy hours and customer campaigns</p>
+        <h1 className="text-[32px] font-semibold tracking-tight text-foreground">{t("marketing.title")}</h1>
+        <p className="text-sm text-muted-foreground">{t("marketing.description")}</p>
       </div>
       <div className="flex gap-2">
-        {TABS.map((t) => (
-          <button key={t} type="button" onClick={() => setTab(t)} className={cn("rounded-full border px-3.5 py-1 text-xs capitalize transition-colors", tab === t ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:bg-secondary")}>
-            {t}
+        {TABS.map((item) => (
+          <button key={item} type="button" onClick={() => setTab(item)} className={cn("rounded-full border px-3.5 py-1 text-xs capitalize transition-colors", tab === item ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:bg-secondary")}>
+            {t(`marketing.tabs.${item === "happy hour" ? "happyhour" : item}`)}
           </button>
         ))}
       </div>

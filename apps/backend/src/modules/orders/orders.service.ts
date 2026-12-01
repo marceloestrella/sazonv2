@@ -51,6 +51,36 @@ import {
 import { ReferralsService } from '../referrals/referrals.service';
 import { VerifactuService } from '../verifactu/verifactu.service';
 
+/**
+ * Extra data stored on an order line that came from the guest table app
+ * (apps/diner): the round it was sent in and what the guest picked, exactly
+ * as they saw it.
+ */
+export interface OrderLineExtra {
+  dinerRoundId?: number;
+  dinerMeta?: Prisma.InputJsonValue;
+}
+
+// For nested `items.create` under an order (relation-style input).
+function lineExtraConnect(extra?: OrderLineExtra) {
+  if (!extra) return {};
+  return {
+    ...(extra.dinerRoundId != null
+      ? { dinerRound: { connect: { id: extra.dinerRoundId } } }
+      : {}),
+    ...(extra.dinerMeta !== undefined ? { dinerMeta: extra.dinerMeta } : {}),
+  };
+}
+
+// For `orderItem.create` with scalar foreign keys.
+function lineExtraCreate(extra?: OrderLineExtra) {
+  if (!extra) return {};
+  return {
+    ...(extra.dinerRoundId != null ? { dinerRoundId: extra.dinerRoundId } : {}),
+    ...(extra.dinerMeta !== undefined ? { dinerMeta: extra.dinerMeta } : {}),
+  };
+}
+
 const KOT_FORWARD_STATUSES = [
   'ACCEPTED',
   'PREPARING',
@@ -187,6 +217,8 @@ export class OrdersService {
        * kitchen, occupies a table or raises a "new order" alert.
        */
       historical?: { createdAt: Date };
+      /** Per line (same order as dto.items): guest table app round + what the guest picked. */
+      lineExtras?: OrderLineExtra[];
     } = {},
   ) {
     const channel = options.channel ?? 'STAFF';
@@ -404,7 +436,8 @@ export class OrdersService {
               }
             : {}),
           items: {
-            create: lineInputs.map((line) => ({
+            create: lineInputs.map((line, i) => ({
+              ...lineExtraConnect(options.lineExtras?.[i]),
               menuItem: { connect: { id: line.menuItem.id } },
               nameSnapshot: line.menuItem.name,
               unitPriceSnapshot: line.menuItem.price,
@@ -510,7 +543,12 @@ export class OrdersService {
     branchId: string,
     orderId: string,
     items: CartItemDto[],
-    options: { enforceModifierLimits?: boolean; websiteOnly?: boolean } = {},
+    options: {
+      enforceModifierLimits?: boolean;
+      websiteOnly?: boolean;
+      /** Per line (same order as items): guest table app round + what the guest picked. */
+      lineExtras?: OrderLineExtra[];
+    } = {},
   ) {
     const order = await this.prisma.order.findFirst({
       where: { id: orderId, branchId },
@@ -562,9 +600,10 @@ export class OrdersService {
 
     const updated = await this.prisma.$transaction(async (tx) => {
       const newItems = await Promise.all(
-        lineInputs.map((line) =>
+        lineInputs.map((line, i) =>
           tx.orderItem.create({
             data: {
+              ...lineExtraCreate(options.lineExtras?.[i]),
               orderId,
               menuItemId: line.menuItem.id,
               nameSnapshot: line.menuItem.name,

@@ -1,0 +1,27 @@
+{
+  "layout.appShell.navigation": "Navegación",
+  "layout.appShell.openNavigation": "Abrir navegación",
+  "layout.brandFooter.contactSupport": "Contactar a soporte",
+  "layout.deleteAccount.cancel": "Cancelar",
+  "layout.deleteAccount.connectionError": "No se pudo eliminar la cuenta. Revisa tu conexión e inténtalo de nuevo.",
+  "layout.deleteAccount.description": "Se eliminarán tu nombre, teléfono, correo y datos de acceso, y se cerrará tu sesión en todos lados. Las Órdenes y cuentas que atendiste permanecerán en los registros del restaurante, sin tu nombre. Esta acción no se puede deshacer.",
+  "layout.deleteAccount.passwordLabel": "Ingresa tu contraseña para confirmar",
+  "layout.deleteAccount.title": "Eliminar mi cuenta",
+  "layout.mobileBottomNav.more": "Más",
+  "layout.mobileBottomNav.primary": "Principal"
+  ,"layout.userMenu.toggleTheme": "Cambiar tema"
+  ,"layout.userMenu.signOut": "Cerrar sesión"
+  ,"layout.userMenu.changeServer": "Cambiar servidor"
+  ,"layout.userMenu.deleteAccount": "Eliminar mi cuenta"
+  ,"layout.notificationBell.title": "Notificaciones"
+  ,"layout.notificationBell.unreadLabel": "Notificaciones, {count} sin leer"
+  ,"layout.notificationBell.muteSound": "Silenciar el sonido de notificaciones en este dispositivo"
+  ,"layout.notificationBell.unmuteSound": "Activar el sonido de notificaciones en este dispositivo"
+  ,"layout.notificationBell.markAllRead": "Marcar todas las notificaciones como leídas"
+  ,"layout.notificationBell.emptyTitle": "Aún no hay notificaciones"
+  ,"layout.notificationBell.emptyDescription": "Aquí aparecerán las Órdenes nuevas y las comandas listas."
+  ,"layout.notificationBell.justNow": "ahora mismo"
+  ,"layout.notificationBell.minutesAgo": "hace {count} min"
+  ,"layout.notificationBell.hoursAgo": "hace {count} h"
+  ,"layout.notificationBell.daysAgo": "hace {count} días"
+}

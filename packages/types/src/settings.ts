@@ -19,7 +19,10 @@ export const restaurantSettingsSchema = z.object({
   upiVpa: z
     .string()
     .trim()
-    .regex(/^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z][a-zA-Z0-9]{1,64}$/, "Enter a valid UPI id like name@bank")
+    .regex(
+      /^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z][a-zA-Z0-9]{1,64}$/,
+      "Enter a valid UPI id like name@bank",
+    )
     .optional()
     .nullable(),
   upiPayeeName: z.string().trim().max(60).optional().nullable(),
@@ -41,6 +44,8 @@ export type RestaurantSettingsDto = z.infer<typeof restaurantSettingsSchema>;
 import { TAX_MODES, TAX_REGIMES } from "./tax";
 
 export const branchSettingsSchema = z.object({
+  wifiSsid: z.string().trim().max(100).optional(),
+  wifiPassword: z.string().trim().max(100).optional(),
   name: z.string().min(1).optional(),
   address: z.string().optional(),
   phone: z.string().optional(),

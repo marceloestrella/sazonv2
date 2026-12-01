@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "Sazon Runner",
+    "slug": "sazon",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.sazon.runner"
+    },
+    "android": {
+      "package": "com.sazon.runner",
+      "adaptiveIcon": {
+        "backgroundColor": "#17140F"
+      }
+    },
+    "extra": {
+      "apiUrl": "http://localhost:5000",
+      "eas": {
+        "projectId": "102e8657-5c39-443f-86f8-eb1525dfedae"
+      }
+    },
+    "owner": "marceloestrellas-team",
+    "plugins": [
+      "expo-font",
+      "expo-secure-store",
+      "expo-status-bar"
+    ]
+  }
+}

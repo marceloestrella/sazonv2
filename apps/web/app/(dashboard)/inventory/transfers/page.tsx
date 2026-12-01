@@ -13,6 +13,7 @@ import { useBranch } from "@/hooks/use-branch";
 import { useIngredients } from "@/hooks/use-inventory";
 import { api, ApiError } from "@/lib/api";
 import { formatCurrency } from "@/lib/format";
+import { useI18n } from "@/lib/i18n/context";
 
 interface TransferView {
   branches: { id: string; name: string }[];
@@ -31,6 +32,7 @@ interface TransferView {
 }
 
 export default function TransfersPage() {
+  const { t } = useI18n();
   const { branchId } = useBranch();
   const qc = useQueryClient();
   const { data: ingredients } = useIngredients(branchId);
@@ -58,9 +60,9 @@ export default function TransfersPage() {
       qc.invalidateQueries({ queryKey: ["inventory"] });
       setQuantity("");
       setNote("");
-      toast.success("Stock transferred");
+      toast.success(t("inventory.transfers.success"));
     },
-    onError: (e) => toast.error(e instanceof ApiError ? e.message : "Transfer failed"),
+    onError: (e) => toast.error(e instanceof ApiError ? e.message : t("inventory.transfers.failed")),
   });
 
   const noOtherBranch = !!data && data.branches.length === 0;
@@ -69,40 +71,40 @@ export default function TransfersPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-[32px] font-semibold tracking-tight text-foreground">Inventory</h1>
-        <p className="text-sm text-muted-foreground">Move stock between your branches</p>
+        <h1 className="text-[32px] font-semibold tracking-tight text-foreground">{t("inventory.transfers.title")}</h1>
+        <p className="text-sm text-muted-foreground">{t("inventory.transfers.description")}</p>
       </div>
       <InventoryTabs />
 
       <Card className="flex flex-col gap-4 p-4">
         {noOtherBranch ? (
-          <p className="text-sm text-muted-foreground">Add a second branch to transfer stock between locations.</p>
+          <p className="text-sm text-muted-foreground">{t("inventory.transfers.noOtherBranch")}</p>
         ) : (
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex flex-col gap-1">
-              <label htmlFor="tr-ing" className="text-xs text-muted-foreground">Ingredient (this branch)</label>
+              <label htmlFor="tr-ing" className="text-xs text-muted-foreground">{t("inventory.transfers.ingredientThisBranch")}</label>
               <select id="tr-ing" className={selectCls} value={ingredientId} onChange={(e) => setIngredient(e.target.value)}>
-                <option value="">Choose…</option>
+                <option value="">{t("inventory.transfers.choose")}</option>
                 {ingredients?.map((i) => <option key={i.id} value={i.id}>{i.name} ({i.currentStock} {i.unit})</option>)}
               </select>
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor="tr-qty" className="text-xs text-muted-foreground">Quantity{ingredient ? ` (${ingredient.unit})` : ""}</label>
+              <label htmlFor="tr-qty" className="text-xs text-muted-foreground">{t("inventory.transfers.quantity")}{ingredient ? ` (${ingredient.unit})` : ""}</label>
               <Input id="tr-qty" type="number" min="0" step="0.001" className="w-32" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor="tr-to" className="text-xs text-muted-foreground">To branch</label>
+              <label htmlFor="tr-to" className="text-xs text-muted-foreground">{t("inventory.transfers.toBranch")}</label>
               <select id="tr-to" className={selectCls} value={toBranchId} onChange={(e) => setTo(e.target.value)}>
-                <option value="">Choose…</option>
+                <option value="">{t("inventory.transfers.choose")}</option>
                 {data?.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
               </select>
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor="tr-note" className="text-xs text-muted-foreground">Note</label>
+              <label htmlFor="tr-note" className="text-xs text-muted-foreground">{t("inventory.transfers.note")}</label>
               <Input id="tr-note" className="w-52" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
             </div>
             <Button disabled={!ingredientId || !toBranchId || !(Number(quantity) > 0) || send.isPending} onClick={() => send.mutate()}>
-              {send.isPending ? "Moving…" : "Transfer"}
+              {send.isPending ? t("inventory.transfers.moving") : t("inventory.transfers.transfer")}
             </Button>
           </div>
         )}
@@ -114,7 +116,7 @@ export default function TransfersPage() {
         ) : data && data.history.length > 0 ? (
           <table className="w-full text-sm">
             <thead className="text-left text-xs text-muted-foreground">
-              <tr><th className="py-1">When</th><th>Ingredient</th><th>Quantity</th><th>Route</th><th className="text-right">Cost / unit</th></tr>
+              <tr><th className="py-1">{t("inventory.transfers.when")}</th><th>{t("inventory.transfers.ingredient")}</th><th>{t("inventory.transfers.quantity")}</th><th>{t("inventory.transfers.route")}</th><th className="text-right">{t("inventory.transfers.costPerUnit")}</th></tr>
             </thead>
             <tbody>
               {data.history.map((t) => (
@@ -129,7 +131,7 @@ export default function TransfersPage() {
             </tbody>
           </table>
         ) : (
-          <p className="py-8 text-center text-sm text-muted-foreground">No transfers yet.</p>
+          <p className="py-8 text-center text-sm text-muted-foreground">{t("inventory.transfers.empty")}</p>
         )}
       </Card>
     </div>

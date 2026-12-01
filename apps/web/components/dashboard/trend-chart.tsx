@@ -11,13 +11,12 @@ import {
 } from "recharts";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getDefaultLocale, subscribeToFormatDefaults } from "@/lib/format";
+import { useSyncExternalStore } from "react";
 
-function formatDayLabel(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+function useFormatLocale() {
+  return useSyncExternalStore(subscribeToFormatDefaults, getDefaultLocale, getDefaultLocale);
 }
-
-// Axis ticks are short (10K); the tooltip carries the exact currency value.
-const compactNumber = new Intl.NumberFormat("en-IN", { notation: "compact", maximumFractionDigits: 1 });
 
 export function TrendChart({
   title,
@@ -38,6 +37,9 @@ export function TrendChart({
   isLoading: boolean;
   emptyMessage: string;
 }) {
+  const locale = useFormatLocale();
+  const formatDayLabel = (dateStr: string) => new Date(dateStr).toLocaleDateString(locale, { day: "numeric", month: "short" });
+  const compactNumber = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
   const hasData = data.some((d) => Number(d[valueKey]) > 0);
 
   return (

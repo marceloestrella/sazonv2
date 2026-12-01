@@ -19,6 +19,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useApplyUpdate, useUpdateCheck } from "@/hooks/use-updates";
 import { ApiError } from "@/lib/api";
+import { tGlobal, useI18n } from "@/lib/i18n/context";
 
 // After "Update now" the updater sidecar pulls the new images (the app keeps
 // running meanwhile) and then restarts the backend. Each tick asks the
@@ -33,7 +34,7 @@ function pollUntilBackUp(onFailed: () => void) {
     if (Date.now() - start > timeoutMs) {
       clearInterval(interval);
       onFailed();
-      toast.error("Still not back after 10 minutes — check the server directly.");
+      toast.error(tGlobal("settings.updates.timeout"));
       return;
     }
     try {
@@ -46,12 +47,12 @@ function pollUntilBackUp(onFailed: () => void) {
         if (p.state === "error") {
           clearInterval(interval);
           onFailed();
-          toast.error(`Update failed: ${p.error ?? "unknown error"}. The old version is still running.`);
+          toast.error(tGlobal("settings.updates.failed", { error: p.error ?? tGlobal("settings.updates.unknownError") }));
           return;
         }
         if (p.state === "done") {
           clearInterval(interval);
-          toast.success("Update finished — reloading.");
+          toast.success(tGlobal("settings.updates.finished"));
           window.location.reload();
           return;
         }
@@ -65,7 +66,7 @@ function pollUntilBackUp(onFailed: () => void) {
       const res = await fetch("/api/health", { cache: "no-store" });
       if (res.ok && wentDown) {
         clearInterval(interval);
-        toast.success("Update finished — reloading.");
+        toast.success(tGlobal("settings.updates.finished"));
         window.location.reload();
       }
     } catch {
@@ -75,6 +76,7 @@ function pollUntilBackUp(onFailed: () => void) {
 }
 
 export default function UpdatesPage() {
+  const { t } = useI18n();
   const { data, isLoading, refetch, isFetching } = useUpdateCheck();
   const applyUpdate = useApplyUpdate();
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -90,7 +92,7 @@ export default function UpdatesPage() {
       },
       onError: (err) => {
         setApplying(false);
-        toast.error(err instanceof ApiError ? err.message : "Could not start the update");
+        toast.error(err instanceof ApiError ? err.message : t("settings.updates.couldNotStart"));
       },
     });
   };
@@ -102,9 +104,9 @@ export default function UpdatesPage() {
       <Card className="flex flex-col gap-4 p-6">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-medium">Application Updates</h2>
+            <h2 className="text-base font-medium">{t("settings.updates.title")}</h2>
             <p className="text-sm text-muted-foreground">
-              Check the current version against the latest release on GitHub.
+              {t("settings.updates.description")}
             </p>
           </div>
           <Button
@@ -113,7 +115,7 @@ export default function UpdatesPage() {
             onClick={() => refetch()}
             disabled={isFetching}
           >
-            {isFetching ? "Checking…" : "Check for update"}
+            {isFetching ? t("settings.updates.checking") : t("settings.updates.checkForUpdate")}
           </Button>
         </div>
 
@@ -122,11 +124,11 @@ export default function UpdatesPage() {
         ) : data ? (
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-muted-foreground">Running:</span>
+              <span className="text-muted-foreground">{t("settings.updates.running")}</span>
               <Badge variant="outline">{data.currentVersion}</Badge>
               {data.latestVersion && (
                 <>
-                  <span className="text-muted-foreground">Latest:</span>
+                  <span className="text-muted-foreground">{t("settings.updates.latest")}</span>
                   <Badge variant={data.updateAvailable || data.building ? "secondary" : "outline"}>
                     {data.latestVersion}
                   </Badge>
@@ -134,25 +136,25 @@ export default function UpdatesPage() {
               )}
               {data.updateAvailable ? (
                 <Badge className="gap-2">
-                  <NavDot className="ml-0 h-2 w-2" label="Update available" />
-                  Update available
+                  <NavDot className="ml-0 h-2 w-2" label={t("settings.updates.available")} />
+                  {t("settings.updates.available")}
                 </Badge>
               ) : data.building ? (
-                <Badge variant="outline">New release building</Badge>
+                <Badge variant="outline">{t("settings.updates.building")}</Badge>
               ) : (
-                <Badge variant="outline">Up to date</Badge>
+                <Badge variant="outline">{t("settings.updates.upToDate")}</Badge>
               )}
             </div>
 
             {data.currentVersion === "dev" && (
               <p className="text-sm text-muted-foreground">
-                Running a dev build — version comparison isn&apos;t meaningful here.
+                {t("settings.updates.devBuild")}
               </p>
             )}
 
             {data.building && (
               <p className="text-sm text-muted-foreground">
-                {data.latestVersion} is published but its images are still being built. Check again in a few minutes.
+              {t("settings.updates.releaseBuilding", { version: data.latestVersion ?? "" })}
               </p>
             )}
 
@@ -163,7 +165,7 @@ export default function UpdatesPage() {
                 rel="noreferrer"
                 className="text-sm text-muted-foreground underline underline-offset-3 hover:text-foreground"
               >
-                View release notes
+                {t("settings.updates.releaseNotes")}
               </a>
             )}
 
@@ -173,7 +175,7 @@ export default function UpdatesPage() {
                 disabled={applying}
                 onClick={() => setConfirmOpen(true)}
               >
-                {applying ? "Updating…" : "Update now"}
+                {applying ? t("settings.updates.updating") : t("settings.updates.updateNow")}
               </Button>
             )}
           </div>
@@ -183,16 +185,14 @@ export default function UpdatesPage() {
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Update and restart the application?</DialogTitle>
+            <DialogTitle>{t("settings.updates.confirmTitle")}</DialogTitle>
             <DialogDescription>
-              This pulls the latest release and rebuilds/restarts every service. The
-              app will be briefly unreachable while it restarts — this page will
-              reload automatically once it&apos;s back.
+              {t("settings.updates.confirmDescription")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
-            <Button onClick={handleUpdate}>Update now</Button>
+            <DialogClose render={<Button variant="outline" />}>{t("settings.updates.cancel")}</DialogClose>
+            <Button onClick={handleUpdate}>{t("settings.updates.updateNow")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

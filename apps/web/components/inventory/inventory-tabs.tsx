@@ -3,18 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/context";
 
 const TABS = [
-  { label: "Ingredients", href: "/inventory" },
-  { label: "Suppliers", href: "/inventory/suppliers" },
-  { label: "Purchase Orders", href: "/inventory/purchase-orders" },
-  { label: "Procurement", href: "/inventory/procurement" },
-  { label: "Transfers", href: "/inventory/transfers" },
-  { label: "Waste", href: "/inventory/waste" },
+  { name: "ingredients", href: "/inventory" },
+  { name: "suppliers", href: "/inventory/suppliers" },
+  { name: "purchaseOrders", href: "/inventory/purchase-orders" },
+  { name: "procurement", href: "/inventory/procurement" },
+  { name: "transfers", href: "/inventory/transfers" },
+  { name: "waste", href: "/inventory/waste" },
 ];
 
 export function InventoryTabs() {
   const pathname = usePathname();
+  const { t } = useI18n();
 
   return (
     <nav className="flex gap-1 border-b border-border">
@@ -32,7 +34,7 @@ export function InventoryTabs() {
                 : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
-            {tab.label}
+            {t(`inventory.tabs.${tab.name}`)}
           </Link>
         );
       })}

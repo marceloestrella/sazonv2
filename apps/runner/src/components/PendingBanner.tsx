@@ -1,0 +1,84 @@
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import type { PendingNotice } from "../store/notifications.store";
+import { colors, spacing } from "../theme/colors";
+import { fonts } from "../theme/type";
+
+type PendingBannerProps = {
+  notification: PendingNotice;
+  onDismiss(): void;
+  onView(): void;
+};
+
+export function PendingBanner({ notification, onDismiss, onView }: PendingBannerProps) {
+  const backgroundColor = notification.color === "kitchen"
+    ? colors.kitchen
+    : notification.color === "late"
+      ? colors.danger
+      : colors.action;
+  const darkText = notification.color === "kitchen";
+
+  return (
+    <View accessibilityLiveRegion="polite" style={[styles.banner, { backgroundColor }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Ver pendiente"
+        onPress={onView}
+        style={styles.message}
+      >
+        <Text numberOfLines={1} style={[styles.title, darkText && styles.dark]}>
+          {notification.title}
+        </Text>
+        <Text numberOfLines={1} style={[styles.detail, darkText && styles.dark]}>
+          {notification.detail}
+        </Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Cerrar aviso"
+        onPress={onDismiss}
+        style={styles.close}
+      >
+        <Text style={[styles.title, darkText && styles.dark]}>×</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  banner: {
+    alignItems: "center",
+    borderRadius: 8,
+    flexDirection: "row",
+    height: 68,
+    left: 14,
+    paddingHorizontal: spacing.md,
+    position: "absolute",
+    right: 14,
+    top: 46,
+    zIndex: 50
+  },
+  message: {
+    flex: 1,
+    justifyContent: "center",
+    minHeight: 44
+  },
+  title: {
+    color: colors.text,
+    fontFamily: fonts.bodyBold,
+    fontSize: 15
+  },
+  detail: {
+    color: colors.text,
+    fontFamily: fonts.body,
+    fontSize: 13
+  },
+  dark: {
+    color: colors.bg
+  },
+  close: {
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 44,
+    minWidth: 44
+  }
+});

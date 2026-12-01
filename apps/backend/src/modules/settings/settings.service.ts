@@ -53,6 +53,8 @@ export class SettingsService {
         taxMode: true,
         taxLabel: true,
         taxId: true,
+        wifiSsid: true,
+        wifiPassword: true,
       },
     });
     if (!restaurant || !branch) {

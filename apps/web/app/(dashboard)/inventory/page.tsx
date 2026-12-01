@@ -23,8 +23,10 @@ import { hasPermission, useCurrentUser } from "@/hooks/use-auth";
 import { useBranch } from "@/hooks/use-branch";
 import { useIngredients, useTrackingStatus } from "@/hooks/use-inventory";
 import { formatCurrency } from "@/lib/format";
+import { useI18n } from "@/lib/i18n/context";
 
 function InventoryView() {
+  const { t } = useI18n();
   const { branchId } = useBranch();
   const { data: me } = useCurrentUser();
   const canImport = hasPermission(me?.user, "inventory.manage");
@@ -45,9 +47,9 @@ function InventoryView() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-[32px] font-semibold tracking-tight text-foreground">Inventory</h1>
+          <h1 className="text-[32px] font-semibold tracking-tight text-foreground">{t("inventory.overview.title")}</h1>
           <p className="text-sm text-muted-foreground">
-            Ingredients, recipe costing, purchase orders, and waste
+            {t("inventory.overview.description")}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -63,10 +65,10 @@ function InventoryView() {
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
           <div className="flex flex-col gap-1">
             <p className="font-medium text-foreground">
-              {trackingStatus.problems.length} stock-tracked menu item{trackingStatus.problems.length === 1 ? "" : "s"} will deduct nothing when sold
+              {t(`inventory.overview.trackingWarning.${trackingStatus.problems.length === 1 ? "one" : "other"}`, { count: trackingStatus.problems.length })}
             </p>
             <p className="text-muted-foreground">
-              Add a recipe or pick the stock item (Menu → Edit item → Stock when sold):{" "}
+              {t("inventory.overview.trackingInstructions")}:{" "}
               {trackingStatus.problems.map((p) => p.name).join(", ")}
             </p>
           </div>
@@ -75,7 +77,7 @@ function InventoryView() {
 
       <div className="flex flex-wrap items-center gap-3">
         <Input
-          placeholder="Search ingredients…"
+          placeholder={t("inventory.overview.searchPlaceholder")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="max-w-sm"
@@ -91,7 +93,7 @@ function InventoryView() {
               : "border-border text-muted-foreground hover:bg-secondary")
           }
         >
-          Low stock only
+          {t("inventory.overview.lowStockOnly")}
         </button>
       </div>
 
@@ -106,12 +108,12 @@ function InventoryView() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Ingredient</TableHead>
-                <TableHead>Unit</TableHead>
-                <TableHead className="text-right">Current stock</TableHead>
-                <TableHead className="text-right">Reorder level</TableHead>
-                <TableHead className="text-right">Avg. cost / unit</TableHead>
-                <TableHead className="text-right">Stock value</TableHead>
+                <TableHead>{t("inventory.overview.ingredient")}</TableHead>
+                <TableHead>{t("inventory.overview.unit")}</TableHead>
+                <TableHead className="text-right">{t("inventory.overview.currentStock")}</TableHead>
+                <TableHead className="text-right">{t("inventory.overview.reorderLevel")}</TableHead>
+                <TableHead className="text-right">{t("inventory.overview.averageCostPerUnit")}</TableHead>
+                <TableHead className="text-right">{t("inventory.overview.stockValue")}</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
@@ -126,7 +128,7 @@ function InventoryView() {
                         {isLow && (
                           <Badge variant="destructive" className="gap-1">
                             <AlertTriangle className="h-3 w-3" />
-                            Low stock
+                            {t("inventory.overview.lowStock")}
                           </Badge>
                         )}
                       </div>
@@ -152,9 +154,9 @@ function InventoryView() {
           </Table>
         ) : (
           <div className="flex flex-col items-center gap-2 py-16 text-center">
-            <p className="text-sm font-medium text-foreground">No ingredients yet</p>
+            <p className="text-sm font-medium text-foreground">{t("inventory.overview.emptyTitle")}</p>
             <p className="text-sm text-muted-foreground">
-              Add your raw materials to start recipe costing and stock tracking.
+              {t("inventory.overview.emptyDescription")}
             </p>
           </div>
         )}

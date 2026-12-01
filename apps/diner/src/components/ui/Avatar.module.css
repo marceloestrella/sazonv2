@@ -1,0 +1,23 @@
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-family: 'Onest', sans-serif;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+  border: 2px solid var(--surface);
+}
+
+.sm { width: 32px; height: 32px; font-size: 12px; }
+.md { width: 40px; height: 40px; font-size: 15px; }
+.lg { width: 52px; height: 52px; font-size: 20px; }
+
+.stack {
+  display: flex;
+  flex-direction: row-reverse;
+}
+.stack .avatar + .avatar {
+  margin-right: -10px;
+}

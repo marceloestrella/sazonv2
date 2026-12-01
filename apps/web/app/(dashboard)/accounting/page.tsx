@@ -19,10 +19,11 @@ import { useBranch } from "@/hooks/use-branch";
 import { ApiError } from "@/lib/api";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/context";
 import { BalanceSheetTab, BankTab, BudgetsTab } from "@/components/accounting/finance-tabs";
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
-const errMsg = (e: unknown) => (e instanceof ApiError ? e.message : "Something went wrong");
+const errMsg = (e: unknown) => (e instanceof ApiError ? e.message : "accounting.common.error");
 const TABS = ["expenses", "cash close", "profit & loss", "balance sheet", "budgets", "bank", "gst", "branches"] as const;
 type Tab = (typeof TABS)[number];
 
@@ -59,6 +60,7 @@ function Row({ label, value, strong }: { label: string; value: string; strong?: 
 }
 
 function Expenses({ branchId }: { branchId: string | null }) {
+  const { t } = useI18n();
   const [range, setRange] = useState(monthRange);
   const { data, isLoading } = useExpenses(branchId, range.from, range.to);
   const { addExpense, deleteExpense } = useAccountingActions(branchId);
@@ -67,15 +69,15 @@ function Expenses({ branchId }: { branchId: string | null }) {
 
   const submit = () => {
     const amount = Number(f.amount);
-    if (!f.category.trim() || !(amount > 0)) return toast.error("Enter a category and an amount");
+    if (!f.category.trim() || !(amount > 0)) return toast.error(t("accounting.expenses.validation"));
     addExpense.mutate(
       { spentOn: f.spentOn, category: f.category.trim(), amount, note: f.note || undefined, paidFromCash: f.paidFromCash },
       {
         onSuccess: () => {
-          toast.success("Expense added");
+          toast.success(t("accounting.expenses.added"));
           setF({ ...f, category: "", amount: "", note: "" });
         },
-        onError: (e) => toast.error(errMsg(e)),
+        onError: (e) => toast.error(t(errMsg(e))),
       },
     );
   };
@@ -84,15 +86,15 @@ function Expenses({ branchId }: { branchId: string | null }) {
     <div className="flex flex-col gap-4">
       <Card className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5">
         <Input type="date" value={f.spentOn} onChange={(e) => setF({ ...f, spentOn: e.target.value })} />
-        <Input placeholder="Category (Rent, Supplies…)" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} />
-        <Input placeholder="Amount" inputMode="decimal" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} />
-        <Input placeholder="Note" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
+        <Input placeholder={t("accounting.expenses.categoryPlaceholder")} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} />
+        <Input placeholder={t("accounting.common.amount")} inputMode="decimal" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} />
+        <Input placeholder={t("accounting.common.note")} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={f.paidFromCash} onChange={(e) => setF({ ...f, paidFromCash: e.target.checked })} />
-          Paid from till
+          {t("accounting.expenses.paidFromTill")}
         </label>
         <div className="sm:col-span-2 lg:col-span-5">
-          <Button onClick={submit} disabled={addExpense.isPending}>Add expense</Button>
+          <Button onClick={submit} disabled={addExpense.isPending}>{t("accounting.expenses.add")}</Button>
         </div>
       </Card>
       <RangePicker range={range} onChange={setRange} />
@@ -109,19 +111,19 @@ function Expenses({ branchId }: { branchId: string | null }) {
                 </span>
                 <span className="flex items-center gap-3">
                   {formatCurrency(e.amount)}
-                  <Button size="sm" variant="outline" onClick={() => deleteExpense.mutate(e.id, { onError: (err) => toast.error(errMsg(err)) })}>
-                    Delete
+                  <Button size="sm" variant="outline" onClick={() => deleteExpense.mutate(e.id, { onError: (err) => toast.error(t(errMsg(err))) })}>
+                    {t("accounting.common.delete")}
                   </Button>
                 </span>
               </div>
             ))}
             <div className="flex justify-between px-4 py-2.5 text-sm font-semibold">
-              <span>Total</span>
+              <span>{t("accounting.common.total")}</span>
               <span>{formatCurrency(total)}</span>
             </div>
           </>
         ) : (
-          <p className="p-6 text-center text-sm text-muted-foreground">No expenses in this range.</p>
+          <p className="p-6 text-center text-sm text-muted-foreground">{t("accounting.expenses.empty")}</p>
         )}
       </Card>
     </div>
@@ -129,6 +131,7 @@ function Expenses({ branchId }: { branchId: string | null }) {
 }
 
 function CashClose({ branchId }: { branchId: string | null }) {
+  const { t } = useI18n();
   const [date, setDate] = useState(() => iso(new Date()));
   const [floor, setFloor] = useState("0");
   const [counted, setCounted] = useState("");
@@ -143,36 +146,36 @@ function CashClose({ branchId }: { branchId: string | null }) {
       <Card className="flex flex-col gap-3 p-4">
         <div className="flex flex-wrap gap-3">
           <Input type="date" className="w-40" value={date} onChange={(e) => setDate(e.target.value)} />
-          <Input className="w-40" inputMode="decimal" placeholder="Opening float" value={floor} onChange={(e) => setFloor(e.target.value)} />
+          <Input className="w-40" inputMode="decimal" placeholder={t("accounting.cashClose.openingFloat")} value={floor} onChange={(e) => setFloor(e.target.value)} />
         </div>
         {preview && (
           <div>
-            <Row label="Opening float" value={formatCurrency(preview.openingFloat)} />
-            <Row label="Cash sales (net of cash refunds)" value={formatCurrency(preview.cashSales)} />
-            <Row label="Cash expenses" value={`− ${formatCurrency(preview.cashExpenses)}`} />
-            <Row strong label="Expected in till" value={formatCurrency(preview.expectedCash)} />
+            <Row label={t("accounting.cashClose.openingFloat")} value={formatCurrency(preview.openingFloat)} />
+            <Row label={t("accounting.cashClose.cashSales")} value={formatCurrency(preview.cashSales)} />
+            <Row label={t("accounting.cashClose.cashExpenses")} value={`− ${formatCurrency(preview.cashExpenses)}`} />
+            <Row strong label={t("accounting.cashClose.expectedTill")} value={formatCurrency(preview.expectedCash)} />
           </div>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          <Input className="w-40" inputMode="decimal" placeholder="Counted cash" value={counted} onChange={(e) => setCounted(e.target.value)} />
+          <Input className="w-40" inputMode="decimal" placeholder={t("accounting.cashClose.countedCash")} value={counted} onChange={(e) => setCounted(e.target.value)} />
           {variance != null && (
             <span className={cn("text-sm", variance === 0 ? "text-success" : "text-destructive")}>
-              {variance === 0 ? "Balanced" : `${variance > 0 ? "Over" : "Short"} by ${formatCurrency(Math.abs(variance))}`}
+              {variance === 0 ? t("accounting.cashClose.balanced") : `${variance > 0 ? t("accounting.cashClose.over") : t("accounting.cashClose.short")} ${t("accounting.cashClose.by")} ${formatCurrency(Math.abs(variance))}`}
             </span>
           )}
         </div>
-        <Input placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
+        <Input placeholder={t("accounting.common.noteOptional")} value={note} onChange={(e) => setNote(e.target.value)} />
         <div>
           <Button
             disabled={counted === "" || closeDay.isPending}
             onClick={() =>
               closeDay.mutate(
                 { businessDate: date, openingFloat: Number(floor) || 0, countedCash: Number(counted), note: note || undefined },
-                { onSuccess: () => { toast.success("Day closed"); setCounted(""); setNote(""); }, onError: (e) => toast.error(errMsg(e)) },
+                { onSuccess: () => { toast.success(t("accounting.cashClose.dayClosed")); setCounted(""); setNote(""); }, onError: (e) => toast.error(t(errMsg(e))) },
               )
             }
           >
-            Close day
+            {t("accounting.cashClose.closeDay")}
           </Button>
         </div>
       </Card>
@@ -182,12 +185,12 @@ function CashClose({ branchId }: { branchId: string | null }) {
             <div key={c.id} className="flex items-center justify-between px-4 py-2.5 text-sm">
               <span>{c.businessDate.slice(0, 10)}</span>
               <span className="text-muted-foreground">
-                expected {formatCurrency(c.expectedCash)} · counted {formatCurrency(c.countedCash)} · variance {formatCurrency(c.variance)}
+                {t("accounting.cashClose.expected")} {formatCurrency(c.expectedCash)} · {t("accounting.cashClose.counted")} {formatCurrency(c.countedCash)} · {t("accounting.cashClose.variance")} {formatCurrency(c.variance)}
               </span>
             </div>
           ))
         ) : (
-          <p className="p-6 text-center text-sm text-muted-foreground">No closed days yet.</p>
+          <p className="p-6 text-center text-sm text-muted-foreground">{t("accounting.cashClose.empty")}</p>
         )}
       </Card>
     </div>
@@ -195,6 +198,7 @@ function CashClose({ branchId }: { branchId: string | null }) {
 }
 
 function ProfitLossTab({ branchId }: { branchId: string | null }) {
+  const { t } = useI18n();
   const [range, setRange] = useState(monthRange);
   const { data } = useProfitLoss(branchId, range.from, range.to);
   return (
@@ -203,15 +207,15 @@ function ProfitLossTab({ branchId }: { branchId: string | null }) {
       <Card className="p-4">
         {data ? (
           <div>
-            <Row label={`Collected from ${data.orders} paid orders (excl. tips)`} value={formatCurrency(data.grossCollected)} />
-            <Row label="Tax collected" value={`− ${formatCurrency(data.taxCollected)}`} />
-            <Row label="Refunds" value={`− ${formatCurrency(data.refunds)}`} />
-            <Row strong label="Net sales" value={formatCurrency(data.netSales)} />
+            <Row label={t("accounting.profitLoss.collected", { count: data.orders })} value={formatCurrency(data.grossCollected)} />
+            <Row label={t("accounting.profitLoss.taxCollected")} value={`− ${formatCurrency(data.taxCollected)}`} />
+            <Row label={t("accounting.profitLoss.refunds")} value={`− ${formatCurrency(data.refunds)}`} />
+            <Row strong label={t("accounting.profitLoss.netSales")} value={formatCurrency(data.netSales)} />
             {data.expenses.map((e) => (
               <Row key={e.category} label={e.category} value={`− ${formatCurrency(e.amount)}`} />
             ))}
-            <Row label="Payroll (finalized runs)" value={`− ${formatCurrency(data.payrollCost)}`} />
-            <Row strong label="Net profit" value={formatCurrency(data.netProfit)} />
+            <Row label={t("accounting.profitLoss.payroll")} value={`− ${formatCurrency(data.payrollCost)}`} />
+            <Row strong label={t("accounting.profitLoss.netProfit")} value={formatCurrency(data.netProfit)} />
           </div>
         ) : (
           <Skeleton className="h-32" />
@@ -222,6 +226,7 @@ function ProfitLossTab({ branchId }: { branchId: string | null }) {
 }
 
 function GstTab({ branchId }: { branchId: string | null }) {
+  const { t } = useI18n();
   const [range, setRange] = useState(monthRange);
   const { data } = useGst(branchId, range.from, range.to);
   return (
@@ -231,7 +236,7 @@ function GstTab({ branchId }: { branchId: string | null }) {
         {data ? (
           <table className="w-full text-sm">
             <thead className="text-left text-xs text-muted-foreground">
-              <tr><th className="py-1">Rate</th><th>Taxable value</th><th>Tax</th><th className="text-right">Total</th></tr>
+              <tr><th className="py-1">{t("accounting.gst.rate")}</th><th>{t("accounting.gst.taxableValue")}</th><th>{t("accounting.gst.tax")}</th><th className="text-right">{t("accounting.common.total")}</th></tr>
             </thead>
             <tbody>
               {data.rows.map((r) => (
@@ -243,7 +248,7 @@ function GstTab({ branchId }: { branchId: string | null }) {
                 </tr>
               ))}
               <tr className="border-t border-border font-semibold">
-                <td className="py-1.5">Total</td>
+                <td className="py-1.5">{t("accounting.common.total")}</td>
                 <td>{formatCurrency(data.totalTaxable)}</td>
                 <td>{formatCurrency(data.totalTax)}</td>
                 <td className="text-right">{formatCurrency(data.totalTaxable + data.totalTax)}</td>
@@ -254,8 +259,7 @@ function GstTab({ branchId }: { branchId: string | null }) {
           <Skeleton className="h-24" />
         )}
         <p className="mt-3 text-xs text-muted-foreground">
-          Based on paid orders in the range, with each bill&rsquo;s discounts applied pro-rata. Use it as a working
-          summary; have your accountant confirm filings.
+          {t("accounting.gst.disclaimer")}
         </p>
       </Card>
     </div>
@@ -263,6 +267,7 @@ function GstTab({ branchId }: { branchId: string | null }) {
 }
 
 function BranchesTab() {
+  const { t } = useI18n();
   const [range, setRange] = useState(monthRange);
   const { data } = useBranchOverview(range.from, range.to);
   return (
@@ -271,7 +276,7 @@ function BranchesTab() {
       <Card className="overflow-x-auto p-4">
         <table className="w-full text-sm">
           <thead className="text-left text-xs text-muted-foreground">
-            <tr><th className="py-1">Branch</th><th>Orders</th><th>Sales</th><th>Open</th><th>Low stock</th><th className="text-right">Inventory value</th></tr>
+            <tr><th className="py-1">{t("accounting.branches.branch")}</th><th>{t("accounting.branches.orders")}</th><th>{t("accounting.branches.sales")}</th><th>{t("accounting.branches.open")}</th><th>{t("accounting.branches.lowStock")}</th><th className="text-right">{t("accounting.branches.inventoryValue")}</th></tr>
           </thead>
           <tbody>
             {data?.map((b) => (
@@ -292,26 +297,27 @@ function BranchesTab() {
 }
 
 export default function AccountingPage() {
+  const { t } = useI18n();
   const { branchId } = useBranch();
   const [tab, setTab] = useState<Tab>("expenses");
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-[32px] font-semibold tracking-tight text-foreground">Accounting</h1>
-        <p className="text-sm text-muted-foreground">Expenses, cash close, profit &amp; loss, balance sheet, budgets, bank reconciliation, tax and branches</p>
+        <h1 className="text-[32px] font-semibold tracking-tight text-foreground">{t("accounting.page.title")}</h1>
+        <p className="text-sm text-muted-foreground">{t("accounting.page.description")}</p>
       </div>
       <div className="flex flex-wrap gap-2">
-        {TABS.map((t) => (
+        {TABS.map((tabKey) => (
           <button
-            key={t}
+            key={tabKey}
             type="button"
-            onClick={() => setTab(t)}
+            onClick={() => setTab(tabKey)}
             className={cn(
               "rounded-full border px-3.5 py-1 text-xs capitalize transition-colors",
-              tab === t ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:bg-secondary",
+              tab === tabKey ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:bg-secondary",
             )}
           >
-            {t}
+            {t(`accounting.tabs.${tabKey}`)}
           </button>
         ))}
       </div>

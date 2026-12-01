@@ -1,0 +1,25 @@
+.toast {
+  position: fixed;
+  top: calc(var(--safe-top) + 12px);
+  left: 50%;
+  transform: translateX(-50%) translateY(0);
+  background: var(--ink);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 40px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  z-index: 200;
+  animation: toastIn 0.22s ease-out;
+  max-width: calc(100% - 40px);
+}
+
+.belowArrival {
+  top: calc(var(--safe-top) + 76px);
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(-8px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}

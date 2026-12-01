@@ -31,6 +31,8 @@ import { RestaurantsModule } from './modules/restaurants/restaurants.module';
 import { ReservationsModule } from './modules/reservations/reservations.module';
 import { WaitlistModule } from './modules/waitlist/waitlist.module';
 import { PublicModule } from './modules/public/public.module';
+import { DinerModule } from './modules/diner/diner.module';
+import { RunnerModule } from './modules/runner/runner.module';
 import { DownloadsModule } from './modules/downloads/downloads.module';
 import { CustomersModule } from './modules/customers/customers.module';
 import { GiftCardsModule } from './modules/gift-cards/gift-cards.module';
@@ -54,7 +56,11 @@ import { VerifactuModule } from './modules/verifactu/verifactu.module';
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     ScheduleModule.forRoot(),
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 300 }]),
+    // Skip throttling only when explicitly enabled for local E2E runs.
+    ThrottlerModule.forRoot({
+      throttlers: [{ ttl: 60_000, limit: 300 }],
+      skipIf: () => process.env.THROTTLE_DISABLED === 'true',
+    }),
     PrismaModule,
     RealtimeModule,
     AuthModule,
@@ -80,6 +86,8 @@ import { VerifactuModule } from './modules/verifactu/verifactu.module';
     ReservationsModule,
     WaitlistModule,
     PublicModule,
+    DinerModule,
+    RunnerModule,
     DownloadsModule,
     CustomersModule,
     GiftCardsModule,

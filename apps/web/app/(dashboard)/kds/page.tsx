@@ -21,15 +21,17 @@ import { useKdsStationPreference } from "@/hooks/use-kds-station";
 import { installAudioUnlock } from "@/lib/audio-unlock";
 import { resolveStation } from "@/lib/kds-station";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/context";
 
-const COLUMNS: { status: KotStatusDto; label: string }[] = [
-  { status: "NEW", label: "New" },
-  { status: "ACCEPTED", label: "Accepted" },
-  { status: "PREPARING", label: "Preparing" },
-  { status: "READY", label: "Ready" },
+const COLUMNS: { status: KotStatusDto; key: string }[] = [
+  { status: "NEW", key: "new" },
+  { status: "ACCEPTED", key: "accepted" },
+  { status: "PREPARING", key: "preparing" },
+  { status: "READY", key: "ready" },
 ];
 
 export default function KdsPage() {
+  const { t } = useI18n();
   const { branchId } = useBranch();
   const { data: me } = useCurrentUser();
   const canAnswer = hasPermission(me?.user, "orders.accept");
@@ -56,16 +58,16 @@ export default function KdsPage() {
     <div className="flex min-h-[calc(100dvh-10rem)] flex-col gap-4 lg:h-[calc(100dvh-8rem)]">
       <div>
         <h1 className="text-2xl font-semibold sm:text-[32px] tracking-tight text-foreground">
-          Kitchen Display
+          {t("kds.page.title")}
         </h1>
-        <p className="text-sm text-muted-foreground">Live order tickets by station</p>
+        <p className="text-sm text-muted-foreground">{t("kds.page.subtitle")}</p>
       </div>
 
       <LiveStatus />
 
       {stations && stations.length > 0 && (
-        <div role="group" aria-label="Station" className="flex flex-wrap gap-2">
-          {[{ id: "", name: "All stations" }, ...stations].map((s) => (
+        <div role="group" aria-label={t("kds.page.station")} className="flex flex-wrap gap-2">
+          {[{ id: "", name: t("kds.page.allStations") }, ...stations].map((s) => (
             <button
               key={s.id || "all"}
               type="button"
@@ -86,12 +88,12 @@ export default function KdsPage() {
 
       {stale && (
         <p role="status" className="text-xs text-warning">
-          The station saved on this screen no longer exists, so all stations are shown. Pick a station to pin it.
+          {t("kds.page.staleStation")}
         </p>
       )}
       {pref.saveFailed && (
         <p role="alert" className="text-xs text-destructive">
-          This browser blocked saving the choice, so it will reset when the page reloads.
+          {t("kds.page.saveFailed")}
         </p>
       )}
 
@@ -102,9 +104,9 @@ export default function KdsPage() {
           <CloudOff className="h-4 w-4 shrink-0" aria-hidden />
           <span className="min-w-0 flex-1">
             {showingSaved
-              ? `No connection. Showing tickets from ${new Date(tickets.dataUpdatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}. You can keep moving tickets along; printing and rejecting need the connection.`
-              : "Sending saved changes…"}
-            {waiting > 0 ? ` ${waiting} change${waiting === 1 ? "" : "s"} saved on this phone.` : ""}
+              ? t("kds.page.offlineSaved", { time: new Date(tickets.dataUpdatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) })
+              : t("kds.page.sendingChanges")}
+            {waiting > 0 ? ` ${t(waiting === 1 ? "kds.page.savedChanges.one" : "kds.page.savedChanges.other", { count: waiting })}` : ""}
           </span>
           <Button
             type="button"
@@ -112,7 +114,7 @@ export default function KdsPage() {
             className="h-9"
             onClick={() => void flushOutbox().then(() => tickets.refetch())}
           >
-            Send now
+            {t("kds.page.sendNow")}
           </Button>
         </div>
       )}
@@ -123,15 +125,15 @@ export default function KdsPage() {
             {refused}
           </span>
           <Button type="button" variant="outline" className="h-9" onClick={() => outbox.clearRefused()}>
-            Dismiss
+            {t("kds.page.dismiss")}
           </Button>
         </div>
       )}
 
       {pendingOrders.length > 0 && (
-        <section aria-label="Incoming orders" className="flex flex-col gap-2">
+        <section aria-label={t("kds.page.incomingOrders")} className="flex flex-col gap-2">
           <h2 className="text-sm font-semibold text-foreground">
-            Incoming - needs a decision{" "}
+            {t("kds.page.incomingNeedsDecision")} {" "}
             <span className="ml-1 rounded-full bg-destructive px-2 py-0.5 text-xs text-white">{pendingOrders.length}</span>
           </h2>
           <div className="flex gap-3 overflow-x-auto pb-2">
@@ -143,7 +145,7 @@ export default function KdsPage() {
       )}
       {canAnswer && incoming.isError && (
         <p role="alert" className="text-xs text-destructive">
-          Could not check for incoming orders. They will show here once the connection is back.
+          {t("kds.page.incomingError")}
         </p>
       )}
 
@@ -152,7 +154,7 @@ export default function KdsPage() {
       {tickets.isError && !tickets.data ? (
         <QueryError
           error={tickets.error}
-          what="the kitchen tickets"
+          what={t("kds.page.kitchenTickets")}
           onRetry={() => void tickets.refetch()}
           retrying={tickets.isFetching}
         />
@@ -161,7 +163,7 @@ export default function KdsPage() {
           {COLUMNS.map((col) => (
             <div key={col.status} className="flex w-[85%] shrink-0 snap-center flex-col gap-3 overflow-hidden rounded-2xl bg-secondary/40 p-3 sm:w-auto sm:shrink">
               <div className="flex items-center justify-between px-1">
-                <h2 className="text-sm font-semibold text-foreground">{col.label}</h2>
+                <h2 className="text-sm font-semibold text-foreground">{t(`kds.page.columns.${col.key}`)}</h2>
                 <span className="text-xs font-medium text-muted-foreground">
                   {byStatus(col.status).length}
                 </span>
@@ -175,7 +177,7 @@ export default function KdsPage() {
                   <TicketCard key={ticket.id} ticket={ticket} branchId={branchId} />
                 ))}
                 {canFetch && !tickets.isLoading && byStatus(col.status).length === 0 && (
-                  <p className="py-6 text-center text-xs text-muted-foreground">No tickets</p>
+                  <p className="py-6 text-center text-xs text-muted-foreground">{t("kds.page.noTickets")}</p>
                 )}
               </div>
             </div>

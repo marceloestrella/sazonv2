@@ -22,6 +22,7 @@ import {
   type AuditLogEntry,
 } from "@/hooks/use-audit-log";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/context";
 
 const PAGE_SIZE = 20;
 
@@ -33,6 +34,7 @@ interface Filters {
 }
 
 export default function AuditLogPage() {
+  const { t } = useI18n();
   const [filters, setFilters] = useState<Filters>({ page: 1 });
   const { data, isLoading, isFetching } = useAuditLog({
     ...filters,
@@ -54,8 +56,8 @@ export default function AuditLogPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-[32px] font-semibold tracking-tight text-foreground">Settings</h1>
-        <p className="text-sm text-muted-foreground">Restaurant, branch, and staff configuration</p>
+        <h1 className="text-[32px] font-semibold tracking-tight text-foreground">{t("settings.auditLog.settings")}</h1>
+        <p className="text-sm text-muted-foreground">{t("settings.auditLog.subtitle")}</p>
       </div>
 
       <SettingsTabs />
@@ -63,15 +65,15 @@ export default function AuditLogPage() {
       <Card className="flex flex-col gap-5 p-6">
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-[18px] font-medium text-foreground">Audit log</h2>
+            <h2 className="text-[18px] font-medium text-foreground">{t("settings.auditLog.title")}</h2>
             {data ? (
-              <p className="text-sm text-muted-foreground">{data.total} entries</p>
+              <p className="text-sm text-muted-foreground">{t(data.total === 1 ? "settings.auditLog.entries.one" : "settings.auditLog.entries.other", { count: data.total })}</p>
             ) : null}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <EntityChip
-              label="All"
+              label={t("settings.auditLog.all")}
               active={!filters.entity}
               onClick={() => setEntityFilter(undefined)}
             />
@@ -87,7 +89,7 @@ export default function AuditLogPage() {
 
           <div className="flex flex-wrap items-end gap-4">
             <div className="flex flex-col gap-2">
-              <Label htmlFor="audit-from">From</Label>
+              <Label htmlFor="audit-from">{t("settings.auditLog.from")}</Label>
               <Input
                 id="audit-from"
                 type="date"
@@ -97,7 +99,7 @@ export default function AuditLogPage() {
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="audit-to">To</Label>
+              <Label htmlFor="audit-to">{t("settings.auditLog.to")}</Label>
               <Input
                 id="audit-to"
                 type="date"
@@ -108,7 +110,7 @@ export default function AuditLogPage() {
             </div>
             {filters.from || filters.to ? (
               <Button type="button" variant="ghost" size="sm" onClick={clearDates}>
-                Clear dates
+                {t("settings.auditLog.clearDates")}
               </Button>
             ) : null}
           </div>
@@ -125,11 +127,11 @@ export default function AuditLogPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Actor</TableHead>
-                  <TableHead>Action</TableHead>
-                  <TableHead>Entity</TableHead>
-                  <TableHead>Timestamp</TableHead>
-                  <TableHead className="text-right">Details</TableHead>
+                  <TableHead>{t("settings.auditLog.actor")}</TableHead>
+                  <TableHead>{t("settings.auditLog.action")}</TableHead>
+                  <TableHead>{t("settings.auditLog.entity")}</TableHead>
+                  <TableHead>{t("settings.auditLog.timestamp")}</TableHead>
+                  <TableHead className="text-right">{t("settings.auditLog.details")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -141,7 +143,7 @@ export default function AuditLogPage() {
 
             <div className="flex items-center justify-between pt-2">
               <p className="text-sm text-muted-foreground">
-                Page {data.page} of {data.totalPages}
+                {t("settings.auditLog.pageOf", { page: data.page, totalPages: data.totalPages })}
               </p>
               <div className="flex gap-2">
                 <Button
@@ -150,7 +152,7 @@ export default function AuditLogPage() {
                   disabled={data.page <= 1 || isFetching}
                   onClick={() => goToPage(data.page - 1)}
                 >
-                  Previous
+                  {t("settings.auditLog.previous")}
                 </Button>
                 <Button
                   variant="outline"
@@ -158,16 +160,16 @@ export default function AuditLogPage() {
                   disabled={data.page >= data.totalPages || isFetching}
                   onClick={() => goToPage(data.page + 1)}
                 >
-                  Next
+                  {t("settings.auditLog.next")}
                 </Button>
               </div>
             </div>
           </>
         ) : (
           <div className="flex flex-col items-center gap-2 py-16 text-center">
-            <p className="text-sm font-medium text-foreground">No audit log entries yet</p>
+            <p className="text-sm font-medium text-foreground">{t("settings.auditLog.emptyTitle")}</p>
             <p className="text-sm text-muted-foreground">
-              Actions like staff changes, refunds, and price edits will show up here.
+              {t("settings.auditLog.emptyDescription")}
             </p>
           </div>
         )}
@@ -207,6 +209,7 @@ function EntityChip({
 // "reset" anything — each row is keyed by entry.id, so a fresh mount already
 // starts collapsed).
 function AuditLogRow({ entry }: { entry: AuditLogEntry }) {
+  const { t } = useI18n();
   const [expanded, setExpanded] = useState(false);
   const hasMetadata = entry.metadata !== null && entry.metadata !== undefined;
 
@@ -214,7 +217,7 @@ function AuditLogRow({ entry }: { entry: AuditLogEntry }) {
     <>
       <TableRow>
         <TableCell className="font-medium text-foreground">
-          {entry.user?.name ?? "System"}
+          {entry.user?.name ?? t("settings.auditLog.system")}
         </TableCell>
         <TableCell>
           <Badge variant="secondary" className="font-normal">
@@ -233,7 +236,7 @@ function AuditLogRow({ entry }: { entry: AuditLogEntry }) {
         <TableCell className="text-right">
           {hasMetadata ? (
             <Button variant="ghost" size="sm" onClick={() => setExpanded((v) => !v)}>
-              {expanded ? "Hide" : "View"}
+              {expanded ? t("settings.auditLog.hide") : t("settings.auditLog.view")}
             </Button>
           ) : (
             <span className="text-xs text-muted-foreground">—</span>

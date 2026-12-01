@@ -8,6 +8,7 @@ import { useBranch } from "@/hooks/use-branch";
 import { usePrintTestSlip } from "@/hooks/use-print";
 import { canPrintOnDevice, chooseBtPrinter, saveBtPrinter, savedBtPrinter } from "@/lib/device-print";
 import { toast } from "@/lib/toast";
+import { useI18n } from "@/lib/i18n/context";
 
 const subscribe = (cb: () => void) => {
   window.addEventListener("storage", cb);
@@ -20,11 +21,12 @@ const subscribe = (cb: () => void) => {
 const read = () => window.localStorage.getItem("orderrestro.btPrinter") ?? "";
 
 /**
- * Settings > Printer, on a phone running the OrderRestro app: choose the paired
+ * Settings > Printer, on a phone running the Sazón app: choose the paired
  * Bluetooth printer this phone prints bills and kitchen tickets on. Hidden in a
  * browser, where the printer attached to the restaurant computer is used.
  */
 export function BluetoothPrinterCard() {
+  const { t } = useI18n();
   const raw = useSyncExternalStore(subscribe, read, () => "");
   const { branchId } = useBranch();
   const test = usePrintTestSlip(branchId);
@@ -41,25 +43,23 @@ export function BluetoothPrinterCard() {
     <Card className="flex flex-col gap-4 p-4 sm:p-6">
       <div className="flex items-center gap-2">
         <Bluetooth className="h-[18px] w-[18px] text-muted-foreground" aria-hidden />
-        <h2 className="text-[18px] font-medium text-foreground">Bluetooth printer (this phone)</h2>
+        <h2 className="text-[18px] font-medium text-foreground">{t("settings.bluetoothPrinter.title")}</h2>
       </div>
       <p className="text-sm text-muted-foreground">
-        Print bills and kitchen tickets from this phone on a 58 mm or 80 mm Bluetooth thermal printer. You can also
-        use <strong>Print bill</strong> to open the phone&apos;s print dialog and save a PDF or use any printer
-        service installed on the phone.
+        {t("settings.bluetoothPrinter.description")}
       </p>
       <p className="text-sm text-foreground">
         {printer ? (
           <>
-            Printer: <strong>{printer.name}</strong>
+            {t("settings.bluetoothPrinter.printer")}: <strong>{printer.name}</strong>
           </>
         ) : (
-          "No printer chosen yet."
+          t("settings.bluetoothPrinter.noneChosen")
         )}
       </p>
       <div className="flex flex-wrap gap-2">
         <Button type="button" onClick={() => void choose()}>
-          {printer ? "Change printer" : "Choose printer"}
+          {printer ? t("settings.bluetoothPrinter.change") : t("settings.bluetoothPrinter.choose")}
         </Button>
         <Button
           type="button"
@@ -67,15 +67,15 @@ export function BluetoothPrinterCard() {
           disabled={!printer || test.isPending}
           onClick={() =>
             test.mutate(undefined, {
-              onSuccess: () => setNote("Test slip sent."),
+              onSuccess: () => setNote(t("settings.bluetoothPrinter.testSent")),
               onError: (e) => {
                 setNote(null);
-                toast.error(e instanceof Error ? e.message : "Could not print the test slip");
+                toast.error(e instanceof Error ? e.message : t("settings.bluetoothPrinter.couldNotPrint"));
               },
             })
           }
         >
-          {test.isPending ? "Printing…" : "Print test slip"}
+          {test.isPending ? t("settings.bluetoothPrinter.printing") : t("settings.bluetoothPrinter.printTest")}
         </Button>
         {printer && (
           <Button
@@ -87,7 +87,7 @@ export function BluetoothPrinterCard() {
               window.dispatchEvent(new Event("orderrestro:printer"));
             }}
           >
-            Forget
+            {t("settings.bluetoothPrinter.forget")}
           </Button>
         )}
       </div>
