@@ -178,6 +178,9 @@ export function useTableHub(enabled = true) {
       // Waiter/bill requests carry no round: they update the assistance list.
       if (tracking.roundId === null) refreshServiceRequests()
       upsertOrderTracking(tracking)
+      if (tracking.roundId !== null && tracking.status === 'cancelled') {
+        fetchTableOrders(latestRef.current.tableId).then((orders) => seedRounds(orders.map((order) => serverRoundToLocal(order as Parameters<typeof serverRoundToLocal>[0], latestRef.current.myName)))).catch(() => {})
+      }
     }
 
     const onTableClosed = (closedTableId: string) => {

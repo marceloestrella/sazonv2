@@ -18,7 +18,7 @@ export const round2 = (n: number) => Math.round(n * 100) / 100;
  */
 export function trackingStatusOf(statuses: string[]): DinerTrackingStatus {
   const live = statuses.filter((s) => s !== 'CANCELLED' && s !== 'REJECTED');
-  if (live.length === 0) return statuses.length ? 'resolved' : 'open';
+  if (live.length === 0) return statuses.length ? 'cancelled' : 'open';
   if (live.every((s) => s === 'SERVED')) return 'resolved';
   if (live.every((s) => s === 'READY' || s === 'SERVED')) return 'on_the_way';
   if (live.some((s) => s !== 'NEW')) return 'acknowledged';

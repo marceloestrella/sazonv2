@@ -2570,6 +2570,13 @@ export class OrdersService {
       (k) => k.id !== kotId && !['CANCELLED', 'REJECTED'].includes(k.status),
     );
     const lineIds = kot.items.map((i) => i.orderItemId);
+    const dinerRoundIds = [
+      ...new Set(
+        kot.items
+          .map((i) => i.orderItem.dinerRoundId)
+          .filter((id): id is number => id !== null),
+      ),
+    ];
     const rejectedLines = kot.items.map((i) => ({
       item: i.orderItem.nameSnapshot,
       quantity: i.orderItem.quantity,
@@ -2630,6 +2637,7 @@ export class OrdersService {
       id: kotId,
       orderId: order.id,
       status: 'REJECTED',
+      dinerRoundIds,
     });
     this.emitOrderWithdrawn(
       branchId,

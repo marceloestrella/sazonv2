@@ -160,7 +160,7 @@ export interface DinerRound {
 // Per round: open = sent, acknowledged = the kitchen has it,
 // on_the_way = ready to be brought over, resolved = at the table.
 export type DinerTrackingStatus =
-  "open" | "acknowledged" | "on_the_way" | "resolved";
+  "open" | "acknowledged" | "on_the_way" | "resolved" | "cancelled";
 
 export interface DinerOrderTracking {
   eventId: number;

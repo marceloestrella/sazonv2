@@ -5,6 +5,7 @@ const icons: Record<RoundStatus['icon'], React.ReactNode> = {
   steam: <><path d="M8 14h8l-1 5H9l-1-5z"/><path d="M10 11c-2-2 2-3 0-5m4 5c-2-2 2-3 0-5"/></>,
   arrow: <><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></>,
   check: <path d="m5 12 4 4L19 6" />,
+  cancel: <><path d="m6 6 12 12"/><path d="M18 6 6 18"/></>,
 }
 
 export function StatusChip({ status }: { status: RoundStatus }) {

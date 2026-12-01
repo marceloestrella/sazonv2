@@ -486,6 +486,15 @@ export class DinerService implements OnModuleInit {
       },
     });
     return rounds.map((round) => {
+      if (round.items.length === 0) {
+        return {
+          eventId: round.id,
+          roundId: round.id,
+          status: 'cancelled' as const,
+          createdAt: round.createdAt.toISOString(),
+          updatedAt: null,
+        };
+      }
       const statuses: string[] = [];
       let updatedAt: Date | null = null;
       for (const item of round.items) {
@@ -1048,7 +1057,17 @@ export class DinerService implements OnModuleInit {
       where: { items: { some: { orderId } }, session: { status: 'ACTIVE' } },
       select: { sessionId: true },
     });
-    return round?.sessionId ?? null;
+    if (round) return round.sessionId;
+    const order = await this.prisma.order.findUnique({
+      where: { id: orderId },
+      select: { tableId: true },
+    });
+    if (!order?.tableId) return null;
+    const session = await this.prisma.dinerSession.findFirst({
+      where: { tableId: order.tableId, status: 'ACTIVE' },
+      select: { id: true },
+    });
+    return session?.id ?? null;
   }
 
   private async onBranchEvent(
@@ -1059,18 +1078,28 @@ export class DinerService implements OnModuleInit {
     const body = (payload ?? {}) as Record<string, unknown>;
     if (event === 'kot.updated' && typeof body.orderId === 'string') {
       const sessionId = await this.sessionOfOrder(body.orderId);
-      if (!sessionId || typeof body.id !== 'string') return;
-      const rounds = await this.prisma.orderItem.findMany({
-        where: {
-          kotItems: { some: { kotId: body.id } },
-          dinerRoundId: { not: null },
-        },
-        select: { dinerRoundId: true },
-        distinct: ['dinerRoundId'],
-      });
-      const tracking = await this.trackingFor(
-        rounds.map((r) => r.dinerRoundId as number),
+      if (!sessionId) return;
+      const roundIds = new Set<number>(
+        Array.isArray(body.dinerRoundIds)
+          ? body.dinerRoundIds.filter(
+              (id): id is number => typeof id === 'number',
+            )
+          : [],
       );
+      if (typeof body.id === 'string') {
+        const rounds = await this.prisma.orderItem.findMany({
+          where: {
+            kotItems: { some: { kotId: body.id } },
+            dinerRoundId: { not: null },
+          },
+          select: { dinerRoundId: true },
+          distinct: ['dinerRoundId'],
+        });
+        rounds.forEach((r) => {
+          if (r.dinerRoundId !== null) roundIds.add(r.dinerRoundId);
+        });
+      }
+      const tracking = await this.trackingFor([...roundIds]);
       for (const t of tracking)
         this.live.emit(sessionId, 'OrderStatusChanged', t);
       return;
@@ -1084,6 +1113,15 @@ export class DinerService implements OnModuleInit {
         where: { id: orderId },
         select: { status: true, guestName: true, tableId: true },
       });
+      if (order?.status === 'CANCELLED') {
+        const rounds = await this.prisma.dinerRound.findMany({
+          where: { sessionId, items: { some: { orderId } } },
+          select: { id: true },
+        });
+        for (const t of await this.trackingFor(rounds.map((r) => r.id))) {
+          this.live.emit(sessionId, 'OrderStatusChanged', t);
+        }
+      }
       // Paid at the POS (not through a runner's collect): tell the table.
       if (order?.status === 'PAID' && !this.announcedPaid.has(orderId)) {
         this.announcedPaid.add(orderId);

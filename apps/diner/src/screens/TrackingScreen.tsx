@@ -24,11 +24,13 @@ function statusIndex(status: string | undefined) {
 
 function statusColor(status: string | undefined) {
   if (status === 'resolved') return 'var(--green)'
+  if (status === 'cancelled') return 'var(--status-danger-fg, #b42318)'
   if (status === 'acknowledged') return 'var(--gold-deep)'
   return 'var(--primary)'
 }
 
 function RoundProgress({ status }: { status?: string }) {
+  if (status === 'cancelled') return <div className="rounded-xl px-4 py-3 text-sm font-semibold" style={{ color: statusColor(status), background: 'var(--status-danger-bg, #fef3f2)' }}>Cancelado</div>
   const currentStep = statusIndex(status)
   const current = trackingSteps[currentStep]
   const color = statusColor(status)
