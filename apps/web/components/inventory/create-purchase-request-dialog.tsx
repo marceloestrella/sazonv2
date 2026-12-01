@@ -16,8 +16,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCreatePurchaseRequest, useIngredients } from "@/hooks/use-inventory";
-import { ApiError } from "@/lib/api";
+
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 interface Row {
   ingredientId: string;
@@ -60,7 +61,7 @@ export function CreatePurchaseRequestDialog({ branchId }: { branchId: string | n
           setRows([{ ...emptyRow }]);
         },
         onError: (err) =>
-          toast.error(err instanceof ApiError ? err.message : t("inventory.createRequest.error")),
+          toast.error(apiErrorMessage(err, "inventory.createRequest.error")),
       },
     );
   };

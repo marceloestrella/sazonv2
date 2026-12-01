@@ -31,8 +31,9 @@ import {
 import { hasPermission, useCurrentUser } from "@/hooks/use-auth";
 import { StockTrackingSection } from "@/components/menu/stock-tracking-section";
 import { useDisplaySettings } from "@/hooks/use-settings";
-import { ApiError } from "@/lib/api";
+
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 // Mounted only while a specific item is being edited (see MenuPage), keyed
 // by item.id — same pattern as EditRoleDialog/EditCategoryDialog.
@@ -75,7 +76,7 @@ export function EditItemDialog({
     uploadImage.mutate(file, {
       onSuccess: (res) => setImageUrl(res.url),
       onError: (err) => {
-        toast.error(err instanceof ApiError ? err.message : t("menu.addItem.uploadError"));
+        toast.error(apiErrorMessage(err, "menu.addItem.uploadError"));
         setImagePreview(item.imageUrl ?? undefined);
       },
     });
@@ -106,7 +107,7 @@ export function EditItemDialog({
           toast.success(t("menu.editItem.updated", { name }));
           onClose();
         },
-        onError: (err) => toast.error(err instanceof ApiError ? err.message : t("menu.editItem.updateError")),
+        onError: (err) => toast.error(apiErrorMessage(err, "menu.editItem.updateError")),
       },
     );
   };

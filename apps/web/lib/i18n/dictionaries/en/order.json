@@ -15,5 +15,16 @@
   "order.item": "item",
   "order.items": "items",
   "order.couldNotPlace": "Could not place order — please ask a staff member for help.",
-  "order.pricesIncludeTax": "Prices include tax. A staff member will confirm your order shortly."
+  "order.pricesIncludeTax": "Prices include tax. A staff member will confirm your order shortly.",
+  "order.itemStatus.received": "Received",
+  "order.itemStatus.preparing": "Being prepared",
+  "order.itemStatus.ready": "Ready",
+  "order.itemStatus.served": "Served",
+  "order.itemStatus.cancelled": "Cancelled",
+  "order.status.yourOrder": "Your order #{number}",
+  "order.status.waitingConfirm": "waiting for the restaurant to confirm",
+  "order.status.waiterComing": "Waiter is coming",
+  "order.status.callWaiter": "Call waiter",
+  "order.status.billRequested": "Bill requested",
+  "order.status.requestBill": "Request bill"
 }

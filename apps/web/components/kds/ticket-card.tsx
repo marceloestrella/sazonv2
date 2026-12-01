@@ -1,6 +1,6 @@
 "use client";
 
-import { ApiError } from "@/lib/api";
+
 import { CloudOff, Flame, Globe, Printer, Star, Timer, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { StatusNote, useNoteToast } from "@/components/ui/status-note";
@@ -19,6 +19,8 @@ import {
 } from "@/hooks/use-kds";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
+import { orderTypeLabel } from "@/components/orders/channel-badges";
 
 // A ticket this young is new enough to draw the eye (and it stops on its own).
 const FRESH_MINUTES = 2;
@@ -102,7 +104,7 @@ export function TicketCard({ ticket, branchId }: { ticket: KotTicket; branchId: 
         onOpenChange={setDetailsOpen}
         title={t("kds.ticket.orderTitle", { number: ticket.order.orderNumber })}
         name={customerDisplayName(ticket.order)}
-        subtitle={ticket.order.table ? t("kds.ticket.table", { number: ticket.order.table.number }) : ticket.order.type}
+        subtitle={ticket.order.table ? t("kds.ticket.table", { number: ticket.order.table.number }) : orderTypeLabel(t, ticket.order.type)}
         phone={customerPhone(ticket.order)}
         waMessage={t("kds.ticket.whatsappMessage", { name: customerDisplayName(ticket.order) ?? "", number: ticket.order.orderNumber })}
       />
@@ -121,7 +123,7 @@ export function TicketCard({ ticket, branchId }: { ticket: KotTicket; branchId: 
             )}
           </p>
           <p className="text-xs text-muted-foreground">
-            {ticket.order.table ? `Table ${ticket.order.table.number}` : ticket.order.type}
+            {ticket.order.table ? t("kds.ticket.table", { number: ticket.order.table.number }) : orderTypeLabel(t, ticket.order.type)}
             {ticket.station && ` · ${ticket.station.name}`}
             {customerDisplayName(ticket.order) && ` · ${customerDisplayName(ticket.order)}`}
           </p>
@@ -179,11 +181,7 @@ export function TicketCard({ ticket, branchId }: { ticket: KotTicket; branchId: 
                 { id: ticket.id, status: nextStatus },
                 {
                   onError: (err) =>
-                    toast.error(
-                      err instanceof ApiError
-                        ? err.message
-                        : t("kds.ticket.updateError"),
-                    ),
+                    toast.error(apiErrorMessage(err, "kds.ticket.updateError")),
                   onSuccess: (res) => {
                     if (res === null) toast.success(t("kds.ticket.savedOfflineToast"));
                   },
@@ -236,7 +234,7 @@ export function TicketCard({ ticket, branchId }: { ticket: KotTicket; branchId: 
                   ),
                 onError: (err) =>
                   toast.error(
-                    err instanceof ApiError ? err.message : t("kds.ticket.printError"),
+                    apiErrorMessage(err, "kds.ticket.printError"),
                   ),
               },
             )

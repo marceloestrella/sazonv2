@@ -15,6 +15,7 @@ import { clockTime, round2 } from '../diner/diner-billing';
 import { DinerService } from '../diner/diner.service';
 import { OrdersService } from '../orders/orders.service';
 import { TablesService } from '../tables/tables.service';
+import { appError } from '../../common/errors/app-error';
 
 const num = (d: Prisma.Decimal | number | null | undefined) =>
   d == null ? 0 : Number(d);
@@ -159,7 +160,12 @@ export class RunnerService {
     const request = await this.prisma.tableRequest.findFirst({
       where: { id: requestId, branchId },
     });
-    if (!request) throw new NotFoundException('Solicitud no encontrada');
+    if (!request)
+      throw appError(
+        NotFoundException,
+        'RUNNER_REQUEST_NOT_FOUND',
+        'Solicitud no encontrada',
+      );
     if (request.type === 'BILL' && (await this.diner.billForRequest(request))) {
       throw new ConflictException({ code: 'collect_required' });
     }
@@ -285,7 +291,12 @@ export class RunnerService {
         _count: { select: { requests: { where: { resolvedAt: null } } } },
       },
     });
-    if (!table) throw new NotFoundException('Mesa no encontrada');
+    if (!table)
+      throw appError(
+        NotFoundException,
+        'RUNNER_TABLE_NOT_FOUND',
+        'Mesa no encontrada',
+      );
     const timeZone = table.floor.branch.restaurant.timezone;
     const row = this.tableRow({
       ...table,

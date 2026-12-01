@@ -15,8 +15,9 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { useRegister } from "@/hooks/use-auth";
 import { useSetupStatus } from "@/hooks/use-setup-status";
-import { ApiError } from "@/lib/api";
+
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export default function SignupPage() {
   const { t } = useI18n();
@@ -40,7 +41,7 @@ export default function SignupPage() {
     register.mutate(dto, {
       onSuccess: () => router.push("/dashboard"),
       onError: (err) => {
-        toast.error(err instanceof ApiError ? err.message : t("auth.signup.error"));
+        toast.error(apiErrorMessage(err, "auth.signup.error"));
       },
     });
   };
@@ -88,7 +89,7 @@ export default function SignupPage() {
             <Input
               id="branchName"
               placeholder={t("auth.signup.branchNamePlaceholder")}
-              defaultValue="Main Branch"
+              defaultValue={t("auth.signup.branchNameDefault")}
               {...field("branchName")}
             />
             {errors.branchName && (

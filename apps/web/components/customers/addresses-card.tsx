@@ -22,8 +22,9 @@ import {
   useUpdateAddress,
   type CustomerAddress,
 } from "@/hooks/use-customers";
-import { ApiError } from "@/lib/api";
+
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 const EMPTY = {
   label: "",
@@ -52,7 +53,7 @@ export function AddressesCard({
   const { note, clear, toast } = useNoteToast();
 
   const fail = (err: unknown) =>
-    toast.error(err instanceof ApiError ? err.message : t("customers.addresses.saveError"));
+    toast.error(apiErrorMessage(err, "customers.addresses.saveError"));
 
   return (
     <Card className="flex flex-col gap-3 p-5">
@@ -190,7 +191,7 @@ function AddressDialog({
       // The list behind the dialog shows the saved address; errors stay here.
       onSuccess: onClose,
         onError: (err: unknown) =>
-        toast.error(err instanceof ApiError ? err.message : t("customers.addresses.saveError")),
+        toast.error(apiErrorMessage(err, "customers.addresses.saveError")),
     };
     if (address) update.mutate({ id: address.id, dto }, opts);
     else add.mutate(dto, opts);

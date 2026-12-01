@@ -53,5 +53,10 @@
   "imports.csv.importNoun": "Import {count} {noun}",
   "imports.csv.rowProblem": "row with a problem",
   "imports.csv.menuExplanation": "Items are matched by SKU, or by name and category, so importing the same file again updates them instead of adding copies.",
-  "imports.csv.moreErrors": "…and {count} more. Download the full list."
+  "imports.csv.moreErrors": "…and {count} more. Download the full list.",
+  "imports.csv.summaryNew": "{count} new",
+  "imports.csv.summaryUpdate": "{count} to update",
+  "imports.csv.summaryUnchanged": "{count} unchanged",
+  "imports.csv.summarySkipped": "{count} skipped",
+  "imports.csv.nameHeader": "Name"
 }

@@ -53,5 +53,10 @@
   "imports.csv.importNoun": "Importar {count} {noun}",
   "imports.csv.rowProblem": "fila con un problema",
   "imports.csv.menuExplanation": "Los platillos se identifican por SKU, o por nombre y categoría, así que al importar el mismo archivo otra vez se actualizan en lugar de crear copias.",
-  "imports.csv.moreErrors": "…y {count} más. Descarga la lista completa."
+  "imports.csv.moreErrors": "…y {count} más. Descarga la lista completa.",
+  "imports.csv.summaryNew": "{count} nuevos",
+  "imports.csv.summaryUpdate": "{count} por actualizar",
+  "imports.csv.summaryUnchanged": "{count} sin cambios",
+  "imports.csv.summarySkipped": "{count} omitidos",
+  "imports.csv.nameHeader": "Nombre"
 }

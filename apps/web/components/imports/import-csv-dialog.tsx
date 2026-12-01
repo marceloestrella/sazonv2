@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { StatusNote, useNoteToast } from "@/components/ui/status-note";
-import { ApiError } from "@/lib/api";
+
 import { useI18n } from "@/lib/i18n/context";
 import {
   templateUrl,
@@ -14,6 +14,7 @@ import {
   type ImportKind,
   type ImportResult,
 } from "@/hooks/use-csv-import";
+import { apiErrorMessage } from "@/lib/api-error";
 
 /** The rejected rows as a CSV the person can fix and re-upload. */
 function errorReportCsv(result: ImportResult) {
@@ -63,7 +64,7 @@ export function ImportCsvDialog({ kind, branchId }: { kind: ImportKind; branchId
     setOpen(false);
     reset();
   };
-  const fail = (e: unknown) => toast.error(e instanceof ApiError ? e.message : t("imports.csv.genericError"));
+  const fail = (e: unknown) => toast.error(apiErrorMessage(e, "imports.csv.genericError"));
 
   const runPreview = (f: File, update: boolean) => {
     clear();
@@ -168,10 +169,10 @@ export function ImportCsvDialog({ kind, branchId }: { kind: ImportKind; branchId
               <section aria-label={t("imports.csv.previewLabel")} className="flex flex-col gap-3">
                 {preview.fileNote && <p className="rounded-lg bg-warning/10 px-3 py-2 text-xs text-warning">{preview.fileNote}</p>}
                 <ul className="flex flex-wrap gap-2 text-sm">
-                  <li><Badge variant="secondary">{s.create} new</Badge></li>
-                  <li><Badge variant="secondary">{s.update} to update</Badge></li>
-                  <li><Badge variant="secondary">{s.unchanged} unchanged</Badge></li>
-                  {s.skipped > 0 && <li><Badge variant="secondary">{s.skipped} skipped</Badge></li>}
+                  <li><Badge variant="secondary">{t("imports.csv.summaryNew", { count: s.create })}</Badge></li>
+                  <li><Badge variant="secondary">{t("imports.csv.summaryUpdate", { count: s.update })}</Badge></li>
+                  <li><Badge variant="secondary">{t("imports.csv.summaryUnchanged", { count: s.unchanged })}</Badge></li>
+                  {s.skipped > 0 && <li><Badge variant="secondary">{t("imports.csv.summarySkipped", { count: s.skipped })}</Badge></li>}
                   <li>
                     <Badge variant={s.errors ? "destructive" : "secondary"}>
                       {s.errors} {s.errors === 1 ? t("imports.csv.rowProblem") : t("imports.csv.rowsProblems")}
@@ -230,7 +231,7 @@ export function ImportCsvDialog({ kind, branchId }: { kind: ImportKind; branchId
                     <table className="w-full text-xs">
                       <caption className="sr-only">{t("imports.csv.rowsCaption")}</caption>
                       <thead className="sticky top-0 bg-secondary text-left">
-                        <tr><th className="px-2 py-1.5">{t("imports.csv.lineHeader")}</th><th>Name</th><th>{kind === "menu" ? t("imports.csv.category") : t("imports.csv.unit")}</th><th>{t("imports.csv.whatHappens")}</th></tr>
+                        <tr><th className="px-2 py-1.5">{t("imports.csv.lineHeader")}</th><th>{t("imports.csv.nameHeader")}</th><th>{kind === "menu" ? t("imports.csv.category") : t("imports.csv.unit")}</th><th>{t("imports.csv.whatHappens")}</th></tr>
                       </thead>
                       <tbody>
                         {preview.rows.map((r) => (

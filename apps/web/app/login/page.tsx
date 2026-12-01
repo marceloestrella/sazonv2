@@ -17,6 +17,7 @@ import { useCurrentUser, useLogin } from "@/hooks/use-auth";
 import { useSetupStatus } from "@/hooks/use-setup-status";
 import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -58,7 +59,7 @@ export default function LoginPage() {
         if (err instanceof ApiError && err.status >= 500) {
           setError(t("auth.login.serverError"));
         } else if (err instanceof ApiError) {
-          setError(err.message);
+          setError(apiErrorMessage(err, "auth.login.connectionError"));
         } else {
           setError(t("auth.login.connectionError"));
         }

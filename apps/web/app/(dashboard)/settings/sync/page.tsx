@@ -16,10 +16,10 @@ import {
   useSyncStatus,
   useTestSync,
 } from "@/hooks/use-sync";
-import { ApiError } from "@/lib/api";
+import { apiErrorMessage } from "@/lib/api-error";
 import { useI18n } from "@/lib/i18n/context";
 
-const errMsg = (e: unknown, fallback: string) => (e instanceof ApiError ? e.message : fallback);
+const errMsg = apiErrorMessage;
 
 export default function SyncSettingsPage() {
   const { t } = useI18n();
@@ -49,7 +49,7 @@ export default function SyncSettingsPage() {
           toast.success(t("settings.sync.connected"));
           setApiKey("");
         },
-        onError: (e) => toast.error(errMsg(e, t("settings.sync.couldNotConnect"))),
+        onError: (e) => toast.error(errMsg(e, "settings.sync.couldNotConnect")),
       },
     );
   };
@@ -104,7 +104,7 @@ export default function SyncSettingsPage() {
                 onClick={() =>
                   syncNow.mutate(undefined, {
                     onSuccess: (r) => toast.success(t("settings.sync.synced", { pulled: r.pulled, pushed: r.pushed })),
-                    onError: (e) => toast.error(errMsg(e, t("settings.sync.syncFailed"))),
+                    onError: (e) => toast.error(errMsg(e, "settings.sync.syncFailed")),
                   })
                 }
               >
@@ -170,7 +170,7 @@ export default function SyncSettingsPage() {
                 onClick={() =>
                   test.mutate(conn, {
                     onSuccess: () => toast.success(t("settings.sync.testSuccess")),
-                    onError: (e) => toast.error(errMsg(e, t("settings.sync.couldNotReach"))),
+                    onError: (e) => toast.error(errMsg(e, "settings.sync.couldNotReach")),
                   })
                 }
               >

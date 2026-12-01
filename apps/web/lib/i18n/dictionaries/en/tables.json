@@ -101,5 +101,10 @@
   "tables.waitlist.seat": "Seat",
   "tables.waitlist.tableNumber": "Table {number}",
   "tables.waitlist.remove": "Remove",
-  "tables.waitlist.empty": "No one waiting."
+  "tables.waitlist.empty": "No one waiting.",
+  "tables.requests.wantsBill": "wants the bill",
+  "tables.requests.needsWaiter": "needs a waiter",
+  "tables.requests.done": "Done",
+  "tables.bill.title": "Bill {table}",
+  "tables.bill.noOpenOrder": "No open order found for this table."
 }

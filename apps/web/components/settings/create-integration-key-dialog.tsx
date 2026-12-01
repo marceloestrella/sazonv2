@@ -11,8 +11,9 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useBranch } from "@/hooks/use-branch";
 import { useCreateIntegrationApiKey } from "@/hooks/use-api-keys";
-import { ApiError } from "@/lib/api";
+
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 const ALL_LOCATIONS = "__all__";
 
@@ -46,7 +47,7 @@ export function CreateIntegrationKeyDialog({
       { name: name.trim(), branchId: branchId === ALL_LOCATIONS ? undefined : branchId, scopes },
       {
         onSuccess: (created) => onCreated(created.token),
-        onError: (err) => toast.error(err instanceof ApiError ? err.message : t("settings.integrationKey.couldNotCreate")),
+        onError: (err) => toast.error(apiErrorMessage(err, "settings.integrationKey.couldNotCreate")),
       },
     );
   };

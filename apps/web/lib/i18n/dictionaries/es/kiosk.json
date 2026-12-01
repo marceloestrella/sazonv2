@@ -69,5 +69,6 @@
   "kiosk.ticket.taxIncluded": "Incluye",
   "kiosk.ticket.notPaid": "NO PAGADO",
   "kiosk.ticket.payAtCounter": "Paga en caja",
-  "kiosk.language": "Idioma"
+  "kiosk.language": "Idioma",
+  "kiosk.welcome.loading": "Cargando"
 }

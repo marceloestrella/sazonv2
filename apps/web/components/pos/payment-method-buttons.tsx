@@ -24,6 +24,12 @@ const META: Record<string, { key: string; Icon: LucideIcon }> = {
   OTHER: { key: "other", Icon: Wallet },
 };
 
+/** Localized label for a PaymentMethod enum value; unknown values are shown as given. */
+export function paymentMethodLabel(t: (key: string) => string, method: string): string {
+  const meta = META[method];
+  return meta ? t(`pos.paymentMethods.${meta.key}`) : method;
+}
+
 // One-tap payment method picker (replaces the dropdowns): big icon buttons
 // that are quick to hit on a touch screen and show every choice at once.
 export function PaymentMethodButtons<T extends string>({

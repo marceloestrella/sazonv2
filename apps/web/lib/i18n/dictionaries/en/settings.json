@@ -713,5 +713,15 @@
   "settings.staffAccess.exception.one": "{count} exception",
   "settings.staffAccess.exception.other": "{count} exceptions",
   "settings.staffAccess.saving": "Saving…",
-  "settings.staffAccess.saveAccess": "Save access"
+  "settings.staffAccess.saveAccess": "Save access",
+  "settings.verifactu.somethingWentWrong": "Something went wrong",
+  "settings.integrations.never": "Never",
+  "settings.integrations.secretLabel": "secret",
+  "settings.integrations.account": "Account",
+  "settings.integrations.webhookSignatureNote": "Send POST JSON with headers X-OrderRestro-Timestamp (unix seconds) and X-OrderRestro-Signature: sha256=HMAC_SHA256(secret, timestamp + \".\" + body). Items are matched by menu item name or id; prices always come from your menu. Send {\"event\":\"ping\"} to test — this card turns Connected only when a correctly signed event arrives.",
+  "settings.paymentGateways.never": "Never",
+  "settings.paymentGateways.failedLower": "failed",
+  "settings.webhooks.signatureHeaderBefore": "Each request has an",
+  "settings.webhooks.signatureHeaderAfter": " header:",
+  "settings.backup.keyLabel": "Key"
 }

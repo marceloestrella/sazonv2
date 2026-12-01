@@ -50,6 +50,7 @@ import {
 } from '../../common/online-price';
 import { ReferralsService } from '../referrals/referrals.service';
 import { VerifactuService } from '../verifactu/verifactu.service';
+import { appError } from '../../common/errors/app-error';
 
 /**
  * Extra data stored on an order line that came from the guest table app
@@ -124,7 +125,8 @@ export class OrdersService {
         payments: true,
       },
     });
-    if (!order) throw new NotFoundException('Order not found');
+    if (!order)
+      throw appError(NotFoundException, 'ORDER_NOT_FOUND', 'Order not found');
     return order;
   }
 
@@ -155,7 +157,8 @@ export class OrdersService {
         branch: { include: { restaurant: true } },
       },
     });
-    if (!order) throw new NotFoundException('Order not found');
+    if (!order)
+      throw appError(NotFoundException, 'ORDER_NOT_FOUND', 'Order not found');
     return order;
   }
 
@@ -176,8 +179,11 @@ export class OrdersService {
       select: { name: true },
     });
     if (hidden.length > 0) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'ORDER_ITEMS_NOT_ONLINE',
         `${hidden.map((h) => `"${h.name}"`).join(', ')} is not available for online ordering`,
+        { items: hidden.map((h) => `"${h.name}"`).join(', ') },
       );
     }
   }
@@ -239,7 +245,9 @@ export class OrdersService {
       where: { id: { in: menuItemIds }, branchId },
     });
     if (menuItems.length !== menuItemIds.length) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'ORDER_MENU_ITEMS_INVALID',
         'One or more menu items are invalid for this branch',
       );
     }
@@ -271,7 +279,11 @@ export class OrdersService {
     });
     const modifierById = new Map(modifiers.map((m) => [m.id, m]));
     if (modifiers.length !== modifierIds.length) {
-      throw new BadRequestException('One or more modifiers are invalid');
+      throw appError(
+        BadRequestException,
+        'ORDER_MODIFIERS_INVALID',
+        'One or more modifiers are invalid',
+      );
     }
     await this.validateModifierSelections(
       branchId,
@@ -291,7 +303,11 @@ export class OrdersService {
         select: { id: true },
       });
       if (!table) {
-        throw new BadRequestException('Table is invalid for this branch');
+        throw appError(
+          BadRequestException,
+          'ORDER_TABLE_INVALID',
+          'Table is invalid for this branch',
+        );
       }
     }
     if (dto.customerId) {
@@ -300,7 +316,11 @@ export class OrdersService {
         select: { id: true },
       });
       if (!customer) {
-        throw new BadRequestException('Customer is invalid for this branch');
+        throw appError(
+          BadRequestException,
+          'ORDER_CUSTOMER_INVALID',
+          'Customer is invalid for this branch',
+        );
       }
     }
 
@@ -315,8 +335,14 @@ export class OrdersService {
     );
     const totals = computeOrderTotals(lineInputs.map((l) => l.priced));
     if (options.minOrderAmount && totals.subtotal < options.minOrderAmount) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'ORDER_ONLINE_MIN_AMOUNT',
         `Minimum order for online ordering is ₹${options.minOrderAmount}. Your items come to ₹${totals.subtotal}.`,
+        {
+          min: String(options.minOrderAmount),
+          subtotal: String(totals.subtotal),
+        },
       );
     }
 
@@ -345,7 +371,9 @@ export class OrdersService {
           where: { branchId, isActive: true },
         })) > 0;
       if (hasZones && !dto.delivery) {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'ORDER_DELIVERY_DETAILS_REQUIRED',
           'Delivery orders need an address, pincode and phone',
         );
       }
@@ -367,13 +395,18 @@ export class OrdersService {
           },
         });
         if (!zone) {
-          throw new BadRequestException(
+          throw appError(
+            BadRequestException,
+            'ORDER_PINCODE_NOT_SERVED',
             'Sorry, we do not deliver to that pincode',
           );
         }
         if (totals.subtotal < Number(zone.minOrderAmount)) {
-          throw new BadRequestException(
+          throw appError(
+            BadRequestException,
+            'ORDER_ZONE_MIN_AMOUNT',
             `Minimum order for ${zone.name} is ₹${Number(zone.minOrderAmount)}`,
+            { zone: zone.name, min: Number(zone.minOrderAmount) },
           );
         }
         delivery.deliveryZoneId = zone.id;
@@ -387,7 +420,9 @@ export class OrdersService {
     if (dto.scheduledFor) {
       scheduledFor = new Date(dto.scheduledFor);
       if (scheduledFor.getTime() < Date.now() + 10 * 60_000) {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'ORDER_SCHEDULE_TOO_SOON',
           'Scheduled time must be at least 10 minutes from now',
         );
       }
@@ -409,7 +444,9 @@ export class OrdersService {
           guestName: dto.guestName,
           notes: dto.notes,
           clientRequestId: options.clientRequestId,
-          ...(options.historical ? { createdAt: options.historical.createdAt } : {}),
+          ...(options.historical
+            ? { createdAt: options.historical.createdAt }
+            : {}),
           integrationKeyId: options.integrationKeyId,
           clientRequestHash: options.clientRequestHash,
           externalSource: options.externalSource,
@@ -554,7 +591,8 @@ export class OrdersService {
       where: { id: orderId, branchId },
       include: { items: true, payments: { select: { id: true } } },
     });
-    if (!order) throw new NotFoundException('Order not found');
+    if (!order)
+      throw appError(NotFoundException, 'ORDER_NOT_FOUND', 'Order not found');
     this.assertNoPayments(order);
     await this.validateModifierSelections(
       branchId,
@@ -562,7 +600,11 @@ export class OrdersService {
       options.enforceModifierLimits ?? false,
     );
     if (order.status !== 'OPEN') {
-      throw new BadRequestException('Order is not open — cannot add items');
+      throw appError(
+        BadRequestException,
+        'ORDER_NOT_OPEN_ADD_ITEMS',
+        'Order is not open — cannot add items',
+      );
     }
 
     const menuItemIds = [...new Set(items.map((i) => i.menuItemId))];
@@ -572,7 +614,9 @@ export class OrdersService {
       where: { id: { in: menuItemIds }, branchId },
     });
     if (menuItems.length !== menuItemIds.length) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'ORDER_MENU_ITEMS_INVALID',
         'One or more menu items are invalid for this branch',
       );
     }
@@ -585,7 +629,11 @@ export class OrdersService {
     });
     const modifierById = new Map(modifiers.map((m) => [m.id, m]));
     if (modifiers.length !== modifierIds.length) {
-      throw new BadRequestException('One or more modifiers are invalid');
+      throw appError(
+        BadRequestException,
+        'ORDER_MODIFIERS_INVALID',
+        'One or more modifiers are invalid',
+      );
     }
 
     const lineInputs = items.map((cartItem) =>
@@ -700,15 +748,26 @@ export class OrdersService {
       where: { id: orderId, branchId },
       include: { items: true },
     });
-    if (!order) throw new NotFoundException('Order not found');
+    if (!order)
+      throw appError(NotFoundException, 'ORDER_NOT_FOUND', 'Order not found');
     if (order.status !== 'OPEN' || order.acceptance !== 'PENDING') {
-      throw new ConflictException(
-        order.acceptance === 'ACCEPTED'
-          ? 'This order was already accepted'
-          : order.acceptance === 'REJECTED' || order.status === 'CANCELLED'
-            ? 'This order was already declined or cancelled'
-            : 'This order is not waiting for acceptance',
-      );
+      throw order.acceptance === 'ACCEPTED'
+        ? appError(
+            ConflictException,
+            'ORDER_ALREADY_ACCEPTED',
+            'This order was already accepted',
+          )
+        : order.acceptance === 'REJECTED' || order.status === 'CANCELLED'
+          ? appError(
+              ConflictException,
+              'ORDER_ALREADY_DECLINED',
+              'This order was already declined or cancelled',
+            )
+          : appError(
+              ConflictException,
+              'ORDER_NOT_AWAITING_ACCEPTANCE',
+              'This order is not waiting for acceptance',
+            );
     }
     await this.prisma.$transaction(async (tx) => {
       // Compare-and-set: two staff tapping Accept at once (or a double tap)
@@ -722,7 +781,9 @@ export class OrdersService {
         },
       });
       if (flipped.count === 0) {
-        throw new ConflictException(
+        throw appError(
+          ConflictException,
+          'ORDER_ACCEPT_RACE',
           'This order was just accepted or declined by someone else',
         );
       }
@@ -785,14 +846,22 @@ export class OrdersService {
     password: string,
   ) {
     if (!['OWNER', 'ADMINISTRATOR'].includes(actor.roleName)) {
-      throw new ForbiddenException('Only an admin can delete transactions');
+      throw appError(
+        ForbiddenException,
+        'ORDER_DELETE_ADMIN_ONLY',
+        'Only an admin can delete transactions',
+      );
     }
     const user = await this.prisma.user.findUnique({
       where: { id: actor.id },
       select: { passwordHash: true },
     });
     if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
-      throw new ForbiddenException('Incorrect admin password');
+      throw appError(
+        ForbiddenException,
+        'ORDER_ADMIN_PASSWORD_INCORRECT',
+        'Incorrect admin password',
+      );
     }
 
     const ids = [...new Set(orderIds)];
@@ -801,22 +870,31 @@ export class OrdersService {
       include: { items: true, payments: true },
     });
     if (orders.length !== ids.length) {
-      throw new NotFoundException('Some selected transactions no longer exist');
+      throw appError(
+        NotFoundException,
+        'ORDER_DELETE_NOT_FOUND',
+        'Some selected transactions no longer exist',
+      );
     }
     const live = orders.filter(
       (o) => !['PAID', 'CANCELLED'].includes(o.status),
     );
     if (live.length > 0) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'ORDER_DELETE_IN_PROGRESS',
         `Only finished transactions can be deleted — ${live
           .map((o) => `#${o.orderNumber}`)
           .join(', ')} still in progress`,
+        { orders: live.map((o) => `#${o.orderNumber}`).join(', ') },
       );
     }
 
     const invoiced = await this.verifactu.ordersWithRecords(ids);
     if (invoiced.length > 0) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'ORDER_DELETE_VERIFACTU',
         'Sales with a VERI*FACTU invoice cannot be deleted - the fiscal log must keep them. Refund the sale instead.',
       );
     }
@@ -927,28 +1005,41 @@ export class OrdersService {
       where: { id: orderId, branchId },
       include: { kots: true, payments: true },
     });
-    if (!order) throw new NotFoundException('Order not found');
+    if (!order)
+      throw appError(NotFoundException, 'ORDER_NOT_FOUND', 'Order not found');
     if (options.declineIncoming) {
       if (order.status !== 'OPEN' || order.acceptance !== 'PENDING') {
-        throw new ConflictException(
+        throw appError(
+          ConflictException,
+          'ORDER_REJECT_NOT_AWAITING',
           'This order is not waiting for acceptance - it may already have been accepted or declined',
         );
       }
     } else if (order.status !== 'OPEN') {
-      throw new BadRequestException(
-        order.status === 'PAID'
-          ? 'This bill is already paid - use Refund to reverse it'
-          : 'Only an open order can be cancelled',
-      );
+      throw order.status === 'PAID'
+        ? appError(
+            BadRequestException,
+            'ORDER_CANCEL_ALREADY_PAID',
+            'This bill is already paid - use Refund to reverse it',
+          )
+        : appError(
+            BadRequestException,
+            'ORDER_CANCEL_NOT_OPEN',
+            'Only an open order can be cancelled',
+          );
     }
     if (order.payments.length > 0) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'ORDER_CANCEL_HAS_PAYMENT',
         'This order already has a payment - refund it instead of cancelling',
       );
     }
     const statuses = order.kots.map((k) => k.status);
     if (statuses.includes('SERVED')) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'ORDER_CANCEL_PARTLY_SERVED',
         'Part of this order was already served - remove the items that were not served instead of cancelling it',
       );
     }
@@ -956,16 +1047,19 @@ export class OrdersService {
       (KOT_STARTED_STATUSES as readonly string[]).includes(st),
     );
     if (alreadyStarted && !options.confirmStarted) {
-      throw new ConflictException({
-        statusCode: 409,
-        code: 'KITCHEN_STARTED',
-        message:
-          'The kitchen has already started this order. Confirm to cancel it anyway - the food in progress will be wasted.',
-      });
+      throw appError(
+        ConflictException,
+        'KITCHEN_STARTED',
+        'The kitchen has already started this order. Confirm to cancel it anyway - the food in progress will be wasted.',
+      );
     }
     const pastNew = statuses.some((st) => st !== 'NEW' && st !== 'CANCELLED');
     if (!reason && (pastNew || options.declineIncoming)) {
-      throw new BadRequestException('A reason is required');
+      throw appError(
+        BadRequestException,
+        'ORDER_REASON_REQUIRED',
+        'A reason is required',
+      );
     }
 
     await this.prisma.$transaction(async (tx) => {
@@ -985,7 +1079,9 @@ export class OrdersService {
         },
       });
       if (flipped.count === 0) {
-        throw new ConflictException(
+        throw appError(
+          ConflictException,
+          'ORDER_PAID_OR_CHANGED',
           'This order was just paid or changed - refresh and check it',
         );
       }
@@ -1074,13 +1170,20 @@ export class OrdersService {
       where: { id: orderId, branchId },
       include: { items: true, payments: { select: { id: true } } },
     });
-    if (!order) throw new NotFoundException('Order not found');
+    if (!order)
+      throw appError(NotFoundException, 'ORDER_NOT_FOUND', 'Order not found');
     if (order.status !== 'OPEN') {
-      throw new BadRequestException(
-        order.status === 'PAID'
-          ? 'This bill is paid and cannot be edited - use Refund to correct it'
-          : 'Only an open bill can be edited',
-      );
+      throw order.status === 'PAID'
+        ? appError(
+            BadRequestException,
+            'ORDER_EDIT_PAID',
+            'This bill is paid and cannot be edited - use Refund to correct it',
+          )
+        : appError(
+            BadRequestException,
+            'ORDER_EDIT_NOT_OPEN',
+            'Only an open bill can be edited',
+          );
     }
     this.assertNoPayments(order);
     return order;
@@ -1090,7 +1193,9 @@ export class OrdersService {
   // so lines can no longer be added, changed or removed under it.
   private assertNoPayments(order: { payments: unknown[] }) {
     if (order.payments.length > 0) {
-      throw new ConflictException(
+      throw appError(
+        ConflictException,
+        'ORDER_EDIT_HAS_PAYMENT',
         'A payment has already been taken on this bill - settle the balance, or refund, before changing the items',
       );
     }
@@ -1111,28 +1216,49 @@ export class OrdersService {
         where: { id: dto.customerId, branchId },
         select: { id: true },
       });
-      if (!customer) throw new BadRequestException('Customer not found');
+      if (!customer)
+        throw appError(
+          BadRequestException,
+          'ORDER_CUSTOMER_NOT_FOUND',
+          'Customer not found',
+        );
     }
 
     const moving = dto.tableId && dto.tableId !== order.tableId;
     if (moving) {
       if (order.type !== 'DINE_IN') {
-        throw new BadRequestException('Only dine-in bills have a table');
+        throw appError(
+          BadRequestException,
+          'ORDER_TABLE_DINE_IN_ONLY',
+          'Only dine-in bills have a table',
+        );
       }
       const target = await this.prisma.table.findFirst({
         where: { id: dto.tableId, floor: { branchId } },
       });
-      if (!target) throw new BadRequestException('Table not found');
+      if (!target)
+        throw appError(
+          BadRequestException,
+          'ORDER_TABLE_NOT_FOUND',
+          'Table not found',
+        );
       if (target.status === 'OUT_OF_SERVICE') {
-        throw new BadRequestException('That table is out of service');
+        throw appError(
+          BadRequestException,
+          'ORDER_TABLE_OUT_OF_SERVICE',
+          'That table is out of service',
+        );
       }
       const occupant = await this.prisma.order.findFirst({
         where: { tableId: target.id, status: 'OPEN', id: { not: orderId } },
         select: { orderNumber: true },
       });
       if (occupant) {
-        throw new ConflictException(
+        throw appError(
+          ConflictException,
+          'ORDER_TABLE_HAS_OPEN_BILL',
           `That table already has open bill #${occupant.orderNumber} - merge the bills instead`,
+          { number: occupant.orderNumber },
         );
       }
     }
@@ -1198,7 +1324,9 @@ export class OrdersService {
       },
     });
     if (started) {
-      throw new ConflictException(
+      throw appError(
+        ConflictException,
+        'ORDER_ITEM_KITCHEN_STARTED',
         'The kitchen has already started this item - it can no longer be changed here',
       );
     }
@@ -1213,9 +1341,16 @@ export class OrdersService {
   ) {
     const order = await this.editableOrder(branchId, orderId);
     const item = order.items.find((i) => i.id === itemId);
-    if (!item) throw new NotFoundException('Item not found on this bill');
+    if (!item)
+      throw appError(
+        NotFoundException,
+        'ORDER_ITEM_NOT_FOUND',
+        'Item not found on this bill',
+      );
     if (dto.quantity > item.quantity) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'ORDER_ITEM_ADD_AGAIN',
         'To order more, add the item again so the kitchen gets a new ticket',
       );
     }
@@ -1261,9 +1396,16 @@ export class OrdersService {
   ) {
     const order = await this.editableOrder(branchId, orderId);
     const item = order.items.find((i) => i.id === itemId);
-    if (!item) throw new NotFoundException('Item not found on this bill');
+    if (!item)
+      throw appError(
+        NotFoundException,
+        'ORDER_ITEM_NOT_FOUND',
+        'Item not found on this bill',
+      );
     if (order.items.length === 1) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'ORDER_ITEM_ONLY_ONE',
         'This is the only item - cancel the order instead',
       );
     }
@@ -1312,7 +1454,12 @@ export class OrdersService {
       where: { id: orderId, branchId, status: 'OPEN' },
       include: { items: true },
     });
-    if (!order) throw new NotFoundException('Open order not found');
+    if (!order)
+      throw appError(
+        NotFoundException,
+        'ORDER_OPEN_NOT_FOUND',
+        'Open order not found',
+      );
     const subtotal = round2(
       order.items.reduce((sum, i) => sum + Number(i.lineTotal), 0),
     );
@@ -1353,7 +1500,9 @@ export class OrdersService {
 
     if (locked) {
       if (asked) {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'ORDER_ADJUSTMENTS_LOCKED',
           'Discount, tip and loyalty points are locked once a payment has been taken on this bill',
         );
       }
@@ -1410,7 +1559,9 @@ export class OrdersService {
       adj.loyaltyPointsToRedeem ??
       Math.min(order.requestedRedeemPoints, order.customer?.loyaltyPoints ?? 0);
     if (pointsToRedeem > 0 && !customerId) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'ORDER_LOYALTY_NO_CUSTOMER',
         'Cannot redeem loyalty points without a customer on the order',
       );
     }
@@ -1435,9 +1586,14 @@ export class OrdersService {
       where: { id: orderId, branchId },
       include: { items: true, payments: true, customer: true },
     });
-    if (!order) throw new NotFoundException('Order not found');
+    if (!order)
+      throw appError(NotFoundException, 'ORDER_NOT_FOUND', 'Order not found');
     if (order.status === 'CANCELLED') {
-      throw new BadRequestException('This order was cancelled');
+      throw appError(
+        BadRequestException,
+        'ORDER_CANCELLED',
+        'This order was cancelled',
+      );
     }
     if (order.status === 'PAID') {
       const total = Number(order.totalAmount);
@@ -1548,7 +1704,8 @@ export class OrdersService {
       where: { id: orderId, branchId },
       include: { items: true, customer: true, payments: true },
     });
-    if (!order) throw new NotFoundException('Order not found');
+    if (!order)
+      throw appError(NotFoundException, 'ORDER_NOT_FOUND', 'Order not found');
 
     // A retry of an attempt that already went through gets that result back.
     if (dto.requestId) {
@@ -1558,12 +1715,18 @@ export class OrdersService {
       if (replay) return this.checkoutResult(branchId, orderId);
     }
     if (order.status !== 'OPEN') {
-      throw new BadRequestException('Order is not open for checkout');
+      throw appError(
+        BadRequestException,
+        'ORDER_NOT_OPEN_CHECKOUT',
+        'Order is not open for checkout',
+      );
     }
     // Accepting is a separate decision from paying: an incoming order nobody
     // has accepted yet cannot be settled.
     if (order.acceptance === 'PENDING') {
-      throw new ConflictException(
+      throw appError(
+        ConflictException,
+        'ORDER_NOT_ACCEPTED',
         'This order has not been accepted yet - accept it before taking payment',
       );
     }
@@ -1583,7 +1746,12 @@ export class OrdersService {
       const customer = await this.prisma.customer.findFirst({
         where: { id: dto.customerId, branchId },
       });
-      if (!customer) throw new BadRequestException('Customer not found');
+      if (!customer)
+        throw appError(
+          BadRequestException,
+          'ORDER_CUSTOMER_NOT_FOUND',
+          'Customer not found',
+        );
       effectiveCustomerId = customer.id;
     }
 
@@ -1630,8 +1798,11 @@ export class OrdersService {
               where: { id: effectiveCustomerId },
             });
             if (customer.loyaltyPoints < pointsToRedeem) {
-              throw new BadRequestException(
+              throw appError(
+                BadRequestException,
+                'ORDER_LOYALTY_INSUFFICIENT',
                 `Customer only has ${customer.loyaltyPoints} loyalty points available`,
+                { points: customer.loyaltyPoints },
               );
             }
             actualPointsRedeemed = pointsToRedeem;
@@ -1650,7 +1821,9 @@ export class OrdersService {
               data: { loyaltyPoints: { decrement: pointsToRedeem } },
             });
             if (redeemResult.count === 0) {
-              throw new BadRequestException(
+              throw appError(
+                BadRequestException,
+                'ORDER_LOYALTY_CHANGED',
                 'Customer loyalty balance changed — please retry checkout',
               );
             }
@@ -1822,7 +1995,9 @@ export class OrdersService {
     } catch (err) {
       if (err instanceof Prisma.PrismaClientKnownRequestError) {
         if (err.code === 'P2025') {
-          throw new ConflictException(
+          throw appError(
+            ConflictException,
+            'ORDER_ALREADY_CHECKED_OUT',
             'This order was already checked out by another request.',
           );
         }
@@ -1948,9 +2123,14 @@ export class OrdersService {
     const order = await this.prisma.order.findFirst({
       where: { id: orderId, branchId },
     });
-    if (!order) throw new NotFoundException('Order not found');
+    if (!order)
+      throw appError(NotFoundException, 'ORDER_NOT_FOUND', 'Order not found');
     if (order.status !== 'PAID') {
-      throw new BadRequestException('Only a paid order can be refunded');
+      throw appError(
+        BadRequestException,
+        'ORDER_REFUND_NOT_PAID',
+        'Only a paid order can be refunded',
+      );
     }
 
     const refund = await this.prisma.$transaction(async (tx) => {
@@ -1972,8 +2152,11 @@ export class OrdersService {
       );
       const refundable = round2(Number(order.totalAmount) - alreadyRefunded);
       if (dto.amount > refundable) {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'ORDER_REFUND_EXCEEDS',
           `Cannot refund ${dto.amount} — only ${refundable} remains refundable on this order`,
+          { amount: dto.amount, remaining: refundable },
         );
       }
 
@@ -2002,7 +2185,9 @@ export class OrdersService {
         for (const ret of dto.returnedItems) {
           const item = byId.get(ret.orderItemId);
           if (!item) {
-            throw new BadRequestException(
+            throw appError(
+              BadRequestException,
+              'ORDER_RETURN_ITEM_MISMATCH',
               'Returned item does not belong to this order',
             );
           }
@@ -2011,8 +2196,15 @@ export class OrdersService {
             0,
           );
           if (ret.quantity > item.quantity - alreadyReturned) {
-            throw new BadRequestException(
+            throw appError(
+              BadRequestException,
+              'ORDER_RETURN_EXCEEDS',
               `Cannot return ${ret.quantity} x ${item.nameSnapshot} — only ${item.quantity - alreadyReturned} left to return`,
+              {
+                quantity: ret.quantity,
+                item: item.nameSnapshot,
+                remaining: item.quantity - alreadyReturned,
+              },
             );
           }
           await tx.orderItemStockReturn.create({
@@ -2072,7 +2264,11 @@ export class OrdersService {
     sourceOrderId: string,
   ) {
     if (targetOrderId === sourceOrderId) {
-      throw new BadRequestException('Cannot merge an order into itself');
+      throw appError(
+        BadRequestException,
+        'ORDER_MERGE_SELF',
+        'Cannot merge an order into itself',
+      );
     }
     const [target, source] = await Promise.all([
       this.prisma.order.findFirst({
@@ -2084,9 +2280,14 @@ export class OrdersService {
         include: { payments: { select: { id: true } } },
       }),
     ]);
-    if (!target || !source) throw new NotFoundException('Order not found');
+    if (!target || !source)
+      throw appError(NotFoundException, 'ORDER_NOT_FOUND', 'Order not found');
     if (target.status !== 'OPEN' || source.status !== 'OPEN') {
-      throw new BadRequestException('Both orders must be open to merge');
+      throw appError(
+        BadRequestException,
+        'ORDER_MERGE_NOT_OPEN',
+        'Both orders must be open to merge',
+      );
     }
     this.assertNoPayments(target);
     this.assertNoPayments(source);
@@ -2157,7 +2358,12 @@ export class OrdersService {
     allowCustomPortion: boolean,
   ) {
     const menuItem = menuItemById.get(cartItem.menuItemId);
-    if (!menuItem) throw new BadRequestException('Menu item not found');
+    if (!menuItem)
+      throw appError(
+        BadRequestException,
+        'ORDER_MENU_ITEM_NOT_FOUND',
+        'Menu item not found',
+      );
 
     // Portion decides the base price and a label baked into the name
     // snapshot, so KOTs, receipts, KDS and reports all show "(Half)" etc.
@@ -2165,8 +2371,11 @@ export class OrdersService {
     let portionSuffix = '';
     if (cartItem.portion === 'HALF' || cartItem.portion === 'FULL') {
       if (menuItem.halfPrice == null) {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'ORDER_NO_PORTIONS',
           `${menuItem.name} has no half/full portions`,
+          { name: menuItem.name },
         );
       }
       if (cartItem.portion === 'HALF') portionBase = Number(menuItem.halfPrice);
@@ -2177,10 +2386,18 @@ export class OrdersService {
       portionSuffix = cartItem.portion === 'HALF' ? ' (Half)' : ' (Full)';
     } else if (cartItem.portion === 'CUSTOM') {
       if (!allowCustomPortion) {
-        throw new BadRequestException('Custom portions are staff-only');
+        throw appError(
+          BadRequestException,
+          'ORDER_CUSTOM_PORTION_STAFF_ONLY',
+          'Custom portions are staff-only',
+        );
       }
       if (cartItem.customPrice == null) {
-        throw new BadRequestException('Custom portion needs a price');
+        throw appError(
+          BadRequestException,
+          'ORDER_CUSTOM_PORTION_PRICE',
+          'Custom portion needs a price',
+        );
       }
       portionBase = cartItem.customPrice;
       portionSuffix = ` (${cartItem.customLabel || 'Custom'})`;
@@ -2188,7 +2405,12 @@ export class OrdersService {
 
     const selectedModifiers = cartItem.modifierIds.map((id) => {
       const modifier = modifierById.get(id);
-      if (!modifier) throw new BadRequestException('Modifier not found');
+      if (!modifier)
+        throw appError(
+          BadRequestException,
+          'ORDER_MODIFIER_NOT_FOUND',
+          'Modifier not found',
+        );
       return modifier;
     });
 
@@ -2275,7 +2497,9 @@ export class OrdersService {
         groups.flatMap((g) => g.modifiers.map((m) => m.id)),
       );
       if (item.modifierIds.some((id) => !allowed.has(id))) {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'ORDER_OPTION_UNAVAILABLE',
           'A selected option is not available for this item',
         );
       }
@@ -2286,8 +2510,15 @@ export class OrdersService {
         ).length;
         const min = g.isRequired ? Math.max(1, g.minSelect) : g.minSelect;
         if (picked < min || picked > g.maxSelect) {
-          throw new BadRequestException(
+          throw appError(
+            BadRequestException,
+            'ORDER_MODIFIER_COUNT',
             `Choose ${min === g.maxSelect ? min : `${min}–${g.maxSelect}`} option(s) for "${g.name}"`,
+            {
+              count:
+                min === g.maxSelect ? String(min) : `${min}–${g.maxSelect}`,
+              group: g.name,
+            },
           );
         }
       }
@@ -2404,7 +2635,9 @@ export class OrdersService {
     userId?: string,
   ) {
     if (!(KOT_FORWARD_STATUSES as readonly string[]).includes(status)) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'KOT_INVALID_TARGET',
         'A ticket can only move to accepted, preparing, ready or served - use reject to decline it',
       );
     }
@@ -2421,11 +2654,15 @@ export class OrdersService {
         },
       },
     });
-    if (!kot) throw new NotFoundException('KOT not found');
+    if (!kot)
+      throw appError(NotFoundException, 'KOT_NOT_FOUND', 'KOT not found');
     if (kot.status === target) return kot;
     if (!canTransitionKot(kot.status, target)) {
-      throw new ConflictException(
+      throw appError(
+        ConflictException,
+        'KOT_STATUS_CONFLICT',
         `This ticket is ${kot.status.toLowerCase()} - it cannot move to ${target.toLowerCase()}. Refresh to see its current state.`,
+        { from: kot.status.toLowerCase(), to: target.toLowerCase() },
       );
     }
 
@@ -2445,7 +2682,9 @@ export class OrdersService {
         },
       });
       if (moved.count === 0) {
-        throw new ConflictException(
+        throw appError(
+          ConflictException,
+          'KOT_UPDATED_BY_OTHER',
           'This ticket was just updated by someone else - refresh to see its current state',
         );
       }
@@ -2522,7 +2761,12 @@ export class OrdersService {
     },
   ) {
     const reason = input.reason.trim();
-    if (!reason) throw new BadRequestException('A reason is required');
+    if (!reason)
+      throw appError(
+        BadRequestException,
+        'ORDER_REASON_REQUIRED',
+        'A reason is required',
+      );
     const kot = await this.prisma.kot.findFirst({
       where: { id: kotId, order: { branchId } },
       include: {
@@ -2530,12 +2774,16 @@ export class OrdersService {
         order: { include: { kots: true, payments: true } },
       },
     });
-    if (!kot) throw new NotFoundException('KOT not found');
+    if (!kot)
+      throw appError(NotFoundException, 'KOT_NOT_FOUND', 'KOT not found');
     const current = kot.status;
     if (current === 'REJECTED') return kot;
     if (!canTransitionKot(current, 'REJECTED')) {
-      throw new ConflictException(
+      throw appError(
+        ConflictException,
+        'KOT_REJECT_STATUS',
         `This ticket is ${current.toLowerCase()} - it can no longer be rejected`,
+        { status: current.toLowerCase() },
       );
     }
     const started = (KOT_STARTED_STATUSES as readonly string[]).includes(
@@ -2543,25 +2791,32 @@ export class OrdersService {
     );
     if (started) {
       if (!input.mayRejectStarted) {
-        throw new ForbiddenException(
+        throw appError(
+          ForbiddenException,
+          'KOT_REJECT_MANAGER_ONLY',
           'The kitchen has already started this ticket - only a manager can reject it',
         );
       }
       if (!input.confirmStarted) {
-        throw new ConflictException({
-          statusCode: 409,
-          code: 'KITCHEN_STARTED',
-          message:
-            'This ticket is already being prepared. Confirm to reject it anyway - the food in progress will be wasted.',
-        });
+        throw appError(
+          ConflictException,
+          'KOT_REJECT_KITCHEN_STARTED',
+          'This ticket is already being prepared. Confirm to reject it anyway - the food in progress will be wasted.',
+        );
       }
     }
     const order = kot.order;
     if (order.status !== 'OPEN') {
-      throw new ConflictException('This order is no longer open');
+      throw appError(
+        ConflictException,
+        'ORDER_NOT_OPEN',
+        'This order is no longer open',
+      );
     }
     if (order.payments.length > 0) {
-      throw new BadRequestException(
+      throw appError(
+        BadRequestException,
+        'KOT_REJECT_HAS_PAYMENT',
         'This order already has a payment - refund it instead of rejecting a ticket',
       );
     }
@@ -2594,7 +2849,9 @@ export class OrdersService {
         },
       });
       if (moved.count === 0) {
-        throw new ConflictException(
+        throw appError(
+          ConflictException,
+          'KOT_UPDATED_BY_OTHER',
           'This ticket was just updated by someone else - refresh to see its current state',
         );
       }
@@ -2615,7 +2872,9 @@ export class OrdersService {
           },
         });
         if (flipped.count === 0) {
-          throw new ConflictException(
+          throw appError(
+            ConflictException,
+            'ORDER_PAID_OR_CHANGED',
             'This order was just paid or changed - refresh and check it',
           );
         }
@@ -2684,7 +2943,8 @@ export class OrdersService {
     const kot = await this.prisma.kot.findFirst({
       where: { id: kotId, order: { branchId } },
     });
-    if (!kot) throw new NotFoundException('KOT not found');
+    if (!kot)
+      throw appError(NotFoundException, 'KOT_NOT_FOUND', 'KOT not found');
 
     const updated = await this.prisma.kot.update({
       where: { id: kotId },

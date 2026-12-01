@@ -15,8 +15,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useUpdateFloor } from "@/hooks/use-tables";
-import { ApiError } from "@/lib/api";
+
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export function RenameFloorDialog({
   branchId,
@@ -41,7 +42,7 @@ export function RenameFloorDialog({
           toast.success(t("tables.renameFloor.success"));
           setOpen(false);
         },
-        onError: (err) => toast.error(err instanceof ApiError ? err.message : t("tables.renameFloor.error")),
+        onError: (err) => toast.error(apiErrorMessage(err, "tables.renameFloor.error")),
       },
     );
   };

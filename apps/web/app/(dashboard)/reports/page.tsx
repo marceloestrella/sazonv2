@@ -10,9 +10,10 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { hasPermission, useCurrentUser } from "@/hooks/use-auth";
 import { useBranch } from "@/hooks/use-branch";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { SchedulesPanel } from "@/components/reports/schedules-panel";
+import { apiErrorMessage } from "@/lib/api-error";
 
 interface CatalogEntry {
   key: string;
@@ -119,7 +120,7 @@ export default function ReportsPage() {
             {isLoading ? (
               <Skeleton className="h-32" />
             ) : error ? (
-              <p className="text-sm text-destructive">{error instanceof ApiError ? error.message : t("reports.page.loadError")}</p>
+              <p className="text-sm text-destructive">{apiErrorMessage(error, "reports.page.loadError")}</p>
             ) : data && data.rows.length > 0 ? (
               <table className="w-full text-sm">
                 <thead className="text-left text-xs text-muted-foreground">

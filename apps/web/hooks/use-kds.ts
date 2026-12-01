@@ -6,6 +6,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import { api } from "@/lib/api";
 import { isNativeApp } from "@/lib/native";
 import { isNetworkError, outbox } from "@/lib/outbox";
+import { tGlobal } from "@/lib/i18n/context";
 
 export interface KotTicket {
   id: string;
@@ -99,7 +100,7 @@ export function useUpdateKotStatus(branchId: string | null) {
           method: "PATCH",
           path,
           body: { status },
-          label: `Ticket ${status.toLowerCase()}`,
+          label: tGlobal("kds.outbox.ticketStatus", { status: tGlobal(`errors.values.${status.toLowerCase()}`) }),
           meta: { kind: "kot-status", id, status },
         });
         return null;
@@ -217,7 +218,7 @@ export function useSetKotPriority(branchId: string | null) {
           method: "PATCH",
           path,
           body: { isPriority },
-          label: isPriority ? "Ticket starred" : "Ticket unstarred",
+          label: isPriority ? tGlobal("kds.outbox.ticketStarred") : tGlobal("kds.outbox.ticketUnstarred"),
           group: `kot-priority:${id}`,
           meta: { kind: "kot-priority", id, isPriority },
         });

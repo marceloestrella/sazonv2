@@ -63,6 +63,7 @@ import { OrdersService } from './orders.service';
 import { buildKotHtml } from './kot.html';
 import { buildReceiptHtml } from './receipt.html';
 import { VerifactuService } from '../verifactu/verifactu.service';
+import { appError } from '../../common/errors/app-error';
 
 type ReceiptData = Awaited<ReturnType<OrdersService['getReceiptData']>>;
 
@@ -176,7 +177,9 @@ function assertMayAdjust(user: SessionUser, adj: BillPreviewDto) {
       !!adj.couponCode) &&
     !user.permissions.includes('discounts.apply')
   ) {
-    throw new ForbiddenException(
+    throw appError(
+      ForbiddenException,
+      'ORDER_DISCOUNT_PERMISSION_REQUIRED',
       'Missing permission to apply a discount at checkout',
     );
   }
@@ -384,7 +387,11 @@ export class OrdersController {
   ) {
     await this.branchAccess.assertAccess(user.restaurantId, branchId);
     if (body?.couponCode && !user.permissions.includes('discounts.apply')) {
-      throw new ForbiddenException('Missing permission to apply a coupon');
+      throw appError(
+        ForbiddenException,
+        'ORDER_COUPON_PERMISSION_REQUIRED',
+        'Missing permission to apply a coupon',
+      );
     }
     return this.ordersService.previewDiscount(branchId, id, body?.couponCode);
   }
@@ -431,7 +438,9 @@ export class OrdersController {
         !!dto.couponCode) &&
       !user.permissions.includes('discounts.apply')
     ) {
-      throw new ForbiddenException(
+      throw appError(
+        ForbiddenException,
+        'ORDER_DISCOUNT_PERMISSION_REQUIRED',
         'Missing permission to apply a discount at checkout',
       );
     }

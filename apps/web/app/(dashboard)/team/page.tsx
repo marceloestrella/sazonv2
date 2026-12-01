@@ -19,14 +19,16 @@ import {
   usePerformance,
   useShifts,
 } from "@/hooks/use-hr";
-import { ApiError } from "@/lib/api";
+
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
+import { paymentMethodLabel } from "@/components/pos/payment-method-buttons";
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000);
-const errMsg = (e: unknown, t: (key: string) => string) => (e instanceof ApiError ? e.message : t("team.page.somethingWentWrong"));
+const errMsg = (e: unknown) => apiErrorMessage(e, "team.page.somethingWentWrong");
 const fmtDate = (s: string) => new Date(s).toLocaleDateString([], { day: "numeric", month: "short" });
 const fmtTime = (s: string) => new Date(s).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 const TABS = ["schedule", "leave", "payroll", "performance"] as const;
@@ -49,7 +51,7 @@ function Schedule({ branchId }: { branchId: string | null }) {
         startsAt: new Date(`${form.date}T${form.start}`).toISOString(),
         endsAt: new Date(`${form.date}T${form.end}`).toISOString(),
       },
-      { onSuccess: () => toast.success(t("team.page.shiftAdded")), onError: (e) => toast.error(errMsg(e, t)) },
+      { onSuccess: () => toast.success(t("team.page.shiftAdded")), onError: (e) => toast.error(errMsg(e)) },
     );
   };
 
@@ -122,10 +124,10 @@ function Leave({ branchId }: { branchId: string | null }) {
             </div>
             {l.status === "PENDING" ? (
               <div className="flex gap-2">
-                <Button size="sm" onClick={() => decideLeave.mutate({ id: l.id, status: "APPROVED" }, { onError: (e) => toast.error(errMsg(e, t)) })}>
+                <Button size="sm" onClick={() => decideLeave.mutate({ id: l.id, status: "APPROVED" }, { onError: (e) => toast.error(errMsg(e)) })}>
                   {t("team.page.approve")}
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => decideLeave.mutate({ id: l.id, status: "REJECTED" }, { onError: (e) => toast.error(errMsg(e, t)) })}>
+                <Button size="sm" variant="outline" onClick={() => decideLeave.mutate({ id: l.id, status: "REJECTED" }, { onError: (e) => toast.error(errMsg(e)) })}>
                   {t("team.page.reject")}
                 </Button>
               </div>
@@ -155,18 +157,18 @@ function RunDetail({ branchId, id }: { branchId: string | null; id: string }) {
     <Card className="flex flex-col gap-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-medium text-foreground">
-          {fmtDate(data.periodStart)} – {fmtDate(data.periodEnd)} · {data.status.toLowerCase()} · {t("team.page.tipPool")} {" "}
+          {fmtDate(data.periodStart)} – {fmtDate(data.periodEnd)} · {t(`team.page.status.${data.status.toLowerCase()}`)} · {t("team.page.tipPool")} {" "}
           {formatCurrency(data.tipPool)}
           {data.status === "PAID" && data.paidAt
-            ? ` · ${t("team.page.paid")} ${fmtDate(data.paidAt)}${data.paymentMethod ? ` ${t("team.page.by")} ${data.paymentMethod.replace("_", " ").toLowerCase()}` : ""}`
+            ? ` · ${t("team.page.paid")} ${fmtDate(data.paidAt)}${data.paymentMethod ? ` ${t("team.page.by")} ${paymentMethodLabel(t, data.paymentMethod).toLowerCase()}` : ""}`
             : ""}
         </p>
         {data.status === "DRAFT" && (
           <div className="flex gap-2">
-            <Button size="sm" onClick={() => finalizeRun.mutate(id, { onSuccess: () => runToast.success(t("team.page.payrollFinalized")), onError: (e) => runToast.error(errMsg(e, t)) })}>
+            <Button size="sm" onClick={() => finalizeRun.mutate(id, { onSuccess: () => runToast.success(t("team.page.payrollFinalized")), onError: (e) => runToast.error(errMsg(e)) })}>
               {t("team.page.finalize")}
             </Button>
-            <Button size="sm" variant="outline" onClick={() => deleteRun.mutate(id, { onError: (e) => runToast.error(errMsg(e, t)) })}>{t("team.page.discardDraft")}</Button>
+            <Button size="sm" variant="outline" onClick={() => deleteRun.mutate(id, { onError: (e) => runToast.error(errMsg(e)) })}>{t("team.page.discardDraft")}</Button>
           </div>
         )}
         {data.status === "FINALIZED" && (
@@ -263,11 +265,11 @@ function Payroll({ branchId }: { branchId: string | null }) {
                 onClick={() =>
                   setPay.mutate(
                     { userId: p.userId, payType: d.payType, rate: Number(d.rate) },
-                    { onSuccess: () => toast.success(t("team.page.saved")), onError: (e) => toast.error(errMsg(e, t)) },
+                    { onSuccess: () => toast.success(t("team.page.saved")), onError: (e) => toast.error(errMsg(e)) },
                   )
                 }
               >
-                Save
+                {t("team.page.save")}
               </Button>
             </div>
           );
@@ -283,7 +285,7 @@ function Payroll({ branchId }: { branchId: string | null }) {
               { periodStart: period.start, periodEnd: period.end },
               {
                 onSuccess: (r) => setOpen((r as { id: string }).id),
-                onError: (e) => toast.error(errMsg(e, t)),
+                onError: (e) => toast.error(errMsg(e)),
               },
             )
           }

@@ -9,6 +9,7 @@ import { usePrintTestSlip } from "@/hooks/use-print";
 import { canPrintOnDevice, chooseBtPrinter, saveBtPrinter, savedBtPrinter } from "@/lib/device-print";
 import { toast } from "@/lib/toast";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 const subscribe = (cb: () => void) => {
   window.addEventListener("storage", cb);
@@ -70,7 +71,7 @@ export function BluetoothPrinterCard() {
               onSuccess: () => setNote(t("settings.bluetoothPrinter.testSent")),
               onError: (e) => {
                 setNote(null);
-                toast.error(e instanceof Error ? e.message : t("settings.bluetoothPrinter.couldNotPrint"));
+                toast.error(apiErrorMessage(e, "settings.bluetoothPrinter.couldNotPrint"));
               },
             })
           }

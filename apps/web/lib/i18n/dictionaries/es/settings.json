@@ -713,5 +713,15 @@
   "settings.general.countryCode": "Código de país",
   "settings.general.receiptLabelOverride": "Etiqueta fiscal en el recibo (opcional)",
   "settings.general.saveBranch": "Guardar sucursal",
-  "settings.general.openSourceNotice": "Nodedr OrderRestro es software libre bajo GNU AGPL-3.0. El código fuente de la versión que usas está disponible para todas las personas que usan este servicio en"
+  "settings.general.openSourceNotice": "Nodedr OrderRestro es software libre bajo GNU AGPL-3.0. El código fuente de la versión que usas está disponible para todas las personas que usan este servicio en",
+  "settings.verifactu.somethingWentWrong": "Algo salió mal",
+  "settings.integrations.never": "Nunca",
+  "settings.integrations.secretLabel": "secreto",
+  "settings.integrations.account": "Cuenta",
+  "settings.integrations.webhookSignatureNote": "Envía un POST con JSON y los encabezados X-OrderRestro-Timestamp (segundos unix) y X-OrderRestro-Signature: sha256=HMAC_SHA256(secreto, timestamp + \".\" + cuerpo). Los artículos se identifican por nombre o id del platillo; los precios siempre salen de tu menú. Envía {\"event\":\"ping\"} para probar: esta tarjeta pasa a Conectado solo cuando llega un evento con firma correcta.",
+  "settings.paymentGateways.never": "Nunca",
+  "settings.paymentGateways.failedLower": "fallido",
+  "settings.webhooks.signatureHeaderBefore": "Cada solicitud incluye el encabezado",
+  "settings.webhooks.signatureHeaderAfter": ":",
+  "settings.backup.keyLabel": "Clave"
 }

@@ -7,20 +7,26 @@
   "layout.deleteAccount.passwordLabel": "Ingresa tu contraseña para confirmar",
   "layout.deleteAccount.title": "Eliminar mi cuenta",
   "layout.mobileBottomNav.more": "Más",
-  "layout.mobileBottomNav.primary": "Principal"
-  ,"layout.userMenu.toggleTheme": "Cambiar tema"
-  ,"layout.userMenu.signOut": "Cerrar sesión"
-  ,"layout.userMenu.changeServer": "Cambiar servidor"
-  ,"layout.userMenu.deleteAccount": "Eliminar mi cuenta"
-  ,"layout.notificationBell.title": "Notificaciones"
-  ,"layout.notificationBell.unreadLabel": "Notificaciones, {count} sin leer"
-  ,"layout.notificationBell.muteSound": "Silenciar el sonido de notificaciones en este dispositivo"
-  ,"layout.notificationBell.unmuteSound": "Activar el sonido de notificaciones en este dispositivo"
-  ,"layout.notificationBell.markAllRead": "Marcar todas las notificaciones como leídas"
-  ,"layout.notificationBell.emptyTitle": "Aún no hay notificaciones"
-  ,"layout.notificationBell.emptyDescription": "Aquí aparecerán las Órdenes nuevas y las comandas listas."
-  ,"layout.notificationBell.justNow": "ahora mismo"
-  ,"layout.notificationBell.minutesAgo": "hace {count} min"
-  ,"layout.notificationBell.hoursAgo": "hace {count} h"
-  ,"layout.notificationBell.daysAgo": "hace {count} días"
+  "layout.mobileBottomNav.primary": "Principal",
+  "layout.userMenu.toggleTheme": "Cambiar tema",
+  "layout.userMenu.signOut": "Cerrar sesión",
+  "layout.userMenu.changeServer": "Cambiar servidor",
+  "layout.userMenu.deleteAccount": "Eliminar mi cuenta",
+  "layout.notificationBell.title": "Notificaciones",
+  "layout.notificationBell.unreadLabel": "Notificaciones, {count} sin leer",
+  "layout.notificationBell.muteSound": "Silenciar el sonido de notificaciones en este dispositivo",
+  "layout.notificationBell.unmuteSound": "Activar el sonido de notificaciones en este dispositivo",
+  "layout.notificationBell.markAllRead": "Marcar todas las notificaciones como leídas",
+  "layout.notificationBell.emptyTitle": "Aún no hay notificaciones",
+  "layout.notificationBell.emptyDescription": "Aquí aparecerán las Órdenes nuevas y las comandas listas.",
+  "layout.notificationBell.justNow": "ahora mismo",
+  "layout.notificationBell.minutesAgo": "hace {count} min",
+  "layout.notificationBell.hoursAgo": "hace {count} h",
+  "layout.notificationBell.daysAgo": "hace {count} días",
+  "layout.branchNotice.what": "tus sucursales",
+  "layout.branchNotice.none": "Tu cuenta no tiene ninguna sucursal asignada. Pide a un administrador que te asigne una.",
+  "layout.branchSwitcher.select": "Seleccionar sucursal",
+  "layout.navDot.needsAttention": "Requiere atención",
+  "layout.redirecting": "Redirigiendo…",
+  "layout.noAccess": "Tu rol no tiene acceso a esta página. Consulta a un administrador."
 }

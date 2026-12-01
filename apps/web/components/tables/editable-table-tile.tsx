@@ -9,10 +9,11 @@ import {
   useUpdateTableLayout,
   type RestaurantTable,
 } from "@/hooks/use-tables";
-import { ApiError } from "@/lib/api";
+
 import { cn } from "@/lib/utils";
 import { TableShapeIcon } from "./table-shape-icon";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export function EditableTableTile({
   table,
@@ -66,7 +67,7 @@ export function EditableTableTile({
           rotation: table.rotation,
         },
       ],
-      { onError: (err) => toast.error(err instanceof ApiError ? err.message : t("tables.editableTile.savePositionError")) },
+      { onError: (err) => toast.error(apiErrorMessage(err, "tables.editableTile.savePositionError")) },
     );
     setDragPos(null);
   };
@@ -75,7 +76,7 @@ export function EditableTableTile({
     e.stopPropagation();
     if (!confirm(t("tables.editableTile.deleteConfirm", { name: table.name ?? t("tables.editableTile.tableNumber", { number: table.number }) }))) return;
     deleteTable.mutate(table.id, {
-      onError: (err) => toast.error(err instanceof ApiError ? err.message : t("tables.editableTile.deleteError")),
+      onError: (err) => toast.error(apiErrorMessage(err, "tables.editableTile.deleteError")),
     });
   };
 

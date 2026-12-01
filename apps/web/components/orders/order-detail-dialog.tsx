@@ -17,6 +17,7 @@ import { useAcceptOrder, useOrder, useRejectOrder } from "@/hooks/use-orders";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export function OrderDetailDialog({
   branchId,
@@ -56,7 +57,7 @@ export function OrderDetailDialog({
         toast.success(done);
         onOpenChange(false);
       },
-      (err: unknown) => toast.error(err instanceof Error ? err.message : t("orders.detail.genericError")),
+      (err: unknown) => toast.error(apiErrorMessage(err, "orders.detail.genericError")),
     );
   const phone = order?.customer?.phone ?? null;
   const waHref = phone

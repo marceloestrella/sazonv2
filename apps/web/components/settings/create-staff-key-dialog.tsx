@@ -7,8 +7,9 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useCreateStaffApiKey } from "@/hooks/use-api-keys";
-import { ApiError } from "@/lib/api";
+
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export function CreateStaffKeyDialog({
   onClose,
@@ -27,7 +28,7 @@ export function CreateStaffKeyDialog({
       { name: name.trim() },
       {
         onSuccess: (created) => onCreated(created.token),
-        onError: (err) => toast.error(err instanceof ApiError ? err.message : t("settings.integrationKey.couldNotCreate")),
+        onError: (err) => toast.error(apiErrorMessage(err, "settings.integrationKey.couldNotCreate")),
       },
     );
   };

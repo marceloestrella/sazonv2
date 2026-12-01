@@ -7,20 +7,26 @@
   "layout.deleteAccount.passwordLabel": "Enter your password to confirm",
   "layout.deleteAccount.title": "Delete my account",
   "layout.mobileBottomNav.more": "More",
-  "layout.mobileBottomNav.primary": "Primary"
-  ,"layout.userMenu.toggleTheme": "Toggle theme"
-  ,"layout.userMenu.signOut": "Sign out"
-  ,"layout.userMenu.changeServer": "Change server"
-  ,"layout.userMenu.deleteAccount": "Delete my account"
-  ,"layout.notificationBell.title": "Notifications"
-  ,"layout.notificationBell.unreadLabel": "Notifications, {count} unread"
-  ,"layout.notificationBell.muteSound": "Mute notification sound on this device"
-  ,"layout.notificationBell.unmuteSound": "Unmute notification sound on this device"
-  ,"layout.notificationBell.markAllRead": "Mark all notifications read"
-  ,"layout.notificationBell.emptyTitle": "No notifications yet"
-  ,"layout.notificationBell.emptyDescription": "New orders and ready tickets will show up here."
-  ,"layout.notificationBell.justNow": "just now"
-  ,"layout.notificationBell.minutesAgo": "{count}m ago"
-  ,"layout.notificationBell.hoursAgo": "{count}h ago"
-  ,"layout.notificationBell.daysAgo": "{count}d ago"
+  "layout.mobileBottomNav.primary": "Primary",
+  "layout.userMenu.toggleTheme": "Toggle theme",
+  "layout.userMenu.signOut": "Sign out",
+  "layout.userMenu.changeServer": "Change server",
+  "layout.userMenu.deleteAccount": "Delete my account",
+  "layout.notificationBell.title": "Notifications",
+  "layout.notificationBell.unreadLabel": "Notifications, {count} unread",
+  "layout.notificationBell.muteSound": "Mute notification sound on this device",
+  "layout.notificationBell.unmuteSound": "Unmute notification sound on this device",
+  "layout.notificationBell.markAllRead": "Mark all notifications read",
+  "layout.notificationBell.emptyTitle": "No notifications yet",
+  "layout.notificationBell.emptyDescription": "New orders and ready tickets will show up here.",
+  "layout.notificationBell.justNow": "just now",
+  "layout.notificationBell.minutesAgo": "{count}m ago",
+  "layout.notificationBell.hoursAgo": "{count}h ago",
+  "layout.notificationBell.daysAgo": "{count}d ago",
+  "layout.branchNotice.what": "your branches",
+  "layout.branchNotice.none": "No branch is assigned to your account. Ask an administrator to assign you to one.",
+  "layout.branchSwitcher.select": "Select branch",
+  "layout.navDot.needsAttention": "Needs attention",
+  "layout.redirecting": "Redirecting…",
+  "layout.noAccess": "Your role has no access to this page. Ask an administrator."
 }

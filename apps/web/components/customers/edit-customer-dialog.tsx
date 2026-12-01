@@ -14,8 +14,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useUpdateCustomer, type Customer } from "@/hooks/use-customers";
-import { ApiError } from "@/lib/api";
+
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 // Mounted only while a specific customer is being edited (see CustomersPage
 // / customer detail page), keyed by customer.id — same pattern as
@@ -60,7 +61,7 @@ export function EditCustomerDialog({
           onClose();
         },
         onError: (err) =>
-          toast.error(err instanceof ApiError ? err.message : t("customers.edit.error")),
+          toast.error(apiErrorMessage(err, "customers.edit.error")),
       },
     );
   };

@@ -15,8 +15,9 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBranch } from "@/hooks/use-branch";
 import { useCustomer, useDeleteCustomer } from "@/hooks/use-customers";
-import { ApiError } from "@/lib/api";
+
 import { formatCurrency } from "@/lib/format";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export default function CustomerDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { t } = useI18n();
@@ -39,7 +40,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
         router.replace("/customers");
       },
       onError: (err) =>
-        toast.error(err instanceof ApiError ? err.message : t("customers.detail.deleteError")),
+        toast.error(apiErrorMessage(err, "customers.detail.deleteError")),
     });
   };
 

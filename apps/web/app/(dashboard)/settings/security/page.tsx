@@ -11,12 +11,13 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTwoFactorActions, useTwoFactorStatus } from "@/hooks/use-two-factor";
-import { ApiError } from "@/lib/api";
+
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export default function SecurityPage() {
   const { t } = useI18n();
-  const errMsg = (e: unknown) => (e instanceof ApiError ? e.message : t("settings.security.somethingWentWrong"));
+  const errMsg = (e: unknown) => (apiErrorMessage(e, "settings.security.somethingWentWrong"));
   const { data: status, isLoading } = useTwoFactorStatus();
   const { setup, enable, disable } = useTwoFactorActions();
   const [pending, setPending] = useState<{ secret: string; otpauthUrl: string } | null>(null);

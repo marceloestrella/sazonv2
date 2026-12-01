@@ -15,9 +15,10 @@ import {
   useRiderMe,
   type RiderCard,
 } from "@/hooks/use-rider";
-import { ApiError } from "@/lib/api";
+
 import { useI18n } from "@/lib/i18n/context";
 import { isNativeApp, plugin } from "@/lib/native";
+import { apiErrorMessage } from "@/lib/api-error";
 
 interface NativeGeo {
   requestPermissions: () => Promise<{ location: string; coarseLocation: string }>;
@@ -146,7 +147,7 @@ function DeliveryCard({ c, busy, onStatus }: { c: RiderCard; busy: boolean; onSt
           className={`${buttonVariants({ variant: "outline" })} h-11`}
         >
           <Navigation className="mr-2 h-4 w-4" aria-hidden />
-          Navigate
+          {t("delivery.myDeliveries.navigate")}
         </a>
         {c.customer.phone ? (
           <a href={`tel:${c.customer.phone}`} className={`${buttonVariants({ variant: "outline" })} h-11`}>
@@ -218,12 +219,12 @@ export default function MyDeliveriesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, deliveries.data]);
 
-  const fail = (e: unknown) => setError(e instanceof ApiError ? e.message : t("delivery.myDeliveries.retryError"));
+  const fail = (e: unknown) => setError(apiErrorMessage(e, "delivery.myDeliveries.retryError"));
 
   if (me.isError) {
     return (
       <p role="alert" className="text-sm text-destructive">
-        {me.error instanceof ApiError ? me.error.message : t("delivery.myDeliveries.loadError")}
+        {apiErrorMessage(me.error, "delivery.myDeliveries.loadError")}
       </p>
     );
   }

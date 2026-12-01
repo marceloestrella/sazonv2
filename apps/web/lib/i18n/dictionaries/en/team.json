@@ -89,5 +89,6 @@
   "team.payrollDialog.status": "Status",
   "team.payrollDialog.notYetPaid": "not yet paid",
   "team.payrollDialog.allowPopups": "Allow pop-ups to print",
-  "team.payrollDialog.printSalarySlip": "Print salary slip"
+  "team.payrollDialog.printSalarySlip": "Print salary slip",
+  "team.payrollDialog.confirmPayment": "Confirm payment"
 }

@@ -15,8 +15,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useCreateCategory } from "@/hooks/use-menu";
-import { ApiError } from "@/lib/api";
+
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export function AddCategoryDialog({ branchId }: { branchId: string | null }) {
   const { t } = useI18n();
@@ -36,7 +37,7 @@ export function AddCategoryDialog({ branchId }: { branchId: string | null }) {
           setName("");
           setShowOnWebsite(true);
         },
-        onError: (err) => toast.error(err instanceof ApiError ? err.message : t("menu.addCategory.error")),
+        onError: (err) => toast.error(apiErrorMessage(err, "menu.addCategory.error")),
       },
     );
   };

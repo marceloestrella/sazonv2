@@ -21,6 +21,10 @@ export function tGlobal(key: string, vars?: Record<string, string | number>): st
   return translate(currentLocale, key, vars);
 }
 
+export function getCurrentLocale(): Locale {
+  return currentLocale;
+}
+
 function interpolate(template: string, vars?: Record<string, string | number>): string {
   if (!vars) return template;
   return Object.entries(vars).reduce((out, [name, value]) => out.replaceAll(`{${name}}`, String(value)), template);

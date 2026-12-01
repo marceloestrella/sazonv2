@@ -8,11 +8,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { StatusNote, useNoteToast } from "@/components/ui/status-note";
 import { fetchSlip, useHrActions, type PayrollRunDetail, type SalarySlip } from "@/hooks/use-hr";
-import { ApiError } from "@/lib/api";
-import { formatCurrency } from "@/lib/format";
-import { tGlobal, useI18n } from "@/lib/i18n/context";
 
-const errMsg = (e: unknown) => (e instanceof ApiError ? e.message : tGlobal("team.payrollDialog.somethingWentWrong"));
+import { formatCurrency } from "@/lib/format";
+import { getCurrentLocale, tGlobal, useI18n } from "@/lib/i18n/context";
+import { paymentMethodLabel } from "@/components/pos/payment-method-buttons";
+import { apiErrorMessage } from "@/lib/api-error";
+
+const errMsg = (e: unknown) => (apiErrorMessage(e, "team.payrollDialog.somethingWentWrong"));
 type Line = PayrollRunDetail["lines"][number];
 
 export function AdjustLineDialog({
@@ -146,7 +148,7 @@ export function PayRunDialog({
         <StatusNote note={note} onClear={clear} />
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t("team.payrollDialog.cancel")}
           </Button>
           <Button
             disabled={payRun.isPending}
@@ -160,7 +162,7 @@ export function PayRunDialog({
               )
             }
           >
-            {payRun.isPending ? "Saving…" : "Confirm payment"}
+            {payRun.isPending ? t("team.payrollDialog.saving") : t("team.payrollDialog.confirmPayment")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -170,7 +172,7 @@ export function PayRunDialog({
 
 const esc = (v: unknown) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-const day = (s: string) => new Date(s).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const day = (s: string) => new Date(s).toLocaleDateString(getCurrentLocale() === "es" ? "es-MX" : "en-US", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 function slipHtml(s: SalarySlip) {
   const t = tGlobal;
@@ -185,7 +187,7 @@ table{width:100%;border-collapse:collapse}td{padding:5px 0;border-bottom:1px sol
 <h2>${esc(t("team.payrollDialog.deductions"))}</h2><table>${row(t("team.payrollDialog.unpaidLeave"), s.deductions.unpaidLeave)}${row(t("team.payrollDialog.advanceRecovery"), s.deductions.advanceRecovery)}${row(t("team.payrollDialog.otherDeductions"), s.deductions.other)}</table>
 <table style="margin-top:14px"><tr class="net"><td>${esc(t("team.payrollDialog.netPay"))}</td><td class="r">${esc(formatCurrency(s.netPay))}</td></tr></table>
 ${s.note ? `<p class="m">${esc(t("team.payrollDialog.note"))}: ${esc(s.note)}</p>` : ""}
-<p class="m">${s.status === "PAID" && s.paidAt ? esc(t("team.payrollDialog.paidOn")) + " " + esc(day(s.paidAt)) + (s.paymentMethod ? " " + esc(t("team.payrollDialog.by")) + " " + esc(s.paymentMethod.replace("_", " ").toLowerCase()) : "") : esc(t("team.payrollDialog.status")) + ": " + esc(s.status.toLowerCase()) + " (" + esc(t("team.payrollDialog.notYetPaid")) + ")"}</p>
+<p class="m">${s.status === "PAID" && s.paidAt ? esc(t("team.payrollDialog.paidOn")) + " " + esc(day(s.paidAt)) + (s.paymentMethod ? " " + esc(t("team.payrollDialog.by")) + " " + esc(paymentMethodLabel(t, s.paymentMethod).toLowerCase()) : "") : esc(t("team.payrollDialog.status")) + ": " + esc(t(`team.page.status.${s.status.toLowerCase()}`)) + " (" + esc(t("team.payrollDialog.notYetPaid")) + ")"}</p>
 <script>window.onload=function(){window.print()}</script></body></html>`;
 }
 

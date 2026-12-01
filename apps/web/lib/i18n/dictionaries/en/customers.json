@@ -93,5 +93,13 @@
   "customers.add.submit": "Add customer",
   "customers.add.phone": "Phone",
   "customers.add.customer": "Customer",
-  "customers.add.error": "Could not add customer"
+  "customers.add.error": "Could not add customer",
+  "customers.contact.noPhone": "No phone number on file.",
+  "customers.contact.call": "Call",
+  "customers.savedAddresses.forAria": "Saved addresses for {name}",
+  "customers.savedAddresses.customer": "customer",
+  "customers.savedAddresses.for": "Saved addresses for",
+  "customers.savedAddresses.thisCustomer": "this customer",
+  "customers.savedAddresses.address": "Address",
+  "customers.savedAddresses.default": "default"
 }

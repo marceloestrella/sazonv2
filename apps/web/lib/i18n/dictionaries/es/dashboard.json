@@ -69,5 +69,6 @@
   "dashboard.home.pendingOrder.other": "Tienes {count} órdenes en línea pendientes",
   "dashboard.home.acceptOrReject": "Acepta o rechaza para que cocina pueda comenzar.",
   "dashboard.home.reviewOrder": "Revisar #{number}",
-  "dashboard.home.allOrders": "Todas las órdenes"
+  "dashboard.home.allOrders": "Todas las órdenes",
+  "dashboard.home.channelsHint": "Hoy: autoservicio vs. captura del personal"
 }

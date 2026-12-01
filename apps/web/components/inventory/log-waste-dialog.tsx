@@ -16,8 +16,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useIngredients, useLogWaste } from "@/hooks/use-inventory";
-import { ApiError } from "@/lib/api";
+
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export function LogWasteDialog({ branchId }: { branchId: string | null }) {
   const { t } = useI18n();
@@ -52,7 +53,7 @@ export function LogWasteDialog({ branchId }: { branchId: string | null }) {
           setQuantity("");
           setNotes("");
         },
-        onError: (err) => toast.error(err instanceof ApiError ? err.message : t("inventory.logWaste.error")),
+        onError: (err) => toast.error(apiErrorMessage(err, "inventory.logWaste.error")),
       },
     );
   };

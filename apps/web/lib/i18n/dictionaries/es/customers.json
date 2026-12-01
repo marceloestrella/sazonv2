@@ -93,5 +93,13 @@
   "customers.add.submit": "Agregar cliente",
   "customers.add.phone": "Teléfono",
   "customers.add.customer": "Cliente",
-  "customers.add.error": "No se pudo agregar al cliente"
+  "customers.add.error": "No se pudo agregar al cliente",
+  "customers.contact.noPhone": "No hay número de celular registrado.",
+  "customers.contact.call": "Llamar",
+  "customers.savedAddresses.forAria": "Direcciones guardadas de {name}",
+  "customers.savedAddresses.customer": "cliente",
+  "customers.savedAddresses.for": "Direcciones guardadas de",
+  "customers.savedAddresses.thisCustomer": "este cliente",
+  "customers.savedAddresses.address": "Dirección",
+  "customers.savedAddresses.default": "predeterminada"
 }

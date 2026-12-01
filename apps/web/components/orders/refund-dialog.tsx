@@ -22,8 +22,9 @@ import { formatCurrency } from "@/lib/format";
 import { useRefundOrder } from "@/hooks/use-orders";
 import { useGatewayRefund, useOrderGatewayPayments } from "@/hooks/use-payment-gateways";
 import { fromMinorUnits } from "@/lib/money-units";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 const METHODS: PaymentMethodDto[] = ["CASH", "CARD", "UPI", "OTHER", "STORE_CREDIT"];
 
@@ -75,7 +76,7 @@ export function RefundDialog({
             toast.success(t("orders.refund.gatewaySuccess", { amount, number: orderNumber }));
             setOpen(false);
           },
-          onError: (err) => toast.error(err instanceof ApiError ? err.message : t("orders.refund.error")),
+          onError: (err) => toast.error(apiErrorMessage(err, "orders.refund.error")),
         },
       );
       return;
@@ -97,7 +98,7 @@ export function RefundDialog({
           toast.success(t("orders.refund.success", { amount, number: orderNumber }));
           setOpen(false);
         },
-        onError: (err) => toast.error(err instanceof ApiError ? err.message : t("orders.refund.error")),
+        onError: (err) => toast.error(apiErrorMessage(err, "orders.refund.error")),
       },
     );
   };

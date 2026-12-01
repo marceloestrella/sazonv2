@@ -7,10 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { savePushToken } from "@/lib/native";
 import { clearOfflineCache } from "@/lib/offline-cache";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 /** Delete my own account. Required by the app stores; reachable from the user menu. */
 export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
@@ -32,7 +33,7 @@ export function DeleteAccountDialog({ open, onOpenChange }: { open: boolean; onO
       onOpenChange(false);
       router.push("/login");
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : t("layout.deleteAccount.connectionError"));
+      setError(apiErrorMessage(e, "layout.deleteAccount.connectionError"));
     } finally {
       setBusy(false);
     }

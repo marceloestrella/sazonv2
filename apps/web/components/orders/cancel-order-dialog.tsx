@@ -16,6 +16,7 @@ import { hasPermission, useCurrentUser } from "@/hooks/use-auth";
 import { useCancelOrder } from "@/hooks/use-orders";
 import { ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 const REASONS = ["guestLeft", "wrongOrder", "duplicateOrder", "outOfStock"] as const;
 
@@ -67,7 +68,7 @@ export function CancelOrderDialog({
             setStartedWarning(err.message);
             return;
           }
-          setError(err instanceof ApiError ? err.message : t("orders.cancel.error"));
+          setError(apiErrorMessage(err, "orders.cancel.error"));
         },
       },
     );

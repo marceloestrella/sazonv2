@@ -121,7 +121,7 @@ export default function KdsPage() {
       {refused && (
         <div role="alert" className="flex items-start gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
           <span className="min-w-0 flex-1 whitespace-pre-line">
-            The server did not accept {refused.split("\n").length === 1 ? "a saved change" : "some saved changes"}:{"\n"}
+            {refused.split("\n").length === 1 ? t("kds.page.refusedOne") : t("kds.page.refusedMany")}{"\n"}
             {refused}
           </span>
           <Button type="button" variant="outline" className="h-9" onClick={() => outbox.clearRefused()}>

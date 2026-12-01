@@ -8,12 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { tGlobal, useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
-const err = (e: unknown) => (e instanceof ApiError ? e.message : tGlobal("accounting.common.error"));
+const err = (e: unknown) => (apiErrorMessage(e, "accounting.common.error"));
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 
 /* ----------------------------- Budgets ----------------------------- */

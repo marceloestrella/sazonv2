@@ -10,6 +10,7 @@ import { NativeBridge } from "@/components/native/native-bridge";
 import { BtPrinterDialog } from "@/components/native/bt-printer-dialog";
 import { NAV_ITEMS } from "@/components/layout/nav-items";
 import { canOpen, firstAllowedHref } from "@/lib/route-access";
+import { useI18n } from "@/lib/i18n/context";
 
 // Subscribes every route in this layout group to realtime push (order/KOT/
 // table updates) instead of only the one page (KDS) that happened to call
@@ -26,6 +27,7 @@ function RealtimeBridge() {
 }
 
 export default function DashboardGroupLayout({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
   const router = useRouter();
   const pathname = usePathname();
   const { data, isLoading, isError } = useCurrentUser();
@@ -56,7 +58,7 @@ export default function DashboardGroupLayout({ children }: { children: React.Rea
   if (!allowed) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background p-6 text-center text-sm text-muted-foreground">
-        {fallback ? "Redirecting…" : "Your role has no access to this page. Ask an administrator."}
+        {fallback ? t("layout.redirecting") : t("layout.noAccess")}
       </div>
     );
   }

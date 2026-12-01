@@ -34,10 +34,11 @@ import {
   type MenuCategory,
   type MenuItem,
 } from "@/hooks/use-menu";
-import { ApiError } from "@/lib/api";
+
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export default function MenuPage() {
   const { t } = useI18n();
@@ -66,7 +67,7 @@ export default function MenuPage() {
       },
       onError: (err) =>
         toast.error(
-          err instanceof ApiError ? err.message : t("menu.page.deleteCategoryError"),
+          apiErrorMessage(err, "menu.page.deleteCategoryError"),
         ),
     });
   };
@@ -233,7 +234,7 @@ export default function MenuPage() {
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         {item.category.name}
                         {item.station ? ` · ${item.station.name}` : ""}
-                        {` · ${Number(item.taxRatePercent)}% tax`}
+                        {` · ${t("menu.page.taxPercent", { percent: Number(item.taxRatePercent) })}`}
                       </p>
                     </div>
                     <p className="shrink-0 text-sm font-semibold tabular-nums text-foreground">{formatCurrency(item.price)}</p>
@@ -255,7 +256,7 @@ export default function MenuPage() {
                         deleteItem.mutate(item.id, {
                           onSuccess: () => toast.success(t("menu.page.itemRemoved", { name: item.name })),
                           onError: (err) =>
-                            toast.error(err instanceof ApiError ? err.message : t("menu.page.removeItemError")),
+                            toast.error(apiErrorMessage(err, "menu.page.removeItemError")),
                         })
                       }
                     >
@@ -343,7 +344,7 @@ export default function MenuPage() {
                             deleteItem.mutate(item.id, {
                               onSuccess: () => toast.success(t("menu.page.itemRemoved", { name: item.name })),
                               onError: (err) =>
-                                toast.error(err instanceof ApiError ? err.message : t("menu.page.removeItemError")),
+                                toast.error(apiErrorMessage(err, "menu.page.removeItemError")),
                             })
                           }
                         >

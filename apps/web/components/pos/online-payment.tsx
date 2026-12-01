@@ -13,10 +13,11 @@ import {
   useRefreshGatewayPayment,
   type GatewayPaymentRow,
 } from "@/hooks/use-payment-gateways";
-import { ApiError } from "@/lib/api";
+
 import { formatCurrency } from "@/lib/format";
 import { fromMinorUnits } from "@/lib/money-units";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 declare global {
   interface Window {
@@ -67,7 +68,7 @@ export function OnlinePayment({ orderId, branchId, disabled }: { orderId: string
     setError(null);
     create.mutate(
       { orderId, customerPhone: phone },
-      { onSuccess: setPay, onError: (e) => setError(e instanceof ApiError ? e.message : t("pos.onlinePayment.createError")) },
+      { onSuccess: setPay, onError: (e) => setError(apiErrorMessage(e, "pos.onlinePayment.createError")) },
     );
   };
   const amount = pay ? formatCurrency(fromMinorUnits(pay.amountMinor, pay.currency), pay.currency) : "";

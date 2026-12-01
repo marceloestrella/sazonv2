@@ -41,6 +41,7 @@ import {
   type GuestTab,
 } from './diner-billing';
 import { DinerRealtime } from './diner-realtime';
+import { appError } from '../../common/errors/app-error';
 
 const TONES = [
   'rojo',
@@ -123,7 +124,12 @@ export class DinerService implements OnModuleInit {
         floor: { include: { branch: { include: { restaurant: true } } } },
       },
     });
-    if (!table) throw new NotFoundException('Este código QR no es válido');
+    if (!table)
+      throw appError(
+        NotFoundException,
+        'DINER_QR_INVALID',
+        'Este código QR no es válido',
+      );
     return table;
   }
 
@@ -262,7 +268,11 @@ export class DinerService implements OnModuleInit {
           guest.session.status !== 'ACTIVE' ||
           !(await this.activeSession(table.id))
         ) {
-          throw new GoneException('La sesión de la mesa terminó');
+          throw appError(
+            GoneException,
+            'DINER_SESSION_ENDED',
+            'La sesión de la mesa terminó',
+          );
         }
         return { guestId: guest.id, tableId: qrToken, created: false };
       }
@@ -297,7 +307,9 @@ export class DinerService implements OnModuleInit {
       guest.session.tableId !== table.id ||
       guest.session.status !== 'ACTIVE'
     ) {
-      throw new GoneException(
+      throw appError(
+        GoneException,
+        'DINER_SESSION_ENDED_RESCAN',
         'La sesión de la mesa terminó. Escanea el QR para volver a entrar.',
       );
     }
@@ -575,8 +587,11 @@ export class DinerService implements OnModuleInit {
       const guestByName = new Map(guests.map((g) => [g.name, g]));
       const unknown = dto.items.find((i) => !guestByName.has(i.who.trim()));
       if (unknown) {
-        throw new BadRequestException(
+        throw appError(
+          BadRequestException,
+          'DINER_GUEST_NOT_SEATED',
           `${unknown.who} no está sentado en esta mesa.`,
+          { who: unknown.who },
         );
       }
 
@@ -704,7 +719,9 @@ export class DinerService implements OnModuleInit {
         })
       )?.userId;
     if (!id) {
-      throw new NotFoundException(
+      throw appError(
+        NotFoundException,
+        'DINER_NO_STAFF',
         'Esta sucursal no tiene personal para recibir pedidos',
       );
     }
@@ -922,7 +939,11 @@ export class DinerService implements OnModuleInit {
       where: { id: requestId, branchId, type: 'BILL' },
     });
     if (!request || !request.dinerSessionId) {
-      throw new NotFoundException('Solicitud de cuenta no encontrada');
+      throw appError(
+        NotFoundException,
+        'DINER_BILL_REQUEST_NOT_FOUND',
+        'Solicitud de cuenta no encontrada',
+      );
     }
     const sessionId = request.dinerSessionId;
     return this.live.serialize(`table:${request.tableId}`, async () => {

@@ -23,14 +23,15 @@ import {
   type GatewayPaymentRow,
   type GatewayProvider,
 } from "@/hooks/use-payment-gateways";
-import { ApiError } from "@/lib/api";
+
 import { countryOptions } from "@/lib/countries";
 import { formatCurrency } from "@/lib/format";
 import { fromMinorUnits } from "@/lib/money-units";
-import { useI18n } from "@/lib/i18n/context";
+import { tGlobal, useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 const LIVE_PHRASE = "ENABLE LIVE PAYMENTS";
-const when = (s: string | null) => (s ? new Date(s).toLocaleString() : "Never");
+const when = (s: string | null) => (s ? new Date(s).toLocaleString() : tGlobal("settings.paymentGateways.never"));
 const SELECT =
   "h-11 w-full rounded-lg border border-input bg-background px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
@@ -79,7 +80,7 @@ function CredentialsForm({ p, country, mode }: { p: GatewayProvider; country: st
   const [values, setValues] = useState<Record<string, string>>({});
   const c = p.connection;
   const set = new Set(mode === "TEST" ? (c?.testKeys ?? []) : (c?.liveKeys ?? []));
-  const fail = (e: unknown) => toast.error(e instanceof ApiError ? e.message : t("settings.paymentGateways.somethingWentWrong"));
+  const fail = (e: unknown) => toast.error(apiErrorMessage(e, "settings.paymentGateways.somethingWentWrong"));
   const hook = c?.webhookPaths[mode];
   const hookUrl = hook ? `${typeof window === "undefined" ? "" : window.location.origin}${hook}` : null;
 
@@ -186,7 +187,7 @@ function CredentialsForm({ p, country, mode }: { p: GatewayProvider; country: st
       </div>
       {c?.lastTestedAt && (
         <p className="text-xs text-muted-foreground">
-          Last check: {when(c.lastTestedAt)} — {c.lastTestOk ? "accepted" : (c.lastError ?? "failed")}
+          {t("settings.paymentGateways.lastCheck")} {when(c.lastTestedAt)} — {c.lastTestOk ? t("settings.paymentGateways.accepted") : (c.lastError ?? t("settings.paymentGateways.failedLower"))}
         </p>
       )}
     </form>
@@ -222,7 +223,7 @@ function LiveDialog({ p, open, onClose }: { p: GatewayProvider; open: boolean; o
             onClick={() =>
               setMode.mutate(
                 { provider: p.key, mode: "LIVE", confirm: text },
-                { onSuccess: onClose, onError: (e) => setErr(e instanceof ApiError ? e.message : "Failed") },
+                { onSuccess: onClose, onError: (e) => setErr(apiErrorMessage(e, "settings.paymentGateways.failed")) },
               )
             }
           >
@@ -241,7 +242,7 @@ function ProviderSetup({ p, country, open, onToggle }: { p: GatewayProvider; cou
   const c = p.connection;
   const [tab, setTab] = useState<GatewayMode>("TEST");
   const [liveOpen, setLiveOpen] = useState(false);
-  const fail = (e: unknown) => toast.error(e instanceof ApiError ? e.message : t("settings.paymentGateways.somethingWrong"));
+  const fail = (e: unknown) => toast.error(apiErrorMessage(e, "settings.paymentGateways.somethingWrong"));
 
   return (
     <Card className="flex flex-col gap-4 p-5">
@@ -361,7 +362,7 @@ function CustomProviderDialog({ country, open, onClose, adapters }: { country: s
             const key = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
             saveCustom.mutate(
               { key: `custom-${key}`, name, countries: [country], docsUrl, adapter: adapter || null },
-            { onSuccess: () => { setName(""); setDocsUrl(""); setAdapter(""); onClose(); }, onError: (e2) => setErr(e2 instanceof ApiError ? e2.message : t("settings.paymentGateways.failed")) },
+            { onSuccess: () => { setName(""); setDocsUrl(""); setAdapter(""); onClose(); }, onError: (e2) => setErr(apiErrorMessage(e2, "settings.paymentGateways.failed")) },
             );
           }}
         >

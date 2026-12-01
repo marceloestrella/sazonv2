@@ -97,5 +97,17 @@
   "marketing.campaigns.failedSuffix": ", {count} failed",
   "marketing.campaigns.sendNow": "Send now",
   "marketing.campaigns.empty": "No campaigns yet.",
-  "marketing.campaigns.deliveryNote": "Email is sent through your SMTP server"
+  "marketing.campaigns.deliveryNote": "Email is sent through your SMTP server",
+  "marketing.campaigns.smtpHint": "(set SMTP_URL and SMTP_FROM on the server).",
+  "marketing.campaigns.smsNote": "SMS and WhatsApp are handed to a webhook subscribed to campaign.message (Settings > Webhooks) for your messaging service to deliver. Customers marked “do not send marketing” are always excluded.",
+  "marketing.common.discountOff": "{amount} off",
+  "marketing.coupons.minShort": "min {amount}",
+  "marketing.coupons.used": "used {count}",
+  "marketing.days.sun": "Sun",
+  "marketing.days.mon": "Mon",
+  "marketing.days.tue": "Tue",
+  "marketing.days.wed": "Wed",
+  "marketing.days.thu": "Thu",
+  "marketing.days.fri": "Fri",
+  "marketing.days.sat": "Sat"
 }

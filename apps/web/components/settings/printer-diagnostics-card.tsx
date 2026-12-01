@@ -11,8 +11,9 @@ import { useOpenCashDrawer, usePrintTestSlip, usePrinterDiagnostics } from "@/ho
 import { useSettings, useUpdateBranchSettings } from "@/hooks/use-settings";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ApiError } from "@/lib/api";
+
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 export function PrinterDiagnosticsCard() {
   const { t } = useI18n();
@@ -30,7 +31,7 @@ export function PrinterDiagnosticsCard() {
   const save = (dto: Parameters<typeof updateBranch.mutate>[0]) =>
     updateBranch.mutate(dto, {
       onSuccess: () => toast.success(t("settings.printerDiagnostics.settingsSaved")),
-      onError: (err) => toast.error(err instanceof ApiError ? err.message : t("settings.printerDiagnostics.couldNotSaveSettings")),
+      onError: (err) => toast.error(apiErrorMessage(err, "settings.printerDiagnostics.couldNotSaveSettings")),
     });
   const openDrawer = useOpenCashDrawer();
 
@@ -154,7 +155,7 @@ export function PrinterDiagnosticsCard() {
                     setPort(null);
                     refetch();
                   },
-                  onError: (err) => toast.error(err instanceof ApiError ? err.message : t("settings.printerDiagnostics.couldNotSaveAddress")),
+                  onError: (err) => toast.error(apiErrorMessage(err, "settings.printerDiagnostics.couldNotSaveAddress")),
                 });
               }}
             >
@@ -234,7 +235,7 @@ export function PrinterDiagnosticsCard() {
             testPrint.mutate(undefined, {
               onSuccess: () => toast.success(t("settings.printerDiagnostics.testSlipSent")),
               onError: (err) =>
-                toast.error(err instanceof ApiError ? err.message : t("settings.printerDiagnostics.couldNotPrintTestSlip")),
+                toast.error(apiErrorMessage(err, "settings.printerDiagnostics.couldNotPrintTestSlip")),
             })
           }
         >
@@ -249,7 +250,7 @@ export function PrinterDiagnosticsCard() {
             testKot.mutate(undefined, {
               onSuccess: () => toast.success(t("settings.printerDiagnostics.sampleTicketSent")),
               onError: (err) =>
-                toast.error(err instanceof ApiError ? err.message : t("settings.printerDiagnostics.couldNotPrintSampleTicket")),
+                toast.error(apiErrorMessage(err, "settings.printerDiagnostics.couldNotPrintSampleTicket")),
             })
           }
         >
@@ -264,7 +265,7 @@ export function PrinterDiagnosticsCard() {
             openDrawer.mutate(branchId, {
               onSuccess: () => toast.success(t("settings.printerDiagnostics.drawerPulseSent")),
               onError: (err) =>
-                toast.error(err instanceof ApiError ? err.message : t("settings.printerDiagnostics.couldNotOpenDrawer")),
+                toast.error(apiErrorMessage(err, "settings.printerDiagnostics.couldNotOpenDrawer")),
             })
           }
         >

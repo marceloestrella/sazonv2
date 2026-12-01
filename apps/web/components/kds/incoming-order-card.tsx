@@ -7,8 +7,9 @@ import { Card } from "@/components/ui/card";
 import { StatusNote, useNoteToast } from "@/components/ui/status-note";
 import { ReasonDialog } from "@/components/orders/reason-dialog";
 import { useAcceptIncoming, useDeclineIncoming, type IncomingOrder } from "@/hooks/use-kds";
-import { ApiError } from "@/lib/api";
+
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 const DECLINE_REASONS = ["closingSoon", "outOfStock", "tooBusy", "outsideDeliveryArea"];
 
@@ -79,7 +80,7 @@ export function IncomingOrderCard({ order, branchId }: { order: IncomingOrder; b
           onClick={() =>
             accept.mutate(order.id, {
               onError: (err) =>
-                toast.error(err instanceof ApiError ? err.message : t("kds.incoming.acceptError")),
+                toast.error(apiErrorMessage(err, "kds.incoming.acceptError")),
             })
           }
         >

@@ -21,9 +21,10 @@ import {
   useUpdateOrderItem,
 } from "@/hooks/use-orders";
 import { useFloors } from "@/hooks/use-tables";
-import { ApiError } from "@/lib/api";
+
 import { formatCurrency } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
 
 const KITCHEN_STARTED = new Set(["PREPARING", "READY", "SERVED"]);
 
@@ -55,7 +56,7 @@ export function EditBillDialog({
   const [guestName, setGuestName] = useState<string | null>(null);
 
   const fail = (err: unknown) =>
-    setError(err instanceof ApiError ? err.message : t("orders.editBill.saveError"));
+    setError(apiErrorMessage(err, "orders.editBill.saveError"));
   const editable = order?.status === "OPEN";
   const startedItems = new Set(
     (order?.kots ?? [])
@@ -238,9 +239,9 @@ export function EditBillDialog({
                       ? t("orders.editBill.noFreeTable")
                       : t("orders.editBill.chooseFreeTable", { current: order.table ? (order.table.name ?? t("orders.editBill.tableNumber", { number: order.table.number })) : t("orders.editBill.noTable") })}
                   </option>
-                  {freeTables.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name ?? `Table ${t.number}`}
+                  {freeTables.map((tbl) => (
+                    <option key={tbl.id} value={tbl.id}>
+                      {tbl.name ?? t("orders.editBill.tableNumber", { number: tbl.number })}
                     </option>
                   ))}
                 </select>

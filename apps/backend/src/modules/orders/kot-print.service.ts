@@ -9,6 +9,7 @@ import { RealtimeGateway } from '../../realtime/realtime.gateway';
 import { buildKotEscPosJob, resolveProfile } from './escpos-receipt';
 import { PrinterNotFoundError } from './escpos-usb';
 import { sendToBranchPrinter } from './printer-transport';
+import { appError } from '../../common/errors/app-error';
 
 export interface KotPrintResult {
   ok: true;
@@ -60,7 +61,8 @@ export class KotPrintService {
 
   async printTicket(branchId: string, kotId: string, reprint: boolean) {
     const kots = await this.load(branchId, { id: kotId });
-    if (kots.length === 0) throw new NotFoundException('KOT not found');
+    if (kots.length === 0)
+      throw appError(NotFoundException, 'KOT_NOT_FOUND', 'KOT not found');
     return this.run(branchId, kots, reprint);
   }
 
@@ -74,13 +76,15 @@ export class KotPrintService {
       where: { id: orderId, branchId },
       select: { id: true },
     });
-    if (!order) throw new NotFoundException('Order not found');
+    if (!order)
+      throw appError(NotFoundException, 'ORDER_NOT_FOUND', 'Order not found');
     const kots = await this.load(branchId, { orderId });
     if (kots.length === 0) {
-      throw new ConflictException({
-        code: 'NO_TICKETS',
-        message: 'This order has no kitchen tickets to print',
-      });
+      throw appError(
+        ConflictException,
+        'NO_TICKETS',
+        'This order has no kitchen tickets to print',
+      );
     }
     return this.run(branchId, kots, reprint, toDevice);
   }
@@ -93,11 +97,11 @@ export class KotPrintService {
   ): Promise<KotPrintResult> {
     const todo = reprint ? kots : kots.filter((k) => k.printedCount === 0);
     if (todo.length === 0) {
-      throw new ConflictException({
-        code: 'ALREADY_PRINTED',
-        message:
-          'This ticket was already printed. Choose Reprint if you really need another copy.',
-      });
+      throw appError(
+        ConflictException,
+        'ALREADY_PRINTED',
+        'This ticket was already printed. Choose Reprint if you really need another copy.',
+      );
     }
 
     const result: KotPrintResult = {
@@ -176,8 +180,11 @@ export class KotPrintService {
         if (err instanceof PrinterNotFoundError) {
           throw new ServiceUnavailableException(err.message);
         }
-        throw new ServiceUnavailableException(
+        throw appError(
+          ServiceUnavailableException,
+          'KOT_PRINTER_ERROR',
           `Kitchen printer error: ${message}`,
+          { message },
         );
       }
 
@@ -203,10 +210,11 @@ export class KotPrintService {
     }
     if (result.printed.length === 0) {
       // Every ticket was claimed by a concurrent request.
-      throw new ConflictException({
-        code: 'ALREADY_PRINTED',
-        message: 'These tickets were just printed by another request.',
-      });
+      throw appError(
+        ConflictException,
+        'KOT_PRINT_RACE',
+        'These tickets were just printed by another request.',
+      );
     }
     result.unsupportedChars = [...new Set(result.unsupportedChars)];
     return result;

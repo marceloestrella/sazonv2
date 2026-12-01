@@ -9,11 +9,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useBranch } from "@/hooks/use-branch";
 import { DocumentFiles } from "@/components/operations/document-files";
 import { useDocument, useDocuments, useEquipment, useOpsActions } from "@/hooks/use-marketing";
-import { ApiError } from "@/lib/api";
-import { cn } from "@/lib/utils";
-import { useI18n, tGlobal } from "@/lib/i18n/context";
 
-const errMsg = (e: unknown) => (e instanceof ApiError ? e.message : tGlobal("operations.page.somethingWentWrong"));
+import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/context";
+import { apiErrorMessage } from "@/lib/api-error";
+
+const errMsg = (e: unknown) => (apiErrorMessage(e, "operations.page.somethingWentWrong"));
 const today = () => new Date().toISOString().slice(0, 10);
 const CATEGORIES = ["SOP", "CONTRACT", "RECIPE", "PURCHASE", "OTHER"] as const;
 
