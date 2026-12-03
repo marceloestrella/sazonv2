@@ -8,7 +8,7 @@ import { timeOf } from '../../lib/timeOf'
 // Espacio que ocupa el banner bajo la barra de estado (tarjeta + aire); TabLayout baja los encabezados esa distancia.
 export const STATUS_BANNER_HEIGHT = 84
 
-type Variant = 'kitchen' | 'bill' | 'assistance'
+type Variant = 'kitchen' | 'onTheWay' | 'bill' | 'assistance'
 
 interface BannerData {
   variant: Variant
@@ -19,6 +19,7 @@ interface BannerData {
 
 const COLORS: Record<Variant, { fg: string; bg: string }> = {
   kitchen: { fg: 'var(--status-sent-fg)', bg: 'var(--status-sent-bg)' },
+  onTheWay: { fg: 'var(--status-way-fg)', bg: 'var(--status-way-bg)' },
   bill: { fg: 'var(--status-delivered-fg)', bg: 'var(--status-delivered-bg)' },
   assistance: { fg: 'var(--status-preparing-fg)', bg: 'var(--status-preparing-bg)' },
 }
@@ -29,6 +30,7 @@ const svg = (children: React.ReactNode) => (
 
 const ICONS: Record<Variant, React.ReactNode> = {
   kitchen: svg(<><path d="M4 15a8 8 0 0 1 16 0"/><path d="M2 15h20"/><path d="M12 7V5"/><path d="M6 19h12"/></>),
+  onTheWay: svg(<><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></>),
   bill: svg(<><circle cx="12" cy="7" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/><path d="m16 12 2 2 4-4"/></>),
   assistance: svg(<><circle cx="12" cy="7" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/><path d="m16 12 2 2 4-4"/></>),
 }
@@ -68,11 +70,12 @@ export function useStatusBanner(): BannerData | null {
     const status = tracking[round.id]?.status
     if (status === 'resolved' || status === 'cancelled' || round.items.length === 0) continue
     const count = round.items.reduce((n, item) => n + item.qty, 0)
+    const onTheWay = status === 'on_the_way'
     return {
-      variant: 'kitchen',
-      title: 'Tu pedido está en cocina',
-      detail: `Pedido #${i + 1} · ${count} ${count === 1 ? 'platillo' : 'platillos'} · aprox. 15 min`,
-      progress: status === 'acknowledged' ? 66 : 33,
+      variant: onTheWay ? 'onTheWay' : 'kitchen',
+      title: onTheWay ? 'Tu pedido va en camino' : status === 'acknowledged' ? 'Tu pedido se está preparando' : 'Tu pedido está en cocina',
+      detail: `Pedido #${i + 1} · ${count} ${count === 1 ? 'platillo' : 'platillos'}${onTheWay ? '' : ' · aprox. 15 min'}`,
+      progress: onTheWay ? 90 : status === 'acknowledged' ? 66 : 33,
     }
   }
   return null
@@ -87,7 +90,7 @@ export function StatusBanner({ banner }: { banner: BannerData }) {
       role="status"
       className="tap"
       aria-label={banner.detail ? `${banner.title} · ${banner.detail}` : banner.title}
-      onClick={() => navigate(banner.variant === 'kitchen' ? '/mesa' : banner.variant === 'bill' ? '/bill' : '/asistencia')}
+      onClick={() => navigate(banner.variant === 'kitchen' || banner.variant === 'onTheWay' ? '/mesa' : banner.variant === 'bill' ? '/bill' : '/asistencia')}
       style={{ position: 'fixed', top: 'calc(var(--safe-top) + 6px)', left: 12, right: 12, zIndex: 54, maxWidth: 456, margin: '0 auto', border: 0, borderRadius: 18, padding: '12px 14px', background: bg, color: fg, textAlign: 'left', fontFamily: 'inherit', boxShadow: '0 8px 24px rgba(0,0,0,0.12)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12 }}
     >
       <span style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 999, background: fg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{ICONS[banner.variant]}</span>
