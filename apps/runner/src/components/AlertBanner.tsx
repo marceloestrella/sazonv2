@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     zIndex: 20
   },
   text: {
-    color: colors.text,
+    color: colors.onStatus,
     flex: 1,
     fontFamily: fonts.bodyBold,
     fontSize: 14
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8
   },
   goLabel: {
-    color: colors.text,
+    color: colors.onStatus,
     fontFamily: fonts.bodyBold
   },
   close: {
@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
     minWidth: 44
   },
   closeLabel: {
-    color: colors.text,
+    color: colors.onStatus,
     fontFamily: fonts.bodyBold,
     fontSize: 18
   }

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Sazon Runner",
+    "name": "Sazón Runner",
     "slug": "sazon",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -20,7 +20,6 @@
       }
     },
     "extra": {
-      "apiUrl": "http://localhost:5000",
       "eas": {
         "projectId": "102e8657-5c39-443f-86f8-eb1525dfedae"
       }
@@ -29,7 +28,14 @@
     "plugins": [
       "expo-font",
       "expo-secure-store",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Sazón usa la cámara para escanear el QR del servidor",
+          "recordAudioAndroid": false
+        }
+      ]
     ],
     "icon": "./assets/icon.png"
   }

@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { QueueFilter } from "../store/queue.store";
-import { colors, spacing } from "../theme/colors";
+import { colors, radii, spacing } from "../theme/colors";
 import { fonts } from "../theme/type";
 
 type SegmentedFilterProps = {
@@ -13,8 +13,8 @@ type SegmentedFilterProps = {
 
 type CountKey = "tableCount" | "kitchenCount" | "allCount";
 const options: [QueueFilter, string, CountKey][] = [
-  ["table", "Pendientes mesa", "tableCount"],
-  ["kitchen", "Pendientes cocina", "kitchenCount"],
+  ["table", "Mesa", "tableCount"],
+  ["kitchen", "Cocina", "kitchenCount"],
   ["all", "Todo", "allCount"]
 ];
 
@@ -24,7 +24,7 @@ export function SegmentedFilter(props: SegmentedFilterProps) {
       {options.map(([key, label, countKey]) => (
         <Pressable
           key={key}
-          accessibilityRole="button"
+          accessibilityRole="tab"
           accessibilityState={{ selected: props.value === key }}
           onPress={() => props.onChange(key)}
           style={[styles.button, props.value === key && styles.active]}
@@ -32,7 +32,9 @@ export function SegmentedFilter(props: SegmentedFilterProps) {
           <Text numberOfLines={1} style={[styles.text, props.value === key && styles.selected]}>
             {label}
           </Text>
-          <Text style={[styles.count, props.value === key && styles.selected]}>{props[countKey]}</Text>
+          <View style={[styles.countBadge, props.value === key && styles.activeCountBadge]}>
+            <Text style={[styles.count, props.value === key && styles.selected]}>{props[countKey]}</Text>
+          </View>
         </Pressable>
       ))}
     </View>
@@ -47,7 +49,7 @@ const styles = StyleSheet.create({
   button: {
     alignItems: "center",
     backgroundColor: colors.chip,
-    borderRadius: 8,
+    borderRadius: radii.sm,
     flex: 1,
     justifyContent: "center",
     minHeight: 44,
@@ -64,9 +66,22 @@ const styles = StyleSheet.create({
   count: {
     color: colors.muted,
     fontFamily: fonts.bodySemi,
-    fontSize: 15
+    fontSize: 12,
+    textAlign: "center"
+  },
+  countBadge: {
+    alignItems: "center",
+    backgroundColor: colors.surfaceRaised,
+    borderRadius: radii.full,
+    justifyContent: "center",
+    minHeight: 20,
+    minWidth: 24,
+    paddingHorizontal: 4
+  },
+  activeCountBadge: {
+    backgroundColor: colors.actionText
   },
   selected: {
-    color: colors.text
+    color: colors.actionText
   }
 });

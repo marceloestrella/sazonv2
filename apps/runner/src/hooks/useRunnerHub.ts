@@ -26,9 +26,9 @@ function queueNotice(item: QueueItemDto) {
 // Several events usually arrive together (a ticket and its order): refresh once.
 const REFRESH_DEBOUNCE_MS = 300;
 
-export function useRunnerHub(token: string | null) {
+export function useRunnerHub(token: string | null, serverUrl: string | null) {
   useEffect(() => {
-    if (!token) return;
+    if (!token || !serverUrl) return;
     let alive = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let unbind: (() => void) | undefined;
@@ -83,5 +83,5 @@ export function useRunnerHub(token: string | null) {
       socket?.disconnect();
       useRealtimeStore.getState().setConnected(false);
     };
-  }, [token]);
+  }, [token, serverUrl]);
 }

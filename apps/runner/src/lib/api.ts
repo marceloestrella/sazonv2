@@ -43,7 +43,10 @@ const CODE_ALIASES: Record<string, string> = {
 };
 
 async function request<T>(path: string, options: RequestOptions & { method?: string } = {}) {
-  const response = await fetch(`${getApiBaseUrl().replace(/\/$/, "")}${path}`, {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl) throw new Error("No hay un servidor configurado");
+
+  const response = await fetch(`${baseUrl}${path}`, {
     method: options.method ?? "GET",
     headers: {
       Accept: "application/json",

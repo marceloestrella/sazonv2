@@ -2,6 +2,8 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { actionTitle, buttonLabel, isLate, pendingType } from "../lib/pending";
 import { formatMoney } from "../lib/money";
 import { formatClock, formatWait, secondsSince } from "../lib/time";
+import { Icon } from "./Icon";
+import { StatusPill } from "./StatusPill";
 import { colors, radii, spacing } from "../theme/colors";
 import { fonts } from "../theme/type";
 import type { QueueItemDto } from "../types/api";
@@ -12,9 +14,10 @@ type TaskCardProps = {
   onCollect(): void;
   canCollect: boolean;
   busy: boolean;
+  highlighted?: boolean;
 };
 
-export function TaskCard({ item, onAction, onCollect, canCollect, busy }: TaskCardProps) {
+export function TaskCard({ item, onAction, onCollect, canCollect, busy, highlighted = false }: TaskCardProps) {
   const type = pendingType(item);
   const late = isLate(item);
   const seconds = secondsSince(item.createdAt);
@@ -26,10 +29,17 @@ export function TaskCard({ item, onAction, onCollect, canCollect, busy }: TaskCa
   const actionLabel = legacyBill ? "Atendido" : buttonLabel(item);
 
   return (
-    <View style={[styles.card, late && styles.late]}>
+    <View style={[styles.card, late && styles.late, highlighted && styles.highlighted]}>
       <View style={[styles.header, { backgroundColor: accent }]}>
-        <Text style={[styles.headerText, kitchen && styles.darkText]}>{actionTitle(item)}</Text>
-        <Text style={[styles.headerText, kitchen && styles.darkText]}>Mesa {item.tableNumber}</Text>
+        <Text style={[styles.headerText, kitchen ? styles.statusText : styles.actionColorText]}>
+          {actionTitle(item)}
+        </Text>
+        <View style={styles.table}>
+          <Text style={[styles.tableLabel, kitchen ? styles.statusText : styles.actionColorText]}>Mesa</Text>
+          <Text style={[styles.tableNumber, kitchen ? styles.statusText : styles.actionColorText]}>
+            {item.tableNumber}
+          </Text>
+        </View>
       </View>
       <View style={styles.body}>
         {type === "bill" && !item.bill ? (
@@ -43,9 +53,11 @@ export function TaskCard({ item, onAction, onCollect, canCollect, busy }: TaskCa
         <Text style={styles.detail}>Pidió: {item.guestName} · {formatClock(item.createdAt)}</Text>
       </View>
       <View style={styles.footer}>
-        <Text style={[styles.timer, late && styles.lateText]}>
-          {timerLabel(item, late, seconds)}
-        </Text>
+        <View style={styles.timerRow}>
+          <Icon color={late ? colors.danger : colors.muted} name="clock" size={17} />
+          {late ? <StatusPill label="TARDE" tone="danger" /> : null}
+          <Text style={[styles.timer, late && styles.lateText]}>{timerLabel(item, seconds)}</Text>
+        </View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={actionLabel}
@@ -57,7 +69,9 @@ export function TaskCard({ item, onAction, onCollect, canCollect, busy }: TaskCa
             (busy || collectDisabled) && styles.disabled
           ]}
         >
-          <Text style={styles.actionText}>{busy ? "Procesando…" : actionLabel}</Text>
+          <Text style={[styles.actionText, type === "bill" && !legacyBill ? styles.actionColorText : styles.statusText]}>
+            {busy ? "Procesando…" : actionLabel}
+          </Text>
         </Pressable>
       </View>
       {collectDisabled ? (
@@ -109,9 +123,8 @@ function KitchenItems({ item }: { item: QueueItemDto }) {
   );
 }
 
-function timerLabel(item: QueueItemDto, late: boolean, seconds: number) {
-  if (item.kind === "kitchen" && item.status !== "open") return "Sin timer";
-  if (late) return `TARDE ${formatWait(seconds)}`;
+function timerLabel(item: QueueItemDto, seconds: number) {
+  if (item.kind === "kitchen" && item.status !== "open") return "Sin temporizador";
   return `Esperando ${formatWait(seconds)}`;
 }
 
@@ -127,6 +140,11 @@ const styles = StyleSheet.create({
     borderColor: colors.danger,
     borderWidth: 2
   },
+  highlighted: {
+    backgroundColor: colors.surfaceRaised,
+    borderColor: colors.action,
+    borderWidth: 2
+  },
   header: {
     alignItems: "center",
     flexDirection: "row",
@@ -139,8 +157,24 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodyBold,
     fontSize: 16
   },
-  darkText: {
-    color: colors.bg
+  table: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.xs
+  },
+  tableLabel: {
+    fontFamily: fonts.bodySemi,
+    fontSize: 13
+  },
+  tableNumber: {
+    fontFamily: fonts.bodyBold,
+    fontSize: 23
+  },
+  statusText: {
+    color: colors.onStatus
+  },
+  actionColorText: {
+    color: colors.actionText
   },
   body: {
     gap: 5,
@@ -157,18 +191,26 @@ const styles = StyleSheet.create({
     fontSize: 13
   },
   footer: {
-    alignItems: "center",
+    alignItems: "stretch",
     borderTopColor: colors.border,
     borderTopWidth: 1,
+    flexDirection: "column",
+    gap: spacing.sm,
+    justifyContent: "center",
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm
+  },
+  timerRow: {
+    alignItems: "center",
     flexDirection: "row",
-    justifyContent: "space-between",
-    minHeight: 58,
-    paddingHorizontal: spacing.md
+    flexShrink: 1,
+    gap: spacing.xs,
+    minHeight: 24
   },
   timer: {
     color: colors.text,
     fontFamily: fonts.mono,
-    fontSize: 14
+    fontSize: 13
   },
   lateText: {
     color: colors.danger,
@@ -177,11 +219,12 @@ const styles = StyleSheet.create({
   action: {
     alignItems: "center",
     backgroundColor: colors.paid,
-    borderRadius: 8,
+    borderRadius: radii.sm,
     justifyContent: "center",
-    minHeight: 44,
+    minHeight: 48,
     minWidth: 120,
-    paddingHorizontal: 14
+    paddingHorizontal: 14,
+    width: "100%"
   },
   collect: {
     backgroundColor: colors.action
@@ -197,7 +240,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md
   },
   actionText: {
-    color: colors.text,
     fontFamily: fonts.bodyBold
   }
 });

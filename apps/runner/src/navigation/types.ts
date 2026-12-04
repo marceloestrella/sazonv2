@@ -1,4 +1,5 @@
 export type RootStackParamList = {
+  ServerScan: undefined;
   Login: undefined;
   AppTabs: undefined;
 };

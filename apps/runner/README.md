@@ -1,35 +1,41 @@
 # Runner (Expo Go)
 
-Floor staff app: food the kitchen marked ready, waiter calls and bill
-requests from the guest table app (apps/diner), the floor's tables, and
-collecting bills. It talks to the sazonv2 backend:
+App para el personal de piso: muestra los platillos listos en cocina, las
+llamadas y solicitudes de cuenta, las mesas y el cobro de cuentas. Se conecta
+al backend de sazonv2 mediante REST y socket.io.
 
-- `POST /api/v1/auth/token` to sign in (same email/phone and password as the
-  back office), then `Authorization: Bearer <token>`.
-- `/api/v1/runner/*` for the queue, tables and actions.
-- socket.io (default namespace) with `auth: { token }` and the branch id, for
-  live updates.
+## Configurar el servidor
 
-Sign in with a staff member whose role has `tables.view`, `orders.edit` and
-`bills.print` (the built-in **Waiter** role has all three). Charging a bill
-goes through the normal checkout, so it shows up in sales, payments and the
-cash closing in the back office.
+Al abrir la app por primera vez, escanea un QR que contenga únicamente la URL
+del backend, por ejemplo `https://sazon.ejemplo.com`. La app comprueba la
+conexión con `GET /api/health` y guarda la URL en el dispositivo. También
+puedes escribirla manualmente, por ejemplo en el simulador.
 
-## Run on a phone
+El personal inicia sesión con el correo o teléfono y la contraseña de una
+cuenta que tenga los permisos `tables.view`, `orders.edit` y `bills.print`.
+El rol **Mesero** incluye esos permisos. Los cobros aparecen en ventas, pagos
+y cierre de caja del back office.
 
-1. Install **Expo Go** on the phone and connect it to the same Wi-Fi network as
-   the development machine.
-2. Copy `.env.example` to `.env` and set `EXPO_PUBLIC_API_URL` to the LAN
-   address of the machine running the backend.
-3. Start the backend from the repo root (`pnpm --filter @nodedr-restaurant/backend dev`).
-4. Start Expo:
+## Ejecutar en un teléfono
+
+1. Instala **Expo Go** y conecta el teléfono a la misma red Wi-Fi que el
+   equipo de desarrollo y el backend.
+2. Inicia el backend desde la raíz del repositorio:
+
+   ```sh
+   pnpm --filter @nodedr-restaurant/backend dev
+   ```
+
+3. Inicia Expo:
 
    ```sh
    pnpm --filter @nodedr-restaurant/runner start
    ```
 
-5. Scan the QR code shown in the terminal with Expo Go. If the network blocks
-   device discovery, use `start -- --tunnel`; the backend still needs to be
-   reachable from the phone.
+4. Escanea con Expo Go el QR que aparece en la terminal. Cuando abra Runner,
+   escanea el QR del servidor generado por separado. El teléfono debe poder
+   acceder a esa URL.
 
-The API URL is embedded when Metro starts. Restart Expo after changing `.env`.
+Para desarrollo, puedes copiar `.env.example` a `.env` y definir
+`EXPO_PUBLIC_API_URL`; esta variable configura el servidor automáticamente y
+evita el escaneo inicial. Reinicia Expo al cambiar `.env`.

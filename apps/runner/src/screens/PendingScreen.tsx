@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text } from "react-native";
+import { ActivityIndicator, FlatList, StyleSheet, View } from "react-native";
+import { EmptyState } from "../components/EmptyState";
 import { Screen } from "../components/Screen";
 import { SegmentedFilter } from "../components/SegmentedFilter";
 import { TaskCard } from "../components/TaskCard";
 import { isTableSide, sortPending } from "../lib/pending";
 import { ApiError } from "../lib/api";
+import { notify } from "../lib/confirm";
 import { useAuthStore } from "../store/auth.store";
 import { useQueueStore } from "../store/queue.store";
 import { colors, spacing } from "../theme/colors";
-import { fonts } from "../theme/type";
 import type { QueueItemDto } from "../types/api";
 
 export function PendingScreen({ navigation, route }: any) {
@@ -69,9 +70,15 @@ export function PendingScreen({ navigation, route }: any) {
   const ordered = highlightedItemId
     ? [...sorted].sort((a, b) => Number(b.id === highlightedItemId) - Number(a.id === highlightedItemId))
     : sorted;
+  const onRefresh = useCallback(() => {
+    if (token) void fetchQueue(token);
+  }, [fetchQueue, token]);
+  const emptyTitle = filter === "table"
+    ? "Sin pendientes de mesa"
+    : filter === "kitchen" ? "Sin pendientes de cocina" : "Sin pendientes por ahora";
 
   return (
-    <Screen title="Pendientes" subtitle={`${tableItems.length} de mesa · ${kitchenItems.length} de cocina`}>
+    <Screen title="Pendientes" subtitle={`${tableItems.length} de mesa · ${kitchenItems.length} de cocina`} scroll={false}>
       <SegmentedFilter
         value={filter}
         onChange={setFilter}
@@ -79,22 +86,34 @@ export function PendingScreen({ navigation, route }: any) {
         kitchenCount={kitchenItems.length}
         allCount={items.length}
       />
-      {isLoading ? <ActivityIndicator color={colors.action} /> : null}
-      <ScrollView contentContainerStyle={styles.list}>
-        {ordered.map((item) => (
+      <FlatList
+        data={ordered}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.list}
+        refreshing={isLoading}
+        onRefresh={onRefresh}
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        ListEmptyComponent={isLoading ? (
+          <ActivityIndicator color={colors.action} />
+        ) : (
+          <EmptyState
+            title={emptyTitle}
+            description="Actualiza la lista para revisar los pendientes más recientes."
+            actionLabel="Actualizar"
+            onAction={onRefresh}
+          />
+        )}
+        renderItem={({ item }) => (
           <TaskCard
-            key={item.id}
             item={item}
             busy={busyItemId === item.id}
             canCollect={canCollect}
+            highlighted={item.id === highlightedItemId}
             onAction={() => runAction(item, setBusyItemId)}
             onCollect={() => navigation.navigate("Collect", { itemId: item.id })}
           />
-        ))}
-        {!isLoading && ordered.length === 0 ? (
-          <Text style={styles.empty}>Sin pendientes por ahora</Text>
-        ) : null}
-      </ScrollView>
+        )}
+      />
     </Screen>
   );
 }
@@ -111,9 +130,9 @@ async function runAction(item: QueueItemDto, setBusyItemId: (id: string | null) 
     }
   } catch (error) {
     if (error instanceof ApiError && error.code === "no_open_shift") {
-      Alert.alert("No hay turno abierto", "Pide al administrador que abra un turno.");
+      notify("No hay turno abierto", "Pide al administrador que abra un turno.");
     } else {
-      Alert.alert("No se pudo actualizar", "El pendiente cambió. Actualiza la lista e intenta de nuevo.");
+      notify("No se pudo actualizar", "El pendiente cambió. Actualiza la lista e intenta de nuevo.");
       await useQueueStore.getState().fetchQueue(token);
     }
   } finally {
@@ -123,14 +142,11 @@ async function runAction(item: QueueItemDto, setBusyItemId: (id: string | null) 
 
 const styles = StyleSheet.create({
   list: {
-    gap: spacing.md,
+    flexGrow: 1,
+    paddingBottom: spacing.xl,
     paddingTop: spacing.md
   },
-  empty: {
-    color: colors.muted,
-    fontFamily: fonts.body,
-    fontSize: 16,
-    paddingTop: 35,
-    textAlign: "center"
+  separator: {
+    height: spacing.md
   }
 });
