@@ -57,6 +57,7 @@ function TablesNavigator() {
     <TablesStack.Navigator screenOptions={{ headerShown: false }}>
       <TablesStack.Screen name="Tables" component={TablesScreen} />
       <TablesStack.Screen name="TableDetail" component={TableDetailScreen} />
+      <TablesStack.Screen name="Collect" component={CollectScreen} />
     </TablesStack.Navigator>
   );
 }

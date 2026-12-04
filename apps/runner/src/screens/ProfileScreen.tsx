@@ -1,3 +1,4 @@
+import Constants from "expo-constants";
 import { StyleSheet, Text, View } from "react-native";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
@@ -21,7 +22,15 @@ const STATUS_LABELS: Record<string, string> = {
   disabled: "Desactivado"
 };
 
+function getVersionLabel() {
+  const version = Constants.expoConfig?.version;
+  if (!version) return null;
+  const build = Constants.expoConfig?.android?.versionCode ?? Constants.expoConfig?.ios?.buildNumber;
+  return build ? `Versión ${version} (${build})` : `Versión ${version}`;
+}
+
 export function ProfileScreen() {
+  const versionLabel = getVersionLabel();
   const { staff, activeShift, logout, clearServer, serverUrl, isLoading } = useAuthStore();
 
   const changeServer = async () => {
@@ -82,6 +91,7 @@ export function ProfileScreen() {
         tone="danger"
         disabled={!serverUrl}
       />
+      {versionLabel ? <Text style={styles.version}>{versionLabel}</Text> : null}
     </Screen>
   );
 }
@@ -161,6 +171,12 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontFamily: fonts.bodySemi,
     fontSize: 16
+  },
+  version: {
+    color: colors.muted,
+    fontFamily: fonts.body,
+    fontSize: 12,
+    textAlign: "center"
   },
   empty: {
     color: colors.muted,

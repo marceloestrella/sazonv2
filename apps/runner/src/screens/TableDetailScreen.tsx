@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+import { useCallback, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { EmptyState } from "../components/EmptyState";
+import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
 import { formatMoney } from "../lib/money";
 import { tableHistory } from "../lib/tableHistory";
 import { useAuthStore } from "../store/auth.store";
+import { useQueueStore } from "../store/queue.store";
 import { useTablesStore } from "../store/tables.store";
 import { colors, radii, spacing } from "../theme/colors";
 import { fonts } from "../theme/type";
@@ -13,9 +16,22 @@ export function TableDetailScreen({ navigation, route }: any) {
   const { token } = useAuthStore();
   const { tables, selectedDetail, detailLoading, fetchDetail } = useTablesStore();
   const [selectedGuest, setSelectedGuest] = useState<string | null>(null);
-  useEffect(() => {
-    if (token) void fetchDetail(token, route.params.tableId);
-  }, [fetchDetail, route.params.tableId, token]);
+  const canCollect = useAuthStore((state) => state.staff?.permissions.canTakePayments ?? false);
+  const queueItems = useQueueStore((state) => state.items);
+  const fetchQueue = useQueueStore((state) => state.fetchQueue);
+  useFocusEffect(
+    useCallback(() => {
+      if (!token) return;
+      void fetchDetail(token, route.params.tableId);
+      void fetchQueue(token);
+    }, [fetchDetail, fetchQueue, route.params.tableId, token])
+  );
+  const billRequests = useMemo(
+    () => queueItems.filter((item) =>
+      item.kind === "bill" && item.bill && item.tableId === route.params.tableId &&
+      item.status !== "resolved" && item.status !== "cancelled"),
+    [queueItems, route.params.tableId]
+  );
 
   const detail = selectedDetail?.tableId === route.params.tableId ? selectedDetail : null;
   const table = tables.find((current) => current.tableId === route.params.tableId);
@@ -24,7 +40,10 @@ export function TableDetailScreen({ navigation, route }: any) {
     ? history.filter((entry) => entry.guests.includes(selectedGuest))
     : history;
   const refresh = () => {
-    if (token) void fetchDetail(token, route.params.tableId);
+    if (token) {
+      void fetchDetail(token, route.params.tableId);
+      void fetchQueue(token);
+    }
   };
 
   return (
@@ -43,6 +62,18 @@ export function TableDetailScreen({ navigation, route }: any) {
             <Text style={styles.muted}>Saldo</Text>
             <Text style={styles.balance}>{formatMoney(detail.outstandingCents)}</Text>
           </View>
+          {canCollect ? billRequests.map((request) => {
+            const names = request.bill?.shares.map((share) => share.name).join(", ")
+              || request.billLabel || request.guestName;
+            return (
+              <PrimaryButton
+                key={request.id}
+                label={billRequests.length > 1 && names ? `Cobrar cuenta · ${names}` : "Cobrar cuenta"}
+                tone="paid"
+                onPress={() => navigation.navigate("Collect", { itemId: request.id, from: "tables" })}
+              />
+            );
+          }) : null}
           <View style={styles.section}>
             <Text style={styles.heading}>Comensales</Text>
             {detail.guests.map((guest) => {

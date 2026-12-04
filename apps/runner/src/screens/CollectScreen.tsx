@@ -16,6 +16,7 @@ export function CollectScreen({ navigation, route }: any) {
   const item = useQueueStore((state) => state.items.find((current) => current.id === route.params.itemId));
   const collect = useQueueStore((state) => state.collect);
   const fetchQueue = useQueueStore((state) => state.fetchQueue);
+  const backLabel = route.params.from === "tables" ? "Mesa" : "Pendientes";
   const [busy, setBusy] = useState(false);
   const [displayedBill, setDisplayedBill] = useState(item?.bill ?? null);
   const [billChanged, setBillChanged] = useState(false);
@@ -35,7 +36,7 @@ export function CollectScreen({ navigation, route }: any) {
     try {
       if (!displayedBill?.version) return;
       await collect(token, item.id, displayedBill.version);
-      navigation.navigate("Pending");
+      navigation.goBack();
     } catch (error) {
       if (error instanceof ApiError && error.code === "no_open_shift") {
         notify("No hay turno abierto", "Pide al administrador que abra un turno para registrar cobros.");
@@ -44,13 +45,13 @@ export function CollectScreen({ navigation, route }: any) {
         notify("La cuenta cambió", "La cuenta cambió, revisa los montos.");
         await fetchQueue(token);
       } else if (error instanceof ApiError && error.code === "already_paid") {
-        navigation.navigate("Pending");
+        navigation.goBack();
       } else if (error instanceof ApiError && error.code === "bill_cancelled") {
         notify(
           "Solicitud cancelada",
           "Las cuentas de esta solicitud ya no tienen consumo pendiente.",
-          () => navigation.navigate("Pending"),
-          { buttonLabel: "Volver a pendientes" }
+          () => navigation.goBack(),
+          { buttonLabel: route.params.from === "tables" ? "Volver a la mesa" : "Volver a pendientes" }
         );
       } else {
         notify("No se pudo cobrar", "Actualiza los pendientes e intenta de nuevo.");
@@ -62,7 +63,7 @@ export function CollectScreen({ navigation, route }: any) {
 
   if (!item?.bill) {
     return (
-      <Screen title="Cobrar cuenta" onBack={() => navigation.goBack()} backLabel="Pendientes">
+      <Screen title="Cobrar cuenta" onBack={() => navigation.goBack()} backLabel={backLabel}>
         <EmptyState
           title="Este pendiente ya no está disponible"
           description="Regresa a pendientes para revisar la lista actualizada."
@@ -76,7 +77,7 @@ export function CollectScreen({ navigation, route }: any) {
   const bill = displayedBill ?? item.bill;
   if (!bill) return null;
   return (
-    <Screen title="Cobrar cuenta" subtitle={`Mesa ${item.tableNumber}`} onBack={() => navigation.goBack()} backLabel="Pendientes">
+    <Screen title="Cobrar cuenta" subtitle={`Mesa ${item.tableNumber}`} onBack={() => navigation.goBack()} backLabel={backLabel}>
       <View style={styles.totalCard}>
         <Text style={styles.label}>Total a cobrar</Text>
         <Text style={styles.total}>{formatMoney(bill.totalCents)}</Text>
