@@ -1,7 +1,7 @@
 export const fonts = {
-  body: "Archivo_400Regular",
-  bodySemi: "Archivo_600SemiBold",
-  bodyBold: "Archivo_700Bold",
-  mono: "IBMPlexMono_500Medium",
-  monoBold: "IBMPlexMono_700Bold"
+  body: "Geist_400Regular",
+  bodySemi: "Geist_600SemiBold",
+  bodyBold: "Geist_700Bold",
+  mono: "GeistMono_500Medium",
+  monoBold: "GeistMono_700Bold"
 };

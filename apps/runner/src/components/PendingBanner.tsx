@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { PendingNotice } from "../store/notifications.store";
-import { colors, spacing } from "../theme/colors";
+import { colors, radii, spacing } from "../theme/colors";
 import { fonts } from "../theme/type";
 
 type PendingBannerProps = {
@@ -15,7 +15,7 @@ export function PendingBanner({ notification, onDismiss, onView }: PendingBanner
     : notification.color === "late"
       ? colors.danger
       : colors.action;
-  const darkText = notification.color === "kitchen";
+  const textColor = notification.color === "table" ? colors.actionText : colors.onStatus;
 
   return (
     <View accessibilityLiveRegion="polite" style={[styles.banner, { backgroundColor }]}>
@@ -25,10 +25,10 @@ export function PendingBanner({ notification, onDismiss, onView }: PendingBanner
         onPress={onView}
         style={styles.message}
       >
-        <Text numberOfLines={1} style={[styles.title, darkText && styles.dark]}>
+        <Text numberOfLines={1} style={[styles.title, { color: textColor }]}>
           {notification.title}
         </Text>
-        <Text numberOfLines={1} style={[styles.detail, darkText && styles.dark]}>
+        <Text numberOfLines={1} style={[styles.detail, { color: textColor }]}>
           {notification.detail}
         </Text>
       </Pressable>
@@ -38,7 +38,7 @@ export function PendingBanner({ notification, onDismiss, onView }: PendingBanner
         onPress={onDismiss}
         style={styles.close}
       >
-        <Text style={[styles.title, darkText && styles.dark]}>×</Text>
+        <Text style={[styles.title, { color: textColor }]}>×</Text>
       </Pressable>
     </View>
   );
@@ -47,7 +47,7 @@ export function PendingBanner({ notification, onDismiss, onView }: PendingBanner
 const styles = StyleSheet.create({
   banner: {
     alignItems: "center",
-    borderRadius: 8,
+    borderRadius: radii.sm,
     flexDirection: "row",
     height: 68,
     left: 14,
@@ -71,9 +71,6 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontFamily: fonts.body,
     fontSize: 13
-  },
-  dark: {
-    color: colors.bg
   },
   close: {
     alignItems: "center",

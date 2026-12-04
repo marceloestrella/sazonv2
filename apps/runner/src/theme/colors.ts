@@ -1,21 +1,26 @@
 export const colors = {
-  bg: "#17140F",
-  surface: "#241F18",
-  surfaceRaised: "#30281F",
-  border: "#4B3A2C",
-  text: "#F7F4EF",
-  muted: "#B9AEA1",
-  action: "#E2552B",
-  kitchen: "#C99A28",
-  paid: "#1F6B4A",
-  danger: "#C43F31",
-  chip: "#3A3127",
-  input: "#211C16"
+  bg: "#111114",
+  surface: "#19191E",
+  surfaceRaised: "#222228",
+  border: "#34343C",
+  text: "#F4F4F5",
+  muted: "#A1A1AA",
+  action: "#A18AFF",
+  kitchen: "#F2BA62",
+  paid: "#5BC69A",
+  danger: "#FF7A88",
+  chip: "#30284B",
+  input: "#19191E",
+  actionText: "#17102E",
+  inputBorder: "#45454F",
+  accent: "#FF6B35",
+  onStatus: "#111114"
 };
 
 export const radii = {
-  sm: 6,
-  md: 8
+  sm: 8,
+  md: 12,
+  full: 999
 };
 
 export const spacing = {

@@ -7,7 +7,7 @@ type PrimaryButtonProps = {
   onPress: () => void;
   disabled?: boolean;
   loading?: boolean;
-  tone?: "action" | "paid" | "neutral";
+  tone?: "action" | "paid" | "neutral" | "danger";
 };
 
 export function PrimaryButton({
@@ -26,10 +26,22 @@ export function PrimaryButton({
         styles.button,
         tone === "paid" && styles.paid,
         tone === "neutral" && styles.neutral,
+        tone === "danger" && styles.danger,
         (disabled || loading) && styles.disabled
       ]}
     >
-      {loading ? <ActivityIndicator color={colors.text} /> : <Text style={styles.label}>{label}</Text>}
+      {loading ? (
+        <ActivityIndicator color={tone === "neutral" ? colors.text : tone === "action" ? colors.actionText : colors.onStatus} />
+      ) : (
+        <Text
+          style={[
+            styles.label,
+            tone === "neutral" ? styles.neutralLabel : tone === "action" ? styles.actionLabel : styles.statusLabel
+          ]}
+        >
+          {label}
+        </Text>
+      )}
     </Pressable>
   );
 }
@@ -49,12 +61,23 @@ const styles = StyleSheet.create({
   neutral: {
     backgroundColor: colors.surfaceRaised
   },
+  danger: {
+    backgroundColor: colors.danger
+  },
   disabled: {
     opacity: 0.45
   },
   label: {
-    color: colors.text,
     fontFamily: fonts.bodyBold,
     fontSize: 16
+  },
+  actionLabel: {
+    color: colors.actionText
+  },
+  statusLabel: {
+    color: colors.onStatus
+  },
+  neutralLabel: {
+    color: colors.text
   }
 });

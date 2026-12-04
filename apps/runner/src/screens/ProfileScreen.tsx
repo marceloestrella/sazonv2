@@ -1,6 +1,8 @@
 import { StyleSheet, Text, View } from "react-native";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
+import { StatusPill } from "../components/StatusPill";
+import { confirm } from "../lib/confirm";
 import { formatClock } from "../lib/time";
 import { useAuthStore } from "../store/auth.store";
 import { colors, radii, spacing } from "../theme/colors";
@@ -12,19 +14,40 @@ const ROLE_LABELS: Record<string, string> = {
   manager: "Gerente",
   admin: "Administrador"
 };
+const STATUS_LABELS: Record<string, string> = {
+  active: "Activo",
+  inactive: "Inactivo",
+  suspended: "Suspendido",
+  disabled: "Desactivado"
+};
 
 export function ProfileScreen() {
-  const { staff, activeShift, logout, isLoading } = useAuthStore();
+  const { staff, activeShift, logout, clearServer, serverUrl, isLoading } = useAuthStore();
+
+  const changeServer = async () => {
+    await logout();
+    await clearServer();
+  };
 
   return (
     <Screen title="Perfil">
       {staff ? (
         <View style={styles.card}>
-          <Text style={styles.name}>{staff.displayName}</Text>
-          <Text style={styles.username}>@{staff.username}</Text>
+          <View style={styles.identity}>
+            <View style={styles.avatar}>
+              <Text style={styles.initials}>{initials(staff.displayName)}</Text>
+            </View>
+            <View style={styles.person}>
+              <Text style={styles.name}>{staff.displayName}</Text>
+              <Text style={styles.username}>@{staff.username}</Text>
+              <StatusPill
+                label={STATUS_LABELS[staff.status.toLowerCase()] ?? staff.status}
+                tone={staff.status.toLowerCase() === "active" ? "paid" : "neutral"}
+              />
+            </View>
+          </View>
           <View style={styles.row}>
             <InfoItem label="Rol" value={ROLE_LABELS[staff.role] ?? staff.role} />
-            <InfoItem label="Estado" value={staff.status} />
           </View>
         </View>
       ) : null}
@@ -41,9 +64,30 @@ export function ProfileScreen() {
         )}
       </View>
 
-      <PrimaryButton label="Cerrar sesión" onPress={() => void logout()} tone="neutral" loading={isLoading} />
+      <PrimaryButton
+        label="Cerrar sesión"
+        onPress={() => confirm("Cerrar sesión", "¿Quieres cerrar la sesión actual?", () => void logout(), {
+          confirmLabel: "Cerrar sesión",
+          destructive: true
+        })}
+        tone="danger"
+        loading={isLoading}
+      />
+      <PrimaryButton
+        label="Cambiar servidor"
+        onPress={() => confirm("Cambiar servidor", "Se cerrará la sesión actual. ¿Quieres continuar?", () => void changeServer(), {
+          confirmLabel: "Cambiar",
+          destructive: true
+        })}
+        tone="danger"
+        disabled={!serverUrl}
+      />
     </Screen>
   );
+}
+
+function initials(name: string) {
+  return name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join("").toLocaleUpperCase("es-MX") || "?";
 }
 
 function InfoItem({ label, value }: { label: string; value: string }) {
@@ -66,6 +110,30 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontFamily: fonts.bodyBold,
     fontSize: 22
+  },
+  identity: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: spacing.md
+  },
+  avatar: {
+    alignItems: "center",
+    backgroundColor: colors.chip,
+    borderColor: colors.action,
+    borderRadius: radii.full,
+    borderWidth: 1,
+    height: 64,
+    justifyContent: "center",
+    width: 64
+  },
+  initials: {
+    color: colors.action,
+    fontFamily: fonts.bodyBold,
+    fontSize: 23
+  },
+  person: {
+    flex: 1,
+    gap: spacing.xs
   },
   username: {
     color: colors.muted,

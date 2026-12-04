@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { EmptyState } from "../components/EmptyState";
 import { Screen } from "../components/Screen";
 import { formatMoney } from "../lib/money";
 import { tableHistory } from "../lib/tableHistory";
@@ -22,11 +23,18 @@ export function TableDetailScreen({ navigation, route }: any) {
   const visibleHistory = selectedGuest
     ? history.filter((entry) => entry.guests.includes(selectedGuest))
     : history;
+  const refresh = () => {
+    if (token) void fetchDetail(token, route.params.tableId);
+  };
 
   return (
     <Screen
       title={detail || table ? `Mesa ${detail?.tableNumber ?? table?.tableNumber}` : "Mesa"}
       subtitle={detail ? `${detail.guests.length} comensales` : undefined}
+      onBack={() => navigation.goBack()}
+      backLabel="Mesas"
+      refreshing={detailLoading}
+      onRefresh={refresh}
     >
       {detailLoading ? <ActivityIndicator color={colors.action} /> : null}
       {detail ? (
@@ -46,8 +54,9 @@ export function TableDetailScreen({ navigation, route }: any) {
                 <Pressable
                   key={guest.id}
                   accessibilityRole="button"
+                  accessibilityState={{ selected: selectedGuest === guest.name }}
                   onPress={() => setSelectedGuest(selectedGuest === guest.name ? null : guest.name)}
-                  style={styles.guest}
+                  style={[styles.guest, selectedGuest === guest.name && styles.selectedGuest]}
                 >
                   <View style={[styles.dot, { backgroundColor: guest.color }]} />
                   <Text style={[styles.text, styles.flex]}>{guest.name}</Text>
@@ -76,7 +85,7 @@ export function TableDetailScreen({ navigation, route }: any) {
                 />
               ))}
             </View>
-            {visibleHistory.map((entry) => (
+            {visibleHistory.length > 0 ? visibleHistory.map((entry) => (
               <View key={entry.id} style={styles.entry}>
                 <View style={styles.row}>
                   <Text style={styles.text}>{entry.label} · {entry.guest}</Text>
@@ -91,17 +100,16 @@ export function TableDetailScreen({ navigation, route }: any) {
                   {[entry.status, entry.detail].filter(Boolean).join(" · ")}
                 </Text>
               </View>
-            ))}
+            )) : (
+              <EmptyState
+                icon="list"
+                title={selectedGuest ? "Sin historial para este comensal" : "Sin historial todavía"}
+                description="Los consumos y movimientos aparecerán aquí."
+              />
+            )}
           </View>
         </>
       ) : null}
-      <Pressable
-        accessibilityRole="button"
-        onPress={navigation.goBack}
-        style={styles.back}
-      >
-        <Text style={styles.text}>Volver a mesas</Text>
-      </Pressable>
     </Screen>
   );
 }
@@ -118,7 +126,7 @@ function GuestFilter({ label, selected, onPress }: {
       onPress={onPress}
       style={[styles.chip, selected && styles.selected]}
     >
-      <Text style={styles.text}>{label}</Text>
+      <Text style={[styles.text, selected && styles.selectedText]}>{label}</Text>
     </Pressable>
   );
 }
@@ -126,6 +134,8 @@ function GuestFilter({ label, selected, onPress }: {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
+    borderColor: colors.action,
+    borderWidth: 1,
     borderRadius: radii.md,
     padding: spacing.lg
   },
@@ -152,10 +162,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     gap: spacing.sm,
-    minHeight: 40
+    minHeight: 48,
+    paddingHorizontal: spacing.sm
+  },
+  selectedGuest: {
+    backgroundColor: colors.chip,
+    borderRadius: radii.sm
   },
   dot: {
-    borderRadius: 8,
+    borderRadius: radii.sm,
     height: 14,
     width: 14
   },
@@ -179,23 +194,21 @@ const styles = StyleSheet.create({
   },
   chip: {
     backgroundColor: colors.chip,
-    borderRadius: 18,
+    borderRadius: radii.full,
     justifyContent: "center",
-    minHeight: 40,
+    minHeight: 44,
     paddingHorizontal: 12
   },
   selected: {
     backgroundColor: colors.action
   },
+  selectedText: {
+    color: colors.actionText
+  },
   entry: {
     backgroundColor: colors.surface,
-    borderRadius: 6,
+    borderRadius: radii.sm,
     gap: 4,
     padding: spacing.md
   },
-  back: {
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: 48
-  }
 });

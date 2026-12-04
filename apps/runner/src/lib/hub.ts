@@ -15,7 +15,10 @@ export const BRANCH_EVENTS = [
 ] as const;
 
 export function createStaffSocket(token: string, branchId: string): Socket {
-  return io(getApiBaseUrl().replace(/\/$/, ""), {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl) throw new Error("No hay un servidor configurado");
+
+  return io(baseUrl, {
     auth: { token },
     query: { branchId },
     // React Native has no cookies to send; websocket avoids long-polling.

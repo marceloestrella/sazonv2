@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { EmptyState } from "../components/EmptyState";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { Screen } from "../components/Screen";
 import { ApiError } from "../lib/api";
+import { confirm, notify } from "../lib/confirm";
 import { formatMoney } from "../lib/money";
 import { useAuthStore } from "../store/auth.store";
 import { useQueueStore } from "../store/queue.store";
@@ -36,21 +38,22 @@ export function CollectScreen({ navigation, route }: any) {
       navigation.navigate("Pending");
     } catch (error) {
       if (error instanceof ApiError && error.code === "no_open_shift") {
-        Alert.alert("No hay turno abierto", "Pide al administrador que abra un turno para registrar cobros.");
+        notify("No hay turno abierto", "Pide al administrador que abra un turno para registrar cobros.");
       } else if (error instanceof ApiError && error.code === "bill_changed") {
         setBillChanged(true);
-        Alert.alert("La cuenta cambió", "La cuenta cambió, revisa los montos.");
+        notify("La cuenta cambió", "La cuenta cambió, revisa los montos.");
         await fetchQueue(token);
       } else if (error instanceof ApiError && error.code === "already_paid") {
         navigation.navigate("Pending");
       } else if (error instanceof ApiError && error.code === "bill_cancelled") {
-        Alert.alert(
+        notify(
           "Solicitud cancelada",
           "Las cuentas de esta solicitud ya no tienen consumo pendiente.",
-          [{ text: "Volver a pendientes", onPress: () => navigation.navigate("Pending") }]
+          () => navigation.navigate("Pending"),
+          { buttonLabel: "Volver a pendientes" }
         );
       } else {
-        Alert.alert("No se pudo cobrar", "Actualiza los pendientes e intenta de nuevo.");
+        notify("No se pudo cobrar", "Actualiza los pendientes e intenta de nuevo.");
       }
     } finally {
       setBusy(false);
@@ -59,9 +62,13 @@ export function CollectScreen({ navigation, route }: any) {
 
   if (!item?.bill) {
     return (
-      <Screen title="Cobrar cuenta">
-        <Text style={styles.text}>Este pendiente ya no está disponible.</Text>
-        <BackButton navigation={navigation} />
+      <Screen title="Cobrar cuenta" onBack={() => navigation.goBack()} backLabel="Pendientes">
+        <EmptyState
+          title="Este pendiente ya no está disponible"
+          description="Regresa a pendientes para revisar la lista actualizada."
+          actionLabel="Volver"
+          onAction={() => navigation.goBack()}
+        />
       </Screen>
     );
   }
@@ -69,7 +76,11 @@ export function CollectScreen({ navigation, route }: any) {
   const bill = displayedBill ?? item.bill;
   if (!bill) return null;
   return (
-    <Screen title="Cobrar cuenta" subtitle={`Mesa ${item.tableNumber}`}>
+    <Screen title="Cobrar cuenta" subtitle={`Mesa ${item.tableNumber}`} onBack={() => navigation.goBack()} backLabel="Pendientes">
+      <View style={styles.totalCard}>
+        <Text style={styles.label}>Total a cobrar</Text>
+        <Text style={styles.total}>{formatMoney(bill.totalCents)}</Text>
+      </View>
       <View style={styles.card}>
         <Text style={styles.label}>Paga</Text>
         <Text style={styles.value}>{bill.payerName}</Text>
@@ -86,7 +97,6 @@ export function CollectScreen({ navigation, route }: any) {
         <View style={styles.rule} />
         <SummaryLine label="Subtotal" value={bill.subtotalCents} />
         <SummaryLine label={`Propina ${bill.tipPercent}%`} value={bill.tipCents} />
-        <SummaryLine label="Total a cobrar" value={bill.totalCents} strong />
       </View>
       <Text style={styles.note}>Al confirmar, estas cuentas se cierran y salen del saldo de la mesa.</Text>
       {billChanged ? (
@@ -115,9 +125,13 @@ export function CollectScreen({ navigation, route }: any) {
         tone="paid"
         loading={busy || billChanged}
         disabled={billChanged}
-        onPress={() => void submit()}
+        onPress={() => confirm(
+          "Confirmar cobro",
+          `¿Registrar el cobro de ${formatMoney(bill.totalCents)}?`,
+          () => void submit(),
+          { confirmLabel: "Cobrar", destructive: false }
+        )}
       />
-      <BackButton navigation={navigation} />
     </Screen>
   );
 }
@@ -131,15 +145,20 @@ function SummaryLine({ label, value, strong = false }: { label: string; value: n
   );
 }
 
-function BackButton({ navigation }: { navigation: any }) {
-  return (
-    <Pressable accessibilityRole="button" onPress={() => navigation.navigate("Pending")} style={styles.back}>
-      <Text style={styles.text}>Volver a pendientes</Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
+  totalCard: {
+    backgroundColor: colors.chip,
+    borderColor: colors.action,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    gap: spacing.xs,
+    padding: spacing.lg
+  },
+  total: {
+    color: colors.text,
+    fontFamily: fonts.bodyBold,
+    fontSize: 36
+  },
   card: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
@@ -166,7 +185,7 @@ const styles = StyleSheet.create({
     minHeight: 36
   },
   dot: {
-    borderRadius: 8,
+    borderRadius: radii.sm,
     height: 14,
     width: 14
   },
@@ -191,11 +210,6 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontFamily: fonts.body,
     fontSize: 13
-  },
-  back: {
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: 44
   },
   changed: {
     backgroundColor: colors.surfaceRaised,

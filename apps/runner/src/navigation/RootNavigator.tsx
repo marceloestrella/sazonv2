@@ -1,8 +1,8 @@
-import { NavigationContainer, useNavigation } from "@react-navigation/native";
+import { DarkTheme, NavigationContainer, useNavigation } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { View } from "react-native";
 import { AlertBanner } from "../components/AlertBanner";
+import { Icon } from "../components/Icon";
 import { PendingBanner } from "../components/PendingBanner";
 import { useLateWatcher } from "../hooks/useLateWatcher";
 import { useRunnerHub } from "../hooks/useRunnerHub";
@@ -10,6 +10,7 @@ import { CollectScreen } from "../screens/CollectScreen";
 import { LoginScreen } from "../screens/LoginScreen";
 import { PendingScreen } from "../screens/PendingScreen";
 import { ProfileScreen } from "../screens/ProfileScreen";
+import { ServerScanScreen } from "../screens/ServerScanScreen";
 import { TableDetailScreen } from "../screens/TableDetailScreen";
 import { TablesScreen } from "../screens/TablesScreen";
 import { useAuthStore } from "../store/auth.store";
@@ -29,6 +30,18 @@ const RootStack = createNativeStackNavigator<RootStackParamList>();
 const Tabs = createBottomTabNavigator<RunnerTabsParamList>();
 const PendingStack = createNativeStackNavigator<QueueStackParamList>();
 const TablesStack = createNativeStackNavigator<TablesStackParamList>();
+const navigationTheme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: colors.action,
+    background: colors.bg,
+    card: colors.surface,
+    text: colors.text,
+    border: colors.border,
+    notification: colors.accent
+  }
+};
 
 function PendingNavigator() {
   return (
@@ -59,8 +72,9 @@ function AppTabs() {
           borderTopColor: colors.border,
           minHeight: 64
         },
-        tabBarIcon: () => <View />,
-        tabBarLabelStyle: { color: colors.muted, fontFamily: fonts.bodySemi }
+        tabBarActiveTintColor: colors.action,
+        tabBarInactiveTintColor: colors.muted,
+        tabBarLabelStyle: { fontFamily: fonts.bodySemi }
       }}
     >
       <Tabs.Screen
@@ -68,12 +82,21 @@ function AppTabs() {
         component={PendingNavigator}
         options={{
           tabBarLabel: "Pendientes",
+          tabBarIcon: ({ color }) => <Icon name="list" color={color} size={21} />,
           tabBarBadge: count || undefined,
-          tabBarBadgeStyle: { backgroundColor: colors.action, color: colors.text }
+          tabBarBadgeStyle: { backgroundColor: colors.action, color: colors.actionText }
         }}
       />
-      <Tabs.Screen name="TablesTab" component={TablesNavigator} options={{ tabBarLabel: "Mesas" }} />
-      <Tabs.Screen name="ProfileTab" component={ProfileScreen} options={{ tabBarLabel: "Perfil" }} />
+      <Tabs.Screen
+        name="TablesTab"
+        component={TablesNavigator}
+        options={{ tabBarLabel: "Mesas", tabBarIcon: ({ color }) => <Icon name="grid" color={color} size={21} /> }}
+      />
+      <Tabs.Screen
+        name="ProfileTab"
+        component={ProfileScreen}
+        options={{ tabBarLabel: "Perfil", tabBarIcon: ({ color }) => <Icon name="user" color={color} size={21} /> }}
+      />
     </Tabs.Navigator>
   );
 }
@@ -92,17 +115,19 @@ function openPending(navigation: any, notification: { itemId: string | null; gro
 }
 
 function RootContent() {
-  const { token } = useAuthStore();
+  const { token, serverUrl } = useAuthStore();
   const { alert, dismissAlert } = useRealtimeStore();
   const notifications = useNotificationsStore();
   const navigation = useNavigation<any>();
-  useRunnerHub(token);
+  useRunnerHub(token, serverUrl);
   useLateWatcher();
 
   return (
     <>
       <RootStack.Navigator screenOptions={{ headerShown: false }}>
-        {token ? (
+        {!serverUrl ? (
+          <RootStack.Screen name="ServerScan" component={ServerScanScreen} />
+        ) : token ? (
           <RootStack.Screen name="AppTabs" component={AppTabs} />
         ) : (
           <RootStack.Screen name="Login" component={LoginScreen} />
@@ -132,7 +157,7 @@ function RootContent() {
 
 export function RootNavigator() {
   return (
-    <NavigationContainer>
+    <NavigationContainer theme={navigationTheme}>
       <RootContent />
     </NavigationContainer>
   );

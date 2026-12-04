@@ -1,11 +1,26 @@
-// The sazonv2 backend (or the web server in front of it, which proxies /api
-// and /socket.io). `localhost` works for the iOS Simulator / Android Emulator;
-// a physical device running Expo Go needs the computer's LAN address via
-// EXPO_PUBLIC_API_URL.
-const DEFAULT_API_URL = "http://localhost:4001";
+let serverUrl: string | null = null;
 
-export function getApiBaseUrl() {
-  return process.env.EXPO_PUBLIC_API_URL ?? DEFAULT_API_URL;
+export function normalizeServerUrl(raw: string): string | null {
+  const value = raw.trim();
+  if (!value) return null;
+
+  try {
+    const parsed = new URL(value);
+    if ((parsed.protocol !== "http:" && parsed.protocol !== "https:") || !parsed.hostname) {
+      return null;
+    }
+    return value.replace(/\/+$/, "");
+  } catch {
+    return null;
+  }
+}
+
+export function setApiBaseUrl(url: string | null) {
+  serverUrl = url ? normalizeServerUrl(url) : null;
+}
+
+export function getApiBaseUrl(): string | null {
+  return serverUrl ?? normalizeServerUrl(process.env.EXPO_PUBLIC_API_URL ?? "");
 }
 
 /** Pins the runner to one branch; otherwise the user's first branch is used. */
