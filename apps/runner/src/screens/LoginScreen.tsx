@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { BrandLogo } from "../components/BrandLogo";
 import { Icon } from "../components/Icon";
 import { PrimaryButton } from "../components/PrimaryButton";
@@ -18,7 +18,12 @@ export function LoginScreen() {
   };
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.screen}>
+    <KeyboardAvoidingView behavior="padding" style={styles.screen}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
       <View style={styles.panel}>
         <View>
           <BrandLogo height={48} />
@@ -86,6 +91,7 @@ export function LoginScreen() {
           onPress={submit}
         />
       </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
@@ -93,7 +99,10 @@ export function LoginScreen() {
 const styles = StyleSheet.create({
   screen: {
     backgroundColor: colors.bg,
-    flex: 1,
+    flex: 1
+  },
+  content: {
+    flexGrow: 1,
     justifyContent: "flex-end",
     padding: spacing.lg
   },

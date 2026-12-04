@@ -1,11 +1,15 @@
 import { useEffect } from "react";
-import { ActivityIndicator, StatusBar, StyleSheet, View } from "react-native";
+import { StatusBar, StyleSheet, View } from "react-native";
 import { useFonts } from "expo-font";
+import * as SplashScreen from "expo-splash-screen";
 import { Geist_400Regular, Geist_600SemiBold, Geist_700Bold } from "@expo-google-fonts/geist";
 import { GeistMono_500Medium, GeistMono_700Bold } from "@expo-google-fonts/geist-mono";
 import { RootNavigator } from "./src/navigation/RootNavigator";
 import { useAuthStore } from "./src/store/auth.store";
 import { colors } from "./src/theme/colors";
+
+void SplashScreen.preventAutoHideAsync();
+SplashScreen.setOptions({ duration: 300, fade: true });
 
 export default function App() {
   const { bootstrap, isBootstrapping } = useAuthStore();
@@ -21,12 +25,14 @@ export default function App() {
     void bootstrap();
   }, [bootstrap]);
 
-  if (!fontsLoaded || isBootstrapping) {
-    return (
-      <View style={styles.loading}>
-        <ActivityIndicator color={colors.action} />
-      </View>
-    );
+  const ready = fontsLoaded && !isBootstrapping;
+
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) {
+    return <View style={styles.loading} />;
   }
 
   return (
@@ -39,9 +45,7 @@ export default function App() {
 
 const styles = StyleSheet.create({
   loading: {
-    alignItems: "center",
     backgroundColor: colors.bg,
-    flex: 1,
-    justifyContent: "center"
+    flex: 1
   }
 });

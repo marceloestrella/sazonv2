@@ -33,7 +33,7 @@ export function SegmentedFilter(props: SegmentedFilterProps) {
             {label}
           </Text>
           <View style={[styles.countBadge, props.value === key && styles.activeCountBadge]}>
-            <Text style={[styles.count, props.value === key && styles.selected]}>{props[countKey]}</Text>
+            <Text style={[styles.count, props.value === key && styles.activeCount]}>{props[countKey]}</Text>
           </View>
         </Pressable>
       ))}
@@ -80,6 +80,9 @@ const styles = StyleSheet.create({
   },
   activeCountBadge: {
     backgroundColor: colors.actionText
+  },
+  activeCount: {
+    color: colors.action
   },
   selected: {
     color: colors.actionText
